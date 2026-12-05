@@ -19,12 +19,32 @@ def load(path,name):
 
 
 HERE=Path(__file__).resolve();SOURCE=HERE.parents[3]
+CACHE=HERE.parents[1]/'test/reset-c-frame-qualification.json'
+
+
+def parse_cli():
+    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--mode',choices=('prepare','matrix','verify'),required=True)
+    for n in('rom','reference','heartgold-ref','build-dir','objects','recipe-dir','div-recipe','input-contract','qualification','native-input-contract','native-raw-dir','out-dir'):
+        p.add_argument('--'+n,type=Path,required=True)
+    p.add_argument('--frame-qualification',type=Path,default=CACHE);p.add_argument('--raw-dir',type=Path);a=p.parse_args()
+    try:
+        out=a.out_dir.resolve()
+        if not (SOURCE not in out.parents and out!=SOURCE and not out.exists() and not a.out_dir.is_symlink()):
+            raise ValueError('fresh private C attribution output')
+        if (a.raw_dir is not None) != (a.mode=='verify'):
+            raise ValueError('C raw-dir only and required for verify')
+    except (ValueError,OSError) as e:
+        p.exit(2,str(e)+'\n')
+    return p,a,out
+
+
+# Reject malformed CLI invocations before loading the transitive verifier graph.
+_command_line = parse_cli() if __name__ == '__main__' else None
 B=load(HERE.parents[1]/'test/reset_c_bench.py','compiled_Reset_verifier')
 E=load(HERE.parents[1]/'test/reset_c_equivalence.py','compiled_Reset_semantic_projection')
 N=load(HERE.with_name('attribuisci_mon_reset.py'),'compiled_Reset_native_baseline_verifier')
 Q=load(HERE.with_name('qualifica_reset_c_frame.py'),'compiled_Reset_owned_frame_identity')
 F,R,M,need=B.F,B.R,B.M,B.need
-CACHE=HERE.parents[1]/'test/reset-c-frame-qualification.json'
 CACHE_SHA='e97bcf402366e526ac126dd44d3d49654d7756e63068881cc13abba5dedec8c5'
 VERDICT='PASS within alternative LLVM ResetC290/ownedMon236/move310/slot0/flags0/PID4000/Up3-or0 semantic scope'
 
@@ -180,13 +200,8 @@ def save(path,value):
 
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__);p.add_argument('--mode',choices=('prepare','matrix','verify'),required=True)
-    for n in('rom','reference','heartgold-ref','build-dir','objects','recipe-dir','div-recipe','input-contract','qualification','native-input-contract','native-raw-dir','out-dir'):
-        p.add_argument('--'+n,type=Path,required=True)
-    p.add_argument('--frame-qualification',type=Path,default=CACHE);p.add_argument('--raw-dir',type=Path);a=p.parse_args()
+    p,a,out=_command_line if _command_line is not None else parse_cli()
     try:
-        out=a.out_dir.resolve();need(SOURCE not in out.parents and out!=SOURCE and not out.exists()and not a.out_dir.is_symlink(),'fresh private C attribution output')
-        need((a.raw_dir is not None)==(a.mode=='verify'),'C raw-dir only and required for verify')
         receipt,inputs,predictions,bindings,baseline=prepare(a);out.mkdir(parents=True)
         prepared=dict(schema='compiled-Reset-C-prepared-v1',resources=receipt,bindings=bindings,CPU_executed=False,predictions=summaries(predictions))
         save(out/'prepared.json',prepared)

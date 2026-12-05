@@ -13,6 +13,15 @@ p=Path(__file__).parents[1]/'tools/attribuisci_reset_c.py';s=importlib.util.spec
 T=importlib.util.module_from_spec(s);s.loader.exec_module(T)
 
 
+def verify_arguments(output):
+    args = ['--mode', 'verify']
+    for flag in ('rom', 'reference', 'heartgold-ref', 'build-dir', 'objects', 'recipe-dir',
+                 'div-recipe', 'input-contract', 'qualification', 'native-input-contract',
+                 'native-raw-dir'):
+        args += ['--' + flag, 'MISSING']
+    return args + ['--out-dir', str(output)]
+
+
 class ResetCCLITest(unittest.TestCase):
     def test_completed_owned_frame_cache_binds_actual_two_cells_and_sources(self):
         proof=T.frame_qualification(T.CACHE);self.assertEqual((proof['CPU_runs'],proof['owned_instructions']),(2,18))
@@ -40,11 +49,29 @@ class ResetCCLITest(unittest.TestCase):
             with self.assertRaises(ValueError):T.require_native_controls(report,checks)
     def test_verify_requires_raw_directory_before_reading_inputs(self):
         with tempfile.TemporaryDirectory()as d:
-            args=[sys.executable,'-B',str(p),'--mode','verify']
-            for flag in('rom','reference','heartgold-ref','build-dir','objects','recipe-dir','div-recipe','input-contract','qualification','native-input-contract','native-raw-dir'):
-                args+=['--'+flag,'MISSING']
-            args+=['--out-dir',str(Path(d)/'fresh')];r=subprocess.run(args,capture_output=True,text=True,timeout=10)
+            args = [sys.executable, '-B', str(p), *verify_arguments(Path(d)/'fresh')]
+            r=subprocess.run(args,capture_output=True,text=True,timeout=10)
             self.assertEqual(r.returncode,2);self.assertIn('C raw-dir only and required',r.stderr)
+    def test_verify_rejects_missing_raw_directory_without_loading_verifier(self):
+        runner = """
+import runpy
+import sys
+
+def block_verifier(event, args):
+    if event == 'exec' and args[0].co_filename.endswith('reset_c_bench.py'):
+        raise RuntimeError('Reset C verifier loaded before argument rejection')
+
+sys.addaudithook(block_verifier)
+sys.argv = sys.argv[1:]
+runpy.run_path(sys.argv[0], run_name='__main__')
+"""
+        with tempfile.TemporaryDirectory() as d:
+            output = Path(d) / 'fresh'
+            args = [sys.executable, '-B', '-c', runner, str(p), *verify_arguments(output)]
+            result = subprocess.run(args, capture_output=True, text=True, timeout=10)
+            self.assertEqual(result.returncode, 2, result.stderr)
+            self.assertIn('C raw-dir only and required', result.stderr)
+            self.assertFalse(output.exists())
     def test_unknown_mode_is_rejected_without_a_producer(self):
         r=subprocess.run([sys.executable,'-B',str(p),'--mode','resume'],capture_output=True,text=True,timeout=10)
         self.assertEqual(r.returncode,2);self.assertIn('invalid choice',r.stderr)
