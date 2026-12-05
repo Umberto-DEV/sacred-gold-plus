@@ -26,7 +26,7 @@ class ProjectCheatTests(unittest.TestCase):
                 cheats.generate('EN', raw, Path(work)/'out', contract=cfg)
             parser.assert_called_once_with(raw)
             parser.reset_mock()
-            cfg['version'] = '1.3.4'
+            cfg['version'] = '1.3.5'
             with self.assertRaisesRegex(ValueError, 'identity'):
                 cheats.generate('EN', raw, Path(work)/'unknown', contract=cfg)
             parser.assert_not_called()

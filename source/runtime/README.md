@@ -383,7 +383,7 @@ All four tested Dex UI paths passed. English Bulbasaur displayed 2 ft 4 in / 15.
 The CLI supports scripted or `--interactive` stdin commands. `run` advances guest frames; `tap` presses/releases keys; `touch` uses bottom-screen coordinates; `release` ends a held touch. `--trace-pc` or `tracepc on` enables actual interpreter visit counters. The supplied scripts contain only key/touch inputs, bounded waits, reads, status and local capture/SRAM exports. They contain no ROM/RAM writes, cheats, freezes, dump commands or savestate loads. The source retains its original debugger commands for separately controlled investigations; loading a state from another ROM can restore old code and invalidate comparisons.
 
 The frontend admits at most 512 MiB for a ROM, the cartridge-reported SRAM
-capacity (with a 64 MiB absolute fallback), 32 MiB for a savestate and 1 MiB
+capacity for a complete, nonempty raw save (with a 64 MiB limit when capacity is unknown), 32 MiB for a savestate and 1 MiB
 for a script before allocating their bodies. ROM ownership is transferred to
 melonDS instead of making a second complete copy. A session is also limited to
 10,000 commands, 1,000,000 total frames, 4,096 reads per command/65,536 total,

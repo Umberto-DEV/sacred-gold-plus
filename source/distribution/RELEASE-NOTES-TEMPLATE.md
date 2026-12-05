@@ -21,9 +21,9 @@ language. Check its complete SHA-256 against the PDF, apply
 off and verify the target SHA-256.
 
 **Updating Plus:** **Optional-Updaters** is inside this same ZIP. Its localized
-**README-Updater.txt** tables cover all **200 direct routes from 40 recognized
-sources**, including original Plus 1.03, the original 1.3.2 builds and the
-corrected 1.3.2 installations. Use one
+**README-Updater.txt** tables cover all **225 direct routes from 45 recognized
+sources**, including original Plus 1.03, the original and corrected 1.3.2 installations, and
+all five published 1.3.3 editions. Use one
 patch matching your full source hash and current language. Older games are
 input identities; every route produces a current {{VERSION}} target.
 
@@ -110,7 +110,7 @@ Thanks to **NefariousnessNo3436, Drayano, mikelan / Mikelan98**, and the origina
 
 [Original Sacred Gold Plus announcement](https://www.reddit.com/r/PokemonROMhacks/comments/1m69jrj/sacred_gold_plus_fairy_type_full_implementation/)
 
-[Detailed bug and fix list](https://github.com/Umberto-DEV/sacred-gold-plus/blob/main/BUG-FIXES-1.3.3.md) · [Changelog and validation](https://github.com/Umberto-DEV/sacred-gold-plus/blob/main/CHANGELOG.md)
+[Detailed bug and fix list](https://github.com/Umberto-DEV/sacred-gold-plus/blob/{{RELEASE_TAG}}/BUG-FIXES-{{VERSION}}.md) · [Changelog and validation](https://github.com/Umberto-DEV/sacred-gold-plus/blob/main/CHANGELOG.md)
 
 ## Latest update
 

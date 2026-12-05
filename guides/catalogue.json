@@ -84,6 +84,38 @@
     "guides/current/Move-Changes-1.3.3-EN.pdf": {
       "bytes": 218787,
       "sha256": "ad8fcc4da270e25369a0928a4ff99e996fa627874cdcb93710a9a3b57e010148"
+    },
+    "guides/current/Special-Events-1.3.4-EN.pdf": {
+      "bytes": 761704,
+      "sha256": "5e1d9e0bcb3bd9fd8e0ff4e7b676e7d8eb5cf20b8840474b9684d3ee84f7ca47"
+    },
+    "guides/current/Pokemon-Changes-1.3.4-EN.pdf": {
+      "bytes": 303856,
+      "sha256": "5bf132d0804c65b8af0aec1c750247979bffa838c91ba97c1c665aa85c278fa2"
+    },
+    "guides/current/Pokemon-Locations-1.3.4-EN.pdf": {
+      "bytes": 1559695,
+      "sha256": "11381ff14419e216c2344237cd8acab3ba6e8a50cfa396d52fb060626c732f2c"
+    },
+    "guides/current/Evolutions-1.3.4-EN.pdf": {
+      "bytes": 136002,
+      "sha256": "4e2293d02c4e78f73717a0fa2b5f890ed8d5d96498523d03f8ad6cc7d7ba766c"
+    },
+    "guides/current/Items-TMs-1.3.4-EN.pdf": {
+      "bytes": 211967,
+      "sha256": "cdd569f49526f7e0f1aac6d82518c9c9e3a833716b76df7a402090cdeb38fc60"
+    },
+    "guides/current/Trainers-1.3.4-EN.pdf": {
+      "bytes": 332459,
+      "sha256": "a7c14ab032037073408f443852362eb1b6c31c174efcf055d14145ec46bacc16"
+    },
+    "guides/current/Game-Guide-1.3.4-EN.pdf": {
+      "bytes": 228817,
+      "sha256": "469290e4d2e2695556e97819f499d8054bcbb06863b92be403a30833f9303884"
+    },
+    "guides/current/Move-Changes-1.3.4-EN.pdf": {
+      "bytes": 218784,
+      "sha256": "3fd213a1b5e06b1d250b8bd772795ac75a48111274f531e20b19b42f9e3fb965"
     }
   }
 }

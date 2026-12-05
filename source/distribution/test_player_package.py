@@ -149,17 +149,19 @@ class PlayerPackageTests(unittest.TestCase):
             here = Path(td)
             for name, marker in (('release-1.3.2.json', 'original'),
                                  ('game-1.3.2-r4.json', 'corrected'),
-                                 ('game-1.3.3.json', 'successor')):
+                                 ('game-1.3.3.json', 'successor'),
+                                 ('game-1.3.4.json', 'market-fix')):
                 (here / name).write_text(json.dumps({'targets': {'EN': marker}}))
             with mock.patch.object(pack, 'HERE', here):
                 self.assertEqual(player_package.published_targets('r2')['EN'], 'original')
                 self.assertEqual(player_package.published_targets('r3')['EN'], 'original')
                 self.assertEqual(player_package.published_targets('r4')['EN'], 'corrected')
                 self.assertEqual(player_package.published_targets('r1')['EN'], 'successor')
+                self.assertEqual(player_package.published_targets('r1', '1.3.4')['EN'], 'market-fix')
                 with self.assertRaises(ValueError): player_package.published_targets('r5')
         for version, revision, expected in (('1.3.2', 'r4', True), ('1.3.3', 'r1', True),
                                             ('1.3.2', 'r1', False), ('1.3.3', 'r4', False),
-                                            ('1.3.4', 'r1', False)):
+                                            ('1.3.4', 'r1', True), ('1.3.5', 'r1', False)):
             self.assertEqual(player_package.combined_layout(dict(version=version, package_revision=revision)), expected)
 
     def fixtures(self, root):

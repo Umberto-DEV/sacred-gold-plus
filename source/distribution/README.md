@@ -1,6 +1,18 @@
 # Reproduce player downloads
 
+## 1.3.4 single download
+
+Use the [1.3.4 release contract](release-1.3.4.json) with the packaging command
+below, passing `--contract source/distribution/release-1.3.4.json`. The output is
+`Sacred-Gold-Plus-1.3.4.zip`. Supply the 40 historical sources and the five
+published 1.3.3 ROMs under `plus-1.3.3-en/it/fr/es/de` (one key per language).
+The 225 direct updates and five clean-ROM patches produce the
+[five 1.3.4 targets](game-1.3.4.json). Generate the localized manuals, shared
+guides and cheat files against this release contract as described below.
+
 ## 1.3.3 single download
+
+This section records the previous release.
 
 The explicit schema-3 contract is [release-1.3.3.json](release-1.3.3.json),
 version 1.3.3, package revision r1. The public tag is **1.3.3** and the single
@@ -9,7 +21,7 @@ Its [five game targets](game-1.3.3.json) and
 [before/after validation](../docs/validation/fixes-1.3.3.md) are separate from
 package reconstruction. Source is available on GitHub; no source ZIP is attached.
 
-The current layout retains five language folders, each with localized
+The 1.3.3 layout retains five language folders, each with localized
 Installation/Whats-New PDFs, one matching clean-ROM patch, three cheat files
 and credits/license files. `Originals/` contains eight illustrated English
 PDFs, including Move Changes, and its explanatory index. `Optional-Updaters/`

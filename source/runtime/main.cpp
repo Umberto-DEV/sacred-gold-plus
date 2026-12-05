@@ -89,7 +89,13 @@ public:
         }
         if(!cart)throw std::runtime_error("ROM parse failed");nds->SetNDSCart(std::move(cart));
         nds->Reset();nds->RTC.SetDateTime(rtc.year,rtc.month,rtc.day,rtc.hour,rtc.minute,rtc.second);
-        if(!save.empty()){size_t expected=nds->GetNDSSaveLength();size_t cap=expected?expected:hg_runtime::RuntimeLimits::MaxSramBytes;auto s=readFile(save,cap,"SRAM");nds->SetNDSSave(s.data(),s.size());}
+        if (!save.empty()) {
+            const size_t expected = nds->GetNDSSaveLength();
+            const size_t cap = expected ? expected : hg_runtime::RuntimeLimits::MaxSramBytes;
+            auto sram = readFile(save, cap, "SRAM");
+            hg_runtime::RuntimeLimits::checkSramSize(sram.size(), expected);
+            nds->SetNDSSave(sram.data(), sram.size());
+        }
         nds->SetupDirectBoot(rom.filename().string());nds->SetKeyMask(0xfff);nds->Start();
         for(const char* name:{"frames.csv","commands.log","session.txt"})outputDir.requireAbsent(name);
         csv=outputDir.create("frames.csv");commands=outputDir.create("commands.log");

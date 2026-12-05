@@ -26,6 +26,13 @@ int main(int argc, char** argv) {
     normal.cheat(64, 4);
     normal.output(1u << 20);
     assert(RuntimeLimits::fileSize(1024, RuntimeLimits::MaxRomBytes, "ROM") == 1024);
+    constexpr std::size_t hgSaveBytes = 512 * 1024;
+    RuntimeLimits::checkSramSize(hgSaveBytes, hgSaveBytes);
+    rejects([&] { RuntimeLimits::checkSramSize(hgSaveBytes - 1, hgSaveBytes); });
+    rejects([&] { RuntimeLimits::checkSramSize(hgSaveBytes + 1, hgSaveBytes); });
+    rejects([&] { RuntimeLimits::checkSramSize(0, hgSaveBytes); });
+    RuntimeLimits::checkSramSize(512, 0);  // Unknown capacity retains the bounded fallback.
+    rejects([] { RuntimeLimits::checkSramSize(0, 0); });
     assert(hg_runtime::safeCsvField("watch") == "watch");
     assert(hg_runtime::safeCsvField("a,b") == "\"a,b\"");
     assert(hg_runtime::safeCsvField("=1+1") == "'=1+1");

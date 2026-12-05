@@ -40,6 +40,13 @@ public:
         return static_cast<std::size_t>(bytes);
     }
 
+    static void checkSramSize(std::size_t actual, std::size_t expected) {
+        if (actual == 0)
+            throw std::runtime_error("Empty raw SRAM file");
+        if (expected != 0 && actual != expected)
+            throw std::runtime_error("Raw SRAM size differs from cartridge capacity");
+    }
+
     void checkTime() const {
         if (std::chrono::steady_clock::now() - start_ > MaxElapsed)
             throw std::runtime_error("Runtime session exceeded 30 minutes");

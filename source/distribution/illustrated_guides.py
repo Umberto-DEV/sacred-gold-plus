@@ -442,7 +442,7 @@ def render_current_guides(candidate, retail, charmap, contract, originals, outpu
     from pypdf import PdfReader, PdfWriter
     reference_docs.validate_inputs('EN', candidate, retail, contract)
     version = contract['version']
-    _need(version in ('1.3.2', '1.3.3'), 'unsupported illustrated guide version')
+    _need(version in ('1.3.2', '1.3.3', '1.3.4'), 'unsupported illustrated guide version')
     destination = Path(output)
     if destination.exists() or destination.is_symlink(): raise FileExistsError(destination)
     paths = _original_paths(originals)

@@ -246,6 +246,7 @@ SUITE += [
     ("1.3.3 U-turn readback contracts", SOURCE, ["-m", "unittest", "sgp131.test_uturn_133"], SOURCE_ENV),
     ("1.3.3 five-target readback admission", SOURCE, ["-m", "unittest", "verifiche.test_readback_133"], SOURCE_ENV),
     ("1.3.3 onboarding version and readback", SOURCE, ["-m", "unittest", "sgp131.test_onboarding_version", "verifiche.test_readback_onboarding"], SOURCE_ENV),
+    ("1.3.4 Mart Sell and version surfaces", SOURCE, ["-m", "unittest", "sgp131.test_release_134"], SOURCE_ENV),
     ("1.3.1 modern moves", SOURCE, ["-m", "unittest", "sgp131.test_modern_moves"], SOURCE_ENV),
     ("1.3.1 map resource envelopes", SOURCE, ["-m", "unittest", "sgp131.test_map_resources"], SOURCE_ENV),
     ("1.3.1 inherited repair arithmetic and registration", SOURCE, ["-m", "unittest", "sgp131.test_lullaby", "sgp131.test_legacy_stage"], SOURCE_ENV),

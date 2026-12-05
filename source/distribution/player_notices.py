@@ -125,9 +125,9 @@ def localized_notice(locale: str, *, version="1.3.2") -> bytes:
         text = _NOTICES[locale]
     except KeyError as exc:
         raise ValueError('Unsupported player-notice locale: ' + str(locale)) from exc
-    if version not in ('1.3.2', '1.3.3'):
+    if version not in ('1.3.2', '1.3.3', '1.3.4'):
         raise ValueError('Unsupported player-notice version')
-    if version == '1.3.3':
+    if version in ('1.3.3', '1.3.4'):
         before, after = {'EN': ('seven', 'eight'), 'IT': ('sette', 'otto'),
                          'FR': ('sept', 'huit'), 'ES': ('siete', 'ocho'),
                          'DE': ('sieben', 'acht')}[locale]

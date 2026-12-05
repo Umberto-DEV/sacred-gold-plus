@@ -16,10 +16,10 @@ GLYPHS = dict(previous.GLYPHS, **{
 def _sha(data):
     return hashlib.sha256(data).hexdigest()
 
-def pixels():
+def pixels(label=LABEL, glyphs=GLYPHS):
     canvas = [[0] * 48 for _ in range(16)]
-    ink = [(i * 6 + x, y) for i, char in enumerate(LABEL)
-           for y, row in enumerate(GLYPHS[char]) for x, value in enumerate(row) if value == '1']
+    ink = [(i * 6 + x, y) for i, char in enumerate(label)
+           for y, row in enumerate(glyphs[char]) for x, value in enumerate(row) if value == '1']
     for x, y in ink:
         canvas[y + 6][x + 1] = 4
     for x, y in ink:

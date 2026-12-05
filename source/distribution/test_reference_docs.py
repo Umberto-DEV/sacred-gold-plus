@@ -58,7 +58,13 @@ class ReferenceDocumentTests(unittest.TestCase):
             self.assertIn('35', old['d:label:updater_intro'])
         self.assertIn('eight', docs.load_player_documents('EN', combined=True, version='1.3.3')['d:install:10'])
         with self.assertRaises(ValueError):
-            docs.load_player_documents('EN', combined=True, version='1.3.4')
+            docs.load_player_documents('EN', combined=True, version='1.3.5')
+
+    def test_134_manuals_cover_all_published_upgrade_sources(self):
+        for locale in ('EN', 'IT', 'FR', 'ES', 'DE'):
+            words = docs.load_player_documents(locale, combined=True, version='1.3.4')
+            self.assertIn('225', words['d:walk:download'])
+            self.assertIn('45', words['d:label:updater_intro'])
 
     def test_evolution_rows_preserve_parameters_and_reject_unknown_methods(self):
         records = [bytes(44) for _ in range(494)]

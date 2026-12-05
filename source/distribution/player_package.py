@@ -20,14 +20,14 @@ def corrected_game_targets():
     return json.loads((pack.HERE / 'game-1.3.2-r4.json').read_text())['targets']
 
 
-def published_targets(revision='r3'):
+def published_targets(revision='r3', version='1.3.3'):
     """Package revisions select a separately reviewed game identity set."""
     if revision in ('r2','r3'):
         return previous_game_targets()
     if revision=='r4':
         return corrected_game_targets()
-    if revision=='r1':
-        return json.loads((pack.HERE / 'game-1.3.3.json').read_text())['targets']
+    if revision == 'r1' and version in ('1.3.3', '1.3.4'):
+        return json.loads((pack.HERE / f'game-{version}.json').read_text())['targets']
     raise ValueError('Unknown accepted game revision')
 
 
@@ -46,7 +46,7 @@ def updater_patch_name(locale, source_id, version='1.3.2'):
 
 def combined_layout(cfg):
     """Select the explicitly accepted single-archive layouts."""
-    return (cfg.get('version'), cfg.get('package_revision')) in (('1.3.2', 'r4'), ('1.3.3', 'r1'))
+    return (cfg.get('version'), cfg.get('package_revision')) in (('1.3.2', 'r4'), ('1.3.3', 'r1'), ('1.3.4', 'r1'))
 
 
 def asset_names(cfg):
@@ -73,14 +73,14 @@ def _document_pins(rows, names, label):
 def validate_contract(cfg):
     """Require accepted game identities and an explicit selection of player files."""
     locales = set(pack.MULTILINGUAL_LOCALES)
-    if cfg.get('schema') != 3 or (cfg.get('version'), cfg.get('package_revision')) not in (('1.3.2', 'r2'), ('1.3.2', 'r3'), ('1.3.2', 'r4'), ('1.3.3', 'r1')):
+    if cfg.get('schema') != 3 or (cfg.get('version'), cfg.get('package_revision')) not in (('1.3.2', 'r2'), ('1.3.2', 'r3'), ('1.3.2', 'r4'), ('1.3.3', 'r1'), ('1.3.4', 'r1')):
         raise ValueError('Unknown schema 3 game and package revision')
     if 'references' in cfg or 'original_documents' in cfg:
         raise ValueError('Schema 3 does not import historical reference documents')
     targets = cfg.get('targets', {})
     if not isinstance(targets, dict) or set(targets) != locales:
         raise ValueError('Missing or extra player target locale')
-    accepted = published_targets(cfg['package_revision'])
+    accepted = published_targets(cfg['package_revision'], cfg['version'])
     for locale, row in targets.items():
         if (not pack._content_pin(row) or set(row) - {'sha256', 'bytes', 'name'}
                 or any(row[key] != accepted[locale][key] for key in ('sha256', 'bytes'))):
@@ -109,9 +109,13 @@ def _validate_sources(cfg, locales):
         registry=dict(registry)
         for locale,target in previous_game_targets().items():
             registry['plus-1.3.2-'+locale.lower()]={key:target[key] for key in ('sha256','bytes')}
-        if cfg['version'] == '1.3.3':
+        if cfg['version'] in ('1.3.3', '1.3.4'):
             for locale,target in corrected_game_targets().items():
                 registry['plus-1.3.2-r4-'+locale.lower()]={key:target[key] for key in ('sha256','bytes')}
+        if cfg['version'] == '1.3.4':
+            for locale, target in published_targets('r1', '1.3.3').items():
+                registry['plus-1.3.3-' + locale.lower()] = {
+                    key: target[key] for key in ('sha256', 'bytes')}
     for row in sources:
         if (not isinstance(row, dict) or set(row) != {'id', 'label', 'sha256', 'bytes'}
                 or not pack._content_pin(row) or not isinstance(row['label'], str)
@@ -155,7 +159,7 @@ def _validate_documents(cfg, locales):
             names.append(pin['name'])
         pack.member_names(names)
     _document_pins(cfg.get('shared_documents'), [f'{name}-{cfg["version"]}-EN.pdf'
-                                              for name in (pack.MULTILINGUAL_PDFS[2:] + (('Move-Changes',) if cfg['version'] == '1.3.3' else ()))], 'shared EN guides')
+                                              for name in (pack.MULTILINGUAL_PDFS[2:] + (('Move-Changes',) if cfg['version'] in ('1.3.3', '1.3.4') else ()))], 'shared EN guides')
     license_pin = cfg.get('license', {})
     if (not isinstance(license_pin, dict) or set(license_pin) != {'name', 'sha256', 'bytes'}
             or license_pin.get('name') != 'LICENSE.txt' or not pack._content_pin(license_pin)
@@ -187,9 +191,9 @@ def document_members(guides, cfg):
                 raw = pack.guide_file_bytes(directory, pin['name'])
                 pack.verify_bytes(raw, pin)
                 pack.add_member(members, folder + '/Cheats/' + pin['name'], raw)
-    if cfg['version'] == '1.3.3':
+    if cfg['version'] in ('1.3.3', '1.3.4'):
         pack.add_member(members, 'Originals/ABOUT-THESE-GUIDES.txt', (
-            'Sacred Gold Plus 1.3.3 - eight current English gameplay guides\n\n'
+            f'Sacred Gold Plus {cfg["version"]} - eight current English gameplay guides\n\n'
             + '\n'.join(row['name'] for row in cfg['shared_documents'])
             + '\n\nCurrent instructions and tables precede retained historical illustrations.\n'
               'Original artwork, embedded fonts and contributor credits are preserved.\n'

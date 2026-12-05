@@ -1,5 +1,11 @@
 # What changed
 
+## 1.3.4
+
+- Restore the Poké Mart sale prompt in all five languages. Selecting an item previously requested a missing Bag screen and froze the game. [Issue #9](https://github.com/Umberto-DEV/sacred-gold-plus/issues/9) · [Repair and verification](BUG-FIXES-1.3.4.md)
+- Add direct update patches from each published 1.3.3 ROM. The single download includes five clean-ROM patches and 225 direct updates from 45 recognized inputs.
+- Fix the host test tool accepting empty or truncated raw saves. It now checks the full cartridge-reported size before boot.
+
 ## 1.3.3
 
 - Prepare the single five-language 1.3.3 package with 18 player PDFs, five primary patches and 200 direct updater routes from 40 explicit sources, including corrected 1.3.2 installations. Historical contracts and builder inputs remain unchanged. Package reconstruction and host game/save evidence have separate limits; see the [technical correction report](source/docs/validation/fixes-1.3.3.md).

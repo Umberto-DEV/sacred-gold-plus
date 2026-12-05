@@ -5,9 +5,9 @@ and [repository map](docs/architecture/README.md),
 [feature ownership index](features/README.md) and
 [documentation index](docs/README.md) to find the relevant source and checks.
 
-This tree contains the five-language **1.3.3 targets**, native
-payloads, build tools, tests and technical documentation. Published 1.3.2 and
-1.3.1 identities remain historical contracts; reproduce those releases from their
+This tree contains the build recipes and target identities for all five **1.3.4** editions, native
+payloads, build tools, tests and technical documentation. Published 1.3.3,
+1.3.2 and 1.3.1 identities remain historical contracts; reproduce those releases from their
 published source revisions.
 Start with the [localization guide](docs/localization.md) and
 [shared composition guide](sgp131/README.md). The `sgp12` commands below rebuild
@@ -19,7 +19,7 @@ inherited stages. It does not compile every original HGSS function from C.
 
 | Task | Entry point and evidence |
 | --- | --- |
-| Build the complete Plus file from owned retail inputs | [Current composition recipe](sgp131/README.md) and [stage map](docs/test-bench.md#from-the-source-tree-to-the-complete-rom) |
+| Build the complete Plus file from owned retail inputs | [1.3.3 composition](sgp131/README.md), [1.3.4 finishing step](../BUG-FIXES-1.3.4.md#reproduce-the-build-and-verification) and [stage map](docs/test-bench.md#from-the-source-tree-to-the-complete-rom) |
 | Connect a particular source function to installed bytes and execution | [Attribution method](docs/test-bench.md#linking-source-to-an-exact-rom) and [case catalog](docs/validation/README.md); coverage is per component |
 | Rebuild the original retail game from PRET sources | [PRET scope and requirements](docs/test-bench.md#using-newer-pret-references); the inspected upstream targets are USA, and this project has not demonstrated a fresh whole-ROM PRET rebuild |
 
@@ -41,6 +41,9 @@ The [change register](docs/whats-new-1.3.1.md),
 [bug list](../BUG-FIXES-1.3.1.md) and
 [published validation report](docs/ui-1.3.1-validation.md) distinguish source
 repairs, exact ROM identities, played scenarios and open coverage.
+For 1.3.4, see the [market correction and build instructions](../BUG-FIXES-1.3.4.md)
+and [distribution contract](distribution/release-1.3.4.json).
+
 The [1.3.3 corrections](docs/validation/fixes-1.3.3.md) have bounded source,
 counterfactual and exact-target readback evidence. The report separates the
 historical seven-cycle onboarding checks from subsequent DE/FR Training menu
