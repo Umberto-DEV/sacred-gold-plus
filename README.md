@@ -144,7 +144,7 @@ Actual game frames. Title, Guide and Options captures use the published 1.3.1 RO
 ## Install or update
 
 1. **Extract the multilingual ZIP**, open your language folder and read its installation PDF. Match your own supported `.nds` against the complete source SHA-256.
-2. **Choose one patch** under that folder's `Patch` matching your exact source hash. Each output language supports the same 35 recognized original/historical bases; keep your current language for an ordinary update.
+2. **Choose one patch.** For a clean HeartGold copy, use the patch in the matching language folder. For an existing Plus installation, use the table in `Optional-Updaters` to match its full source hash and keep its current language.
 3. Open [Rom Patcher JS](https://www.marcrobledo.com/RomPatcher.js/), select the checked `.nds` as **ROM file** and the matching `.xdelta` as **Patch file**. Leave **Fix ROM checksum** off, apply to a new file and verify the target SHA-256 in the installation PDF before installing it.
 
 **Updating an existing adventure:** save in-game, close the emulator completely and find its actual current save folder. Back up both the installed ROM and current raw `.sav`. Keep the same language, ROM filename/path and emulator association. First test the verified successor with a separate copy of your save: **Continue → check progress, Pokémon, Bag and Plus settings → in-game SAVE → close fully → cold start → Continue**. Then replace only the installed ROM; retain your current personal save and its original location. A temporary test save must never replace it.

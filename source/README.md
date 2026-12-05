@@ -479,7 +479,12 @@ Where a tool needs game data, it reads it from your file at build time. The text
 
 The workflow is configured for pushes to branches where Actions is enabled and pull requests to `main`, including direct maintainer updates. A contributor must enable Actions in a new fork before its own push checks run; a fork pull request may await maintainer approval under the repository's GitHub settings. On GitHub the runner probes Class B suites, but their game-dependent assertions skip without private inputs; a few synthetic assertions may still execute. Run the applicable Class B checks locally with your own game file and record the exact result in the release validation document or pull request. "Not run" is acceptable when explained; a claim that was not checked is not. Follow the [contribution guide](../CONTRIBUTING.md) for the exact fork, private-candidate and evidence steps.
 
-Finished versions are tags `vX.Y` with a GitHub release carrying the player ZIPs, built on the maintainer's machine from the verified ROM. Previews are tagged `vX.Y-rcN` and marked pre-release. Released bytes are never overwritten: a correction is a new release. There is no nightly build, because building the game needs a game file.
+Publish the verified multilingual ZIP as a stable GitHub release with an
+annotated `X.Y.Z` tag and mark it Latest. Keep the preceding verified stable
+release and tag as the public fallback. Corrections get a new version.
+The [release procedure](docs/update-workflow.md#from-a-code-change-to-five-verified-game-files)
+covers the three in-game version labels, source build, PDFs, package checks,
+GitHub publication, retirement of older releases and optional Hackdex distribution.
 
 ## Final stages (1.2.4 maintenance and 1.2.5 title)
 

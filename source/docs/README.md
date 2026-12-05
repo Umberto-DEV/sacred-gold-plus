@@ -1,6 +1,9 @@
 # Technical documentation
 
-The current **1.3.3 development candidate** is described by its
+Start from the [latest published release](https://github.com/Umberto-DEV/sacred-gold-plus/releases/latest)
+and the [update procedure](update-workflow.md). For version 1.3.4, the
+[acceptance report](../../BUG-FIXES-1.3.4.md) records the source build,
+five targets and save checks. The historical 1.3.3 candidate is described by its
 [fix list](../../BUG-FIXES-1.3.3.md), [game identities](../distribution/game-1.3.3.json)
 and [validation report](validation/uturn-fix-1.3.3.md). Evidence is scoped to
 the documented components and checks; natural battle and device coverage remain
