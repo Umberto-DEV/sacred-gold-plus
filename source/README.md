@@ -5,6 +5,12 @@ and [repository map](docs/architecture/README.md),
 [feature ownership index](features/README.md) and
 [documentation index](docs/README.md) to find the relevant source and checks.
 
+For the **1.3.5 development candidate**, see the
+[build and staging commands](docs/update-workflow.md#build-and-stage-135)
+and [verification scope](../CHANGELOG.md#135-development-candidate).
+The default test run stays serial. Use `--jobs 4` for independent Class A
+suites on a multi-core host. The ROM-dependent suites still run in sequence.
+
 This tree contains the build recipes and target identities for all five **1.3.4** editions, native
 payloads, build tools, tests and technical documentation. Published 1.3.3,
 1.3.2 and 1.3.1 identities remain historical contracts; reproduce those releases from their

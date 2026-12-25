@@ -51,15 +51,15 @@ def title_pixels():
     return identity.pixels(LABEL, GLYPHS)
 
 
-def onboarding_bank(bank):
+def onboarding_bank(bank, previous=PREVIOUS_VERSION, current=CURRENT_VERSION):
     strings = onboarding_version.parse(bank)
     index = onboarding_version.TITLE_ID
-    _need(strings[index] == GAME_NAME + PREVIOUS_VERSION, 'Continue title preimage')
-    strings[index] = GAME_NAME + CURRENT_VERSION
+    _need(strings[index] == GAME_NAME + previous, 'Continue title preimage')
+    strings[index] = GAME_NAME + current
     return onboarding_version.pack(strings)
 
 
-def settings_member(member):
+def settings_member(member, previous=PREVIOUS_VERSION, current=CURRENT_VERSION):
     _need(len(member) >= 48448 and member[:8] == b'UIR2\x02\x00\x80\x00',
           'Plus Settings member header')
     directory, count, table_bytes, data, data_bytes, fmt, size, reserved = struct.unpack_from('<8I', member, 96)
@@ -72,8 +72,8 @@ def settings_member(member):
     units, offset = targets[0]
     end = offset + 2 * units
     _need(data <= offset <= end <= data + data_bytes and offset % 2 == 0
-          and member[offset:end] == PREVIOUS_VERSION, 'Plus Settings title preimage')
-    return member[:offset] + CURRENT_VERSION + member[end:]
+          and member[offset:end] == previous and len(previous) == len(current), 'Plus Settings title preimage')
+    return member[:offset] + current + member[end:]
 
 
 def mart_sell_call(code):
@@ -105,14 +105,14 @@ def _mart_sell_edit(image):
     return ('mart-sell-screen-member', start + SELL_PACKED_IMMEDIATE, call[2:3])
 
 
-def _settings_edits(image, language):
+def _settings_edits(image, language, previous=PREVIOUS_VERSION, current=CURRENT_VERSION):
     archive = image.file(SETTINGS_FILE)
     spans, _, data, base = ui_resource_verify._archive(archive)
     _need(len(spans) == SETTINGS_MEMBER + 1 and spans[SETTINGS_MEMBER] == (34912, len(data)),
           'Plus Settings archive geometry')
     start = spans[SETTINGS_MEMBER][0]
     old_member = data[start:]
-    updated = settings_member(old_member)
+    updated = settings_member(old_member, previous, current)
     descriptor = image.arm(SETTINGS_CONFIG, 64)
     expected = struct.pack('<16I', 0x32435255, 2, LANGUAGES.index(language), len(archive),
                            base, SETTINGS_MEMBER, base + start, len(old_member), 48320,

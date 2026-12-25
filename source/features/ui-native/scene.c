@@ -26,7 +26,7 @@ static unsigned sc_context(const UiSceneContext *c,const unsigned *step) {
 static unsigned sc_app(const UiSceneContext *x) {
  unsigned p=x->app,n=x->role==1?sizeof(SettingsApp):sizeof(GuideApp);
  UiHeap *h=(UiHeap *)x->heap_token;
- if(!hlive(h)||h->generation!=x->generation||h->backing!=(x->role==1?0x30000u:0x40000u)||
+ if(!hlive(h)||h->generation!=x->generation||h->backing!=(x->role==1?UI_SETTINGS_BACKING:UI_GUIDE_BACKING)||
  !hram(p,n)||!hblock(h->handle,p-16,n+16)||SB(p-4)!=38)return 0;
  unsigned found=0;for(unsigned i=0;i<16;++i)if(h->acquired[i]==p)found=1;
  if(!found)return 0;
@@ -105,7 +105,7 @@ UiSceneResult ui_scene_init(UiSceneContext *x,unsigned *step) {
   unsigned reason=0;SceneAdmission admission=ui_scene_admit(x,&reason);
   if(admission==SCENE_ADMIT_WAIT)return UI_SCENE_MORE;
   if(admission!=SCENE_ADMIT_READY){x->error=reason;return UI_SCENE_CLOSE;}
-  if(!ui_heap38_create(h,x->role==1?0x30000:0x40000,x->generation))return UI_SCENE_CLOSE;
+  if(!ui_heap38_create(h,x->role==1?UI_SETTINGS_BACKING:UI_GUIDE_BACKING,x->generation))return UI_SCENE_CLOSE;
   *step=1;
   c=ui_alloc38(h,x->role==1?sizeof(SettingsApp):sizeof(GuideApp),0);
   if(!c){x->error=1;return UI_SCENE_CLOSE;}
@@ -122,13 +122,15 @@ UiSceneResult ui_scene_init(UiSceneContext *x,unsigned *step) {
    if(result!=SGP_SHINY_OK)return sc_close(c,2);
    c->acquired|=SC_OWNER;
   } else guide_ui_init(&((GuideApp *)c)->model);
-  c->phase=SC_UIR_START;return UI_SCENE_MORE;
+  /* Neither begin() submits a read. Let the bounded pump take its first
+   * step in this tick. It still yields on pending I/O and before paint. */
+  c->phase=SC_UIR_START;__attribute__((fallthrough));
  case SC_UIR_START:
   if(!ui_res_init(&c->resource))return sc_close(c,3);
   c->acquired|=SC_UIR;
   result=ui_res_begin(&c->resource,(const UiResourceConfig *)x->ui_config,h);
   if(result!=UI_RES_MORE)return sc_close(c,4);
-  c->phase=SC_UIR_WAIT;return UI_SCENE_MORE;
+  c->phase=SC_UIR_WAIT;__attribute__((fallthrough));
  case SC_UIR_WAIT:
   result=ui_res_pump(&c->resource,16);
   if(result==UI_RES_MORE)return UI_SCENE_MORE;
@@ -142,8 +144,9 @@ UiSceneResult ui_scene_init(UiSceneContext *x,unsigned *step) {
   result=ui_guide_begin(&a->reader,(const UiGuideConfig *)x->guide_config,h);
   if(result==UI_GUIDE_HOLD)return sc_hold(c,8);
   if(result!=UI_GUIDE_MORE)return sc_close(c,9);
-  c->phase=SC_GUIDE_WAIT;return UI_SCENE_MORE;
+  c->phase=SC_GUIDE_WAIT;
  }
+ __attribute__((fallthrough));
  case SC_GUIDE_WAIT:
   result=ui_guide_pump(&((GuideApp *)c)->reader,4096,16);
   if(result==UI_GUIDE_MORE)return UI_SCENE_MORE;
@@ -167,7 +170,7 @@ UiSceneResult ui_scene_init(UiSceneContext *x,unsigned *step) {
    a->catalog.root=p;a->catalog.bytes=c->font.bytes;a->catalog.directory=p[24];a->catalog.count=p[25];
    a->catalog.widths=(const unsigned char *)c->font.widths;a->catalog.width_count=509;a->catalog.identity=x->generation;
   }
-  c->phase=SC_POOL;return UI_SCENE_MORE;
+  c->phase=SC_POOL;__attribute__((fallthrough));
  case SC_POOL:
   c->pool=ui_alloc38(h,x->role==1?256:1024,0);
   if(!c->pool)return sc_close(c,16);

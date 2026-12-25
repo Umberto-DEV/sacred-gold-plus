@@ -1,4 +1,5 @@
 #include "bg.h"
+#include "checksum.h"
 typedef unsigned int BWord;
 typedef unsigned short BHalf;
 _Static_assert(sizeof(UiBg)==176, "owned state ARM32 layout");
@@ -25,7 +26,7 @@ static unsigned bg_heap(const UiHeap *h,unsigned g) {
     BWord p=(BWord)h;
     if((p&3) || !(bg_ram(p,sizeof(*h)) || bg_extent(p,sizeof(*h),0x027E0080,0x027E3780)))return 0;
     if(h->magic!=0x55483831 || h->generation!=g || !g ||
-       (h->backing!=0x30000 && h->backing!=0x40000) || h->raw!=h->handle ||
+       (h->backing!=UI_SETTINGS_BACKING && h->backing!=UI_GUIDE_BACKING) || h->raw!=h->handle ||
        !bg_ram(h->handle,h->backing) || h->index<4 || h->index>=28)return 0;
     BWord handles=B_REG32(0x021D1584),parents=B_REG32(0x021D1588),raws=B_REG32(0x021D158C),indexes=B_REG32(0x021D1594);
     if(!bg_ram(handles,824) || parents!=handles+116 || raws!=handles+228 || indexes!=handles+662)return 0;
@@ -267,9 +268,7 @@ unsigned ui_bg_enter(UiHeap *h,UiBg *b,unsigned g,const void *fontPalette) {
 /* Literal CRC identities are metadata only; native pixels remain private ROM
  * inputs. Validate the entire bounded source before touching owned hardware. */
 static unsigned bg_crc(const volatile unsigned char *p,unsigned n) {
- unsigned crc=~0u;
- while(n--){crc^=*p++;for(unsigned bit=0;bit<8;++bit)crc=(crc>>1)^((0u-(crc&1))&0xedb88320u);}
- return crc^~0u;
+ return rcrc(~0u,p,n)^~0u;
 }
 unsigned ui_bg_install_ball(UiHeap *h,UiBg *b,unsigned g,const void *compact,unsigned bytes) {
  if(bytes!=3552 || !bg_owned(h,b,g) || b->owned!=bg_all(b) || b->phase!=UI_BG_DISPLAY ||

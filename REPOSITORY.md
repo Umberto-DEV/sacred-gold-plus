@@ -1,31 +1,22 @@
 # Find the project files
 
-| What you want to edit | Where it lives |
+| Task | Start here |
 | --- | --- |
-| Current illustrated player guides and original manuals | [`guides/`](guides/README.md) |
-| Guide lettering, layout and current-data readers | [`source/distribution/illustrated_guides.py`](source/distribution/illustrated_guides.py), [`legacy_style.py`](source/distribution/legacy_style.py), [`move_changes.py`](source/distribution/move_changes.py) |
-| Localized installation and news documents | [`source/distribution/reference_docs.py`](source/distribution/reference_docs.py), [`source/localization/locales/`](source/localization/locales/) |
-| GitHub project overview | [`README.md`](README.md) |
-| Release-page source and screenshots | [`source/distribution/RELEASE-NOTES-TEMPLATE.md`](source/distribution/RELEASE-NOTES-TEMPLATE.md), [`images/`](images/) |
-| Complete editable ZIP contents | `package/contents/Sacred Gold Plus 1.3.2/` after the [one-time preparation](package/README.md) |
-| One-command ZIP composition | [`package/README.md`](package/README.md) |
-| Fresh patch generation and exact release contracts | [`source/distribution/`](source/distribution/README.md) |
-| Game features and their tests | [`source/features/`](source/features/README.md) |
-| Build commands | [`source/README.md`](source/README.md) |
-| Technical documentation and validation | [`source/docs/`](source/docs/README.md) |
+| Build the game and run the tests | [Build guide](source/README.md) and [update procedure](source/docs/update-workflow.md) |
+| Change gameplay or the two DS screens | [Feature owners](source/features/README.md) and [composition](source/sgp131/README.md) |
+| Change Options, EV and IV text | [Successor copy](source/sgp131/player_text.py) and [localization](source/docs/localization.md) |
+| Prepare a player ZIP, localized PDFs and cheats | [Distribution](source/distribution/README.md) and [package builder](source/distribution/prepare_release.py) |
+| Update the GitHub release page | [Template](source/distribution/RELEASE-NOTES-TEMPLATE.md) and [gallery](images/captures.json) |
+| Review manuals or earlier versions | [Guide index](guides/README.md), [changelog](CHANGELOG.md) and [validation](source/docs/README.md) |
 
-`package/contents/` is the actual assembled player tree, including every patch,
-guide, cheat and developer input. It stays local because the public repository
-contains source and documentation, while the release hosts the assembled ZIP.
-Edit its named documents, then run the composition command. The tool protects
-all other payloads and regenerates the package inventories automatically.
+Keep the current screenshots in `images/`. Give each view a stable name and
+record its language, game hash and capture hash in the gallery. Keep historical
+images only when a builder or a validation record depends on them.
 
-`inputs/` contains private original ROM inputs. `local/` contains build tools,
-verified game inputs, save fixtures, outputs and dated evidence; its private
-README identifies the current paths. `release/` retains historical packages.
-These folders are excluded from Git. A historical filename is not proof that a
-file is disposable: build contracts and regression tests still use older inputs.
+`guides/current/` contains one complete set of reviewed manuals. The originals
+are immutable inputs. Use Git history for old editions. Keep test captures,
+ROMs, saves, generated patches and assembled ZIPs outside the public tree.
+Preserve the exact inputs required by the supported update paths.
 
-Existing source paths remain stable because historical reconstruction manifests
-and exact game identities depend on them. Navigation and the package workspace
-provide clear editing entry points without invalidating those contracts.
+The [editable package workspace](package/README.md) is for historical 1.3.2
+recomposition. For new releases, regenerate the package from verified sources.

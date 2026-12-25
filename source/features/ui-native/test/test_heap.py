@@ -9,6 +9,23 @@ class HeapTests(unittest.TestCase):
         cls.temp=tempfile.TemporaryDirectory(prefix='heap-a-');cls.addClassCleanup(cls.temp.cleanup)
         cls.compiled=compile_heap(Path(cls.temp.name))
     def bench(self):return HeapBench(self.compiled)
+    def test_compact_profile_reserves_exact_size_and_releases_both_roles(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            compact = compile_heap(Path(tmp), compact=True)
+        for code, sizes, rejected in ((compact, (0x20000, 0x38000), (0x30000, 0x40000)),
+                                      (self.compiled, (0x30000, 0x40000), (0x20000, 0x38000))):
+            b = HeapBench(code)
+            for n in rejected:
+                self.refusal(b, lambda: b.create(n))
+            for generation, n in enumerate(sizes, 1):
+                self.assertEqual(b.create(n, generation), 1)
+                self.assertEqual(b.get(TOKEN+20), n)
+                self.assertEqual(b.get(b.get(TOKEN+16)+28), b.get(TOKEN+16)+n)
+                self.assertEqual(b.destroy(), 1)
+                self.assertEqual(b.get(b.idxs+38, 1), 28)
+                self.assertEqual(b.get(b.counts+76, 2), 0)
+            self.assertEqual([args[1] for fn, args in b.calls if fn == ALLOC], list(sizes))
+
     def test_inactive_word_scan_checks_every_lane_and_tail_on_each_call(self):
         for ident in (*range(6,10),*range(154,161)):
             for value in (3,29,255):

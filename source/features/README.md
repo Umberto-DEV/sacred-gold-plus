@@ -7,7 +7,7 @@ stable during maintenance releases.
 
 | Area | Feature folders |
 | --- | --- |
-| Story, field and events | `event-flags`, `npc`, `camera`, `field-guide`, `guide`, `shiny`, `traded-egg`, `rematch-variants` |
+| Story, field and events | `overworld`, `event-flags`, `npc`, `camera`, `field-guide`, `guide`, `shiny`, `traded-egg`, `rematch-variants` |
 | Battles and Pokémon | `fairy-ai`, `type-consumers`, `trainer-strategy`, `modern-accuracy`, `anim`, `anim2`, `extended-levels`, `squadra-lotta`, `borsa-lotta` |
 | Save, Bag and settings | `plus-chunk`, `borsa`, `capacita-borsa`, `training`, `training-native`, `portable-box`, `settings-ui`, `save-ui`, `options` |
 | Native UI and presentation | `ui-native`, `plus-ui`, `guide-ui`, `summary-controls`, `title`, `credit`, `overlay`, `texts` |

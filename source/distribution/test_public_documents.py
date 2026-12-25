@@ -13,6 +13,24 @@ spec.loader.exec_module(public_check)
 
 
 class PublicDocumentTests(unittest.TestCase):
+    def test_current_shelf_matches_one_published_set_and_the_catalogue(self):
+        root = Path(__file__).resolve().parents[2]
+        shelf = root / 'guides/current'
+        active = {p.name for p in shelf.glob('*.pdf')}
+        versions = {name.rsplit('-', 2)[-2] for name in active}
+        self.assertEqual(len(versions), 1)
+        version, = versions
+        release = json.loads((root / 'source/distribution' / f'release-{version}.json').read_text())
+        self.assertEqual(active, {row['name'] for row in release['shared_documents']})
+        catalogue = json.loads((root / 'guides/catalogue.json').read_text())['files']
+        self.assertEqual({name for name in catalogue if name.startswith('guides/current/')},
+                         {'guides/current/' + name for name in active})
+        for row in release['shared_documents']:
+            self.assertEqual(catalogue['guides/current/' + row['name']],
+                             {key: row[key] for key in ('sha256', 'bytes')})
+            self.assertTrue(public_check.reviewed_guide_pdf(
+                root, 'guides/current/' + row['name'], (shelf / row['name']).read_bytes()))
+
     def test_ascii_pdf_cannot_bypass_the_catalogue_through_text_decoding(self):
         with tempfile.TemporaryDirectory() as temporary:
             root = Path(temporary).resolve()

@@ -5,7 +5,7 @@ static unsigned htoken(const UiHeap *t) {
     HWord p=(HWord)t;
     return !(p&3) && (hext(p,sizeof(*t),HNATIVE_LO,HNATIVE_HI) || hext(p,sizeof(*t),0x027E0080,0x027E3780));
 }
-static unsigned hsize(HWord n) {return n==0x30000 || n==0x40000;}
+static unsigned hsize(HWord n) {return n==UI_SETTINGS_BACKING || n==UI_GUIDE_BACKING;}
 static unsigned hseparate(const UiHeap *t) {
     HWord p=(HWord)t, base=(HWord)HINFO->handles;
     if(p<base+824 && base<p+sizeof(*t))return 0;

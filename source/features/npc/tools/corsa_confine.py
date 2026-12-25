@@ -22,6 +22,7 @@ Non apre ROM ne' salvataggi: passa i nomi al banco e legge `frames.csv`.
 import argparse
 import csv
 import hashlib
+import itertools
 import json
 import subprocess
 import sys
@@ -51,10 +52,39 @@ def genera_script(n, giu, su, pausa, congela, precorsa):
 
 
 def gaps(rows):
-    loops = [int(x["main_loop_jumps"]) for x in rows]
-    fr = [int(x["frame"]) for x in rows]
-    tick = [i for i in range(1, len(loops)) if loops[i] != loops[i - 1]]
-    return [(fr[tick[i]], tick[i] - tick[i - 1]) for i in range(1, len(tick))]
+    """Intervalli completi a partire dall'attivazione di tracepc, con contatore a zero."""
+    last_frame = last_tick = None
+    jumps = 0
+    result = []
+    for row in rows:
+        frame = int(row["frame"])
+        current = int(row["main_loop_jumps"])
+        if last_frame is not None and frame != last_frame + 1:
+            raise ValueError("Campionamento non consecutivo")
+        if current < jumps or current > jumps + 1:
+            raise ValueError("Contatore del ciclo discontinuo")
+        # Il primo incremento può coincidere col primo fotogramma osservato.
+        if current != jumps:
+            if last_tick is not None:
+                result.append((frame, frame - last_tick))
+            last_tick = frame
+        last_frame, jumps = frame, current
+    if not result:
+        raise ValueError("Nessun intervallo completo")
+    return result
+
+
+def motion_gaps(positions, pixels, start, stop):
+    """Indice finale e durata fra immagini diverse in corsa, senza soste o svolte."""
+    if len(positions) != len(pixels) or not 0 <= start < stop <= len(pixels):
+        raise ValueError("Campioni video e coordinate non allineati")
+    steps = [i for i in range(max(start, 1), stop) if positions[i] != positions[i-1]]
+    if len(steps) < 2:
+        raise ValueError("Movimento insufficiente")
+    changes = [i for i in range(steps[0], steps[-1]+1) if pixels[i] != pixels[i-1]]
+    if len(changes) < 2:
+        raise ValueError("Mancano aggiornamenti visibili durante il movimento")
+    return [(b, b-a) for a, b in itertools.pairwise(changes)]
 
 
 def main():

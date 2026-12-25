@@ -312,13 +312,13 @@ class FieldbookRomTests(unittest.TestCase):
                 self.assertEqual(b.get(FIELD+0xd0,2),32)
                 b.put(SYS+0x48,0);b.put(SYS+0x64,0,2)
                 remaining=b.get(STATE+28)
-                self.assertEqual(remaining,8 if first=='touch' else 9)
+                self.assertEqual(remaining,4 if first=='touch' else 5)
                 for _ in range(remaining):
                     self.assertEqual(b.call('fieldbook_task_input',TM),0)
                     b.call('fieldbook_frame',TASK,MENU)
                 pending=b.rendered[pending_start:]
-                self.assertEqual(len(pending),9,'exact pending submission delta')
-                self.assertEqual(pending,[[1]*9 for _ in range(9)],'every pending sprite semi mode')
+                self.assertEqual(len(pending),5,'exact pending submission delta')
+                self.assertEqual(pending,[[1]*9 for _ in range(5)],'every pending sprite semi mode')
                 self.pending_proofs.append({'language':lang,'dispatch':first,
                     'submissions':len(pending),'sprite_modes':pending})
                 self.assertEqual(b.call('fieldbook_task_input',TM),1)

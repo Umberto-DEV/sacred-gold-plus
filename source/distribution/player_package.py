@@ -1,10 +1,16 @@
-"""Schema-3 packaging for explicitly accepted five-language 1.3.2 revisions."""
+"""Schema-3 packaging for explicitly accepted five-language revisions."""
 import hashlib
 import json
 from pathlib import Path
 import tempfile
 
-import pack
+if __package__:
+    from . import pack, player_notices
+    from .release_series import R1, STAGED, combined_layout
+else:
+    import pack
+    import player_notices
+    from release_series import R1, STAGED, combined_layout
 
 PRIMARY_SOURCES = {'EN': 'clean-us', 'IT': 'clean-it', 'FR': 'clean-fr',
                    'ES': 'clean-es', 'DE': 'clean-de'}
@@ -26,7 +32,7 @@ def published_targets(revision='r3', version='1.3.3'):
         return previous_game_targets()
     if revision=='r4':
         return corrected_game_targets()
-    if revision == 'r1' and version in ('1.3.3', '1.3.4'):
+    if revision == 'r1' and version in R1:
         return json.loads((pack.HERE / f'game-{version}.json').read_text())['targets']
     raise ValueError('Unknown accepted game revision')
 
@@ -42,11 +48,6 @@ def updater_patch_name(locale, source_id, version='1.3.2'):
         raise ValueError('Unknown updater patch locale')
     return ('Sacred-Gold-Plus-' + pack.path_token(version) + '-' + locale
             + '-from-' + pack.path_token(source_id) + '.xdelta')
-
-
-def combined_layout(cfg):
-    """Select the explicitly accepted single-archive layouts."""
-    return (cfg.get('version'), cfg.get('package_revision')) in (('1.3.2', 'r4'), ('1.3.3', 'r1'), ('1.3.4', 'r1'))
 
 
 def asset_names(cfg):
@@ -73,7 +74,8 @@ def _document_pins(rows, names, label):
 def validate_contract(cfg):
     """Require accepted game identities and an explicit selection of player files."""
     locales = set(pack.MULTILINGUAL_LOCALES)
-    if cfg.get('schema') != 3 or (cfg.get('version'), cfg.get('package_revision')) not in (('1.3.2', 'r2'), ('1.3.2', 'r3'), ('1.3.2', 'r4'), ('1.3.3', 'r1'), ('1.3.4', 'r1')):
+    historical = cfg.get('version') == '1.3.2' and cfg.get('package_revision') in ('r2', 'r3')
+    if cfg.get('schema') != 3 or not (historical or combined_layout(cfg)):
         raise ValueError('Unknown schema 3 game and package revision')
     if 'references' in cfg or 'original_documents' in cfg:
         raise ValueError('Schema 3 does not import historical reference documents')
@@ -109,13 +111,13 @@ def _validate_sources(cfg, locales):
         registry=dict(registry)
         for locale,target in previous_game_targets().items():
             registry['plus-1.3.2-'+locale.lower()]={key:target[key] for key in ('sha256','bytes')}
-        if cfg['version'] in ('1.3.3', '1.3.4'):
+        if cfg['version'] in R1:
             for locale,target in corrected_game_targets().items():
                 registry['plus-1.3.2-r4-'+locale.lower()]={key:target[key] for key in ('sha256','bytes')}
-        if cfg['version'] == '1.3.4':
-            for locale, target in published_targets('r1', '1.3.3').items():
-                registry['plus-1.3.3-' + locale.lower()] = {
-                    key: target[key] for key in ('sha256', 'bytes')}
+            for version in R1[:R1.index(cfg['version'])]:
+                for locale, target in published_targets('r1', version).items():
+                    registry[f'plus-{version}-{locale.lower()}'] = {
+                        key: target[key] for key in ('sha256', 'bytes')}
     for row in sources:
         if (not isinstance(row, dict) or set(row) != {'id', 'label', 'sha256', 'bytes'}
                 or not pack._content_pin(row) or not isinstance(row['label'], str)
@@ -158,8 +160,12 @@ def _validate_documents(cfg, locales):
                 raise ValueError('Invalid localized Cheats pin: ' + locale)
             names.append(pin['name'])
         pack.member_names(names)
+        if cfg['version'] in STAGED:
+            stem = f'Sacred-Gold-Plus-{cfg["version"]}-{locale}'
+            if set(names) != {stem + '.xml', stem + '.mch', 'README.txt'}:
+                raise ValueError('Missing or outdated localized Cheats: ' + locale)
     _document_pins(cfg.get('shared_documents'), [f'{name}-{cfg["version"]}-EN.pdf'
-                                              for name in (pack.MULTILINGUAL_PDFS[2:] + (('Move-Changes',) if cfg['version'] in ('1.3.3', '1.3.4') else ()))], 'shared EN guides')
+                                              for name in (pack.MULTILINGUAL_PDFS[2:] + (('Move-Changes',) if cfg['version'] in R1 else ()))], 'shared EN guides')
     license_pin = cfg.get('license', {})
     if (not isinstance(license_pin, dict) or set(license_pin) != {'name', 'sha256', 'bytes'}
             or license_pin.get('name') != 'LICENSE.txt' or not pack._content_pin(license_pin)
@@ -191,7 +197,7 @@ def document_members(guides, cfg):
                 raw = pack.guide_file_bytes(directory, pin['name'])
                 pack.verify_bytes(raw, pin)
                 pack.add_member(members, folder + '/Cheats/' + pin['name'], raw)
-    if cfg['version'] in ('1.3.3', '1.3.4'):
+    if cfg['version'] in R1:
         pack.add_member(members, 'Originals/ABOUT-THESE-GUIDES.txt', (
             f'Sacred Gold Plus {cfg["version"]} - eight current English gameplay guides\n\n'
             + '\n'.join(row['name'] for row in cfg['shared_documents'])
@@ -202,17 +208,16 @@ def document_members(guides, cfg):
 
 
 def notice_members(cfg):
-    from player_notices import license_members, start_here, start_here_combined
     with pack.guide_directory_descriptor(pack.HERE.parents[1]) as directory:
         license_bytes = pack.guide_file_bytes(directory, 'LICENSE')
     pack.verify_bytes(license_bytes, cfg['license'])
     members = {}
     folders = {locale: cfg['locales'][locale]['folder'] for locale in pack.MULTILINGUAL_LOCALES}
     for locale, folder in folders.items():
-        for name, raw in license_members(locale, license_bytes, version=cfg['version']).items():
+        for name, raw in player_notices.license_members(locale, license_bytes, version=cfg['version']).items():
             pack.add_member(members, folder + '/' + name, raw)
-    entry = (start_here_combined(cfg['version'], folders) if combined_layout(cfg)
-             else start_here(cfg['version'], cfg['package_revision'], folders, asset_names(cfg)[1]))
+    entry = (player_notices.start_here_combined(cfg['version'], folders) if combined_layout(cfg)
+             else player_notices.start_here(cfg['version'], cfg['package_revision'], folders, asset_names(cfg)[1]))
     pack.add_member(members, 'START-HERE.txt', entry)
     return members
 
@@ -254,7 +259,6 @@ def _inventoried(members, cfg):
 
 def build(cfg, inputs, references, guides, output, rpjs, node='node', xdelta='xdelta3', contract=None):
     """Verify each universal route once, then write the primary and optional ZIPs."""
-    from player_notices import updater_readme
     validate_contract(cfg)
     if output.exists():
         raise FileExistsError('Use a new output directory')
@@ -285,7 +289,7 @@ def build(cfg, inputs, references, guides, output, rpjs, node='node', xdelta='xd
         rows = [sources[source_id] for source_id in cfg['routes_by_target'][locale]]
         names = {row['id']: 'Patch/' + updater_patch_name(locale, row['id'], cfg['version']) for row in rows}
         pack.add_member(updaters, folder + '/README-Updater.txt',
-                        updater_readme(locale, cfg['version'], cfg['targets'][locale], rows, names,
+                        player_notices.updater_readme(locale, cfg['version'], cfg['targets'][locale], rows, names,
                                        combined=combined_layout(cfg)))
     with pack.pinned_git_snapshot(rpjs, cfg['rompatcher_commit']) as snapshot:
         output.mkdir(parents=True)

@@ -77,8 +77,9 @@ class FieldbookBench:
         if a==0x0201D978:
             p=self.get(args[0]+12);w=self.get(args[0]+7,1);h=self.get(args[0]+8,1)
             self.u.mem_write(p,bytes([args[1]*17])*(w*h*32));self.ret();return
+        if a==0x0203DF64:self.put(args[0]+0x110,args[1],1);self.ret();return
         if a in (0x0201D578,0x0201D520,0x020200FC,0x02026380,0x0225A320,
-                 0x0203C460,0x0203DF64,0x021E636C,0x0203DFB4,0x020505C0):self.ret();return
+                 0x0203C460,0x021E636C,0x0203DFB4,0x020505C0):self.ret();return
         if a==0x0200FB5C:self.ret(1);return
         if a in (0x0205C6D4,0x021F6B00):self.ret(0);return
         if a==0x021F6B10:self.ret(1);return

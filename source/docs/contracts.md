@@ -248,16 +248,29 @@ targeting), with the standalone applier and independent re-reader in
 
 ## 3. Wi-Fi connection slot
 
-The DS firmware holds three connection settings. The game picks one for each online service.
-Sacred Gold Plus lets the player nominate a slot for the online services and then applies this
-rule, in this order:
+The DS firmware holds three connection settings. Options displays the choice for
+general online services. Mystery Gift follows a separate rule.
 
-1. Each online service has a **designated slot**: the slot the player chose for the general
-   online services, and a fixed slot for Mystery Gift.
-2. If that designated slot **is configured in the firmware**, it is used.
-3. If it is not, fall back to the **first configured slot**, scanning 1, 2, 3 in order.
-4. If **no** slot is configured, do nothing: the game keeps its original behaviour. There is
-   nothing to force, and forcing an unconfigured slot would be worse than the default.
+| Saved byte | Options | General services | Mystery Gift |
+|---|---|---|---|
+| 0 or 1 | Original | Game selects | Game selects |
+| 2 | Conn. 2 | Slot 2 | Slot 1 |
+| 3 | Conn. 3 | Slot 3 | Slot 1 |
+
+When a requested slot is missing, the game uses the first configured slot
+in order from 1 to 3. If all three are missing, the selector stays untouched.
+The Original setting also leaves the selector untouched.
+
+Here a configured slot means a firmware entry whose status is not
+`0xFF`. The selector does not check whether the network has a name
+or is reachable. The native connection code may skip an empty name
+after a slot has been selected. Success also depends on the network
+and service. A recognized service call starts a new selection. The two
+internal calls from overlay 0 preserve the pending choice.
+
+The loader accepts 1. Starting with 1.3.5, Options displays it as Original
+and preserves it across cancellation and unrelated edits. Explicitly changing
+from Conn. 2 or Conn. 3 to Original and applying the change stores 0.
 
 The option itself is read fresh from the save chunk through the shared accessor on every
 connection, never cached at install time, because the options page can change it mid-game. A

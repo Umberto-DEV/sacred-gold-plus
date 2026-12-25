@@ -1,5 +1,6 @@
 /* Compose in the documented order; reuse checked heap/resource/font/BG helpers. */
 #include "painter.h"
+#include "../ui-native/panel.h"
 #define SP_MAGIC 0x31545053u
 enum { SP_IDLE,SP_ADMIT,SP_CLOSE,SP_ACQUIRE,SP_CLEAR,SP_REPLAY,SP_FONT,
  SP_DECORATE,SP_UPLOAD,SP_READY,SP_PREPARED,SP_FAILED,SP_HOLD };
@@ -16,10 +17,7 @@ unsigned settings_paint_init(SettingsPainter *p,unsigned bytes,unsigned generati
  if(bytes!=sizeof(*p) || !generation || !sp_place(p))return 0;
  const unsigned *q=(const unsigned *)p;for(unsigned i=0;i<sizeof(*p)/4;++i)if(q[i])return 0;
  p->magic=SP_MAGIC;p->self=(unsigned)p;p->generation=generation;
- p->palette[0]=0;p->palette[1]=0x7bdf;p->palette[2]=0x2508;p->palette[3]=0x51a4;
- p->palette[4]=0x6f19;p->palette[5]=0x45ac;p->palette[6]=0x56b5;p->palette[7]=0x35ad;
- p->palette[8]=0x1cbb;p->palette[9]=0x63b8;p->palette[10]=0x7fff;p->palette[11]=0x564c;
- p->palette[12]=0x3adf;p->palette[13]=0x6b7a;p->palette[14]=0x28f6;p->palette[15]=0x5ef5;
+ ui_palette(p->palette);
  return 1;
 }
 /* Actual full native used extent, including GF/NNS prefixes and absorbed slack.
@@ -94,7 +92,7 @@ static unsigned sp_background(const SettingsRenderPlan *d,const SettingsDrawOp *
  if(o->flags&SETTINGS_DRAW_READONLY)return 13;
  if(o->flags&SETTINGS_DRAW_SELECTED)return 1;
  if(o->flags&SETTINGS_DRAW_DISABLED)return 13;
- if(o->row!=255 && (d->view==SETTINGS_ROOT || d->view==SETTINGS_SELECTOR || d->view==SETTINGS_SEARCH))return 3;
+ if(o->row!=255 && (d->view==SETTINGS_ROOT || d->view==SETTINGS_SELECTOR || d->view==SETTINGS_SEARCH))return 13;
  return 1;
 }
 static unsigned sp_foreground(const SettingsRenderPlan *d,const SettingsDrawOp *o) {
@@ -183,21 +181,9 @@ static unsigned sp_current(const SettingsPainter *p) {
  p->uir1_owner->live==1 && p->uir1_owner->kind==UI_TEXT_UIR1 && p->uir1_owner->root==(void *)p->font->root &&
  p->uir1_owner->bytes==p->font->bytes && p->pool_owner->live==1 && p->pool_owner->kind==UI_TEXT_BUFFER;
 }
-static void sp_pixel(UiNativeWindow16 *w,unsigned x,unsigned y,unsigned color) {
- unsigned off=((y>>3)*30+(x>>3))*32+(y&7)*4+((x&7)>>1),shift=(x&1)*4;
- unsigned char *p=(unsigned char *)w->pixels+off;
- *p=(unsigned char)((*p&~(15u<<shift))|(color<<shift));
-}
 static unsigned sp_abs(unsigned a,unsigned b){return a>b?a-b:b-a;}
 static void sp_rect(SettingsPainter *p,unsigned x,unsigned y,unsigned width,unsigned height,unsigned fill,unsigned edge,unsigned mask) {
- UiNativeWindow16 *w=&p->bg->windows[p->index];unsigned char *pixels=w->pixels;
- for(unsigned yy=0;yy<height;++yy)if(mask&(1u<<((y+yy)>>3))) {
-  unsigned py=y+yy,xx=0,solid=edge && (!yy || yy+1==height)?edge:fill;
-  if(x&1){sp_pixel(w,x,py,edge?edge:solid);xx=1;}
-  for(;xx+1<width;xx+=2){unsigned px=x+xx,lo=edge && !xx?edge:solid,hi=edge && xx+2==width?edge:solid;
-   pixels[((py>>3)*30+(px>>3))*32+(py&7)*4+((px&7)>>1)]=(unsigned char)(lo|(hi<<4));}
-  if(xx<width)sp_pixel(w,x+xx,py,edge?edge:solid);
- }
+ ui_rect(&p->bg->windows[p->index],x,y,width,height,fill,edge,mask);
 }
 /* Native letter stays unscaled at x+5. The16px envelope includes its
  * clipped gray contour and one bottom shadow row. Reapply only the contour
@@ -210,37 +196,28 @@ static void sp_cap(SettingsPainter *p,unsigned x,unsigned y,unsigned width,unsig
   else if(!yy || yy==14)color=xx>=2 && xx+2<width?6:2;
   else if(yy==1 || yy==13)color=!xx || xx+1==width?2:xx==1 || xx+2==width?6:1;
   else if(!xx || xx+1==width)color=6;
-  if(surface || color!=1)sp_pixel(w,x+xx,y+yy,color);
+  if(surface || color!=1)ui_pixel(w,x+xx,y+yy,color);
  }
 }
 static void sp_chrome(SettingsPainter *p,unsigned row) {
  const SettingsRenderPlan *d=p->desired;unsigned mask=1u<<row,seen=0;
  /* One clipped8px strip. No full-panel semantic operation/dirty closure. */
  for(unsigned y=row*8;y<row*8+8;++y) {
-  unsigned outer=(!y || y==175)?2:3,inner=outer,left,right;
+  unsigned inner=y==0 || y==175?2:y==1 || y==174?14:y==2?15:3;
   if(y>=4 && y<172) {
    inner=y<20?3:y<36?13:y>=156?2:1;
-   if(y>=36 && y<156 && (d->view==SETTINGS_ROOT || d->view==SETTINGS_SELECTOR || d->view==SETTINGS_SEARCH))inner=d->view==SETTINGS_SEARCH && y>=96?13:3;
+   if(y>=36 && y<156 && (d->view<=SETTINGS_SELECTOR || d->view==SETTINGS_SEARCH))inner=13;
   }
-  left=2|outer*0x1110u|inner*0x11110000u;
-  right=0x20000000u|outer*0x01110000u|inner*0x1111u;
-  if(y==2){inner=4;left=0x44444432;right=0x23444444;}
-  /* One aligned word is one eight-pixel tile scanline. The two edge
-   * tiles retain their exact border nibbles; inner tiles are homogeneous. */
-  if(d->frame && y>=104 && y<152){inner=1;left=right=0x11111111;}
-  unsigned *line=(unsigned *)((unsigned char *)p->bg->windows[p->index].pixels+(y>>3)*960+(y&7)*4);
-  line[0]=left;
-  for(unsigned tile=1;tile<29;++tile)line[tile*8]=inner*0x11111111u;
-  line[29*8]=right;
+  ui_panel_line(&p->bg->windows[p->index],y,inner,d->frame && y>=104 && y<152);
  }
  for(unsigned i=0;i<d->count;++i) {
   const SettingsDrawOp *o=&d->ops[i];if(!(sr_rows(o)&mask))continue;
-  if(o->row!=255 && o->y>=36 && o->y<156 && (d->view<=1 || d->view==3)) {
+  if(o->row!=255 && o->y>=36 && o->y<156 && (d->view<=SETTINGS_SELECTOR || d->view==3)) {
    unsigned sy=o->y<56?36:o->y<76?56:o->y<96?76:o->y<116?96:o->y<136?116:136;
    unsigned slot=sy==36?0:sy==56?1:sy==76?2:sy==96?3:sy==116?4:5;
    if(seen&(1u<<slot))continue;seen|=1u<<slot;
-   unsigned fill=o->flags&SETTINGS_DRAW_READONLY?13:o->flags&SETTINGS_DRAW_SELECTED?1:o->flags&SETTINGS_DRAW_DISABLED?13:3;
-   sp_rect(p,4,sy,232,20,fill,0,mask);
+   /* The panel already owns the row fill. Only the bevel is extra. */
+   sp_rect(p,6,sy,228,1,15,0,mask);
    sp_rect(p,6,sy+19,228,1,11,0,mask);
   }
  }
@@ -249,11 +226,11 @@ static void sp_chrome(SettingsPainter *p,unsigned row) {
  for(unsigned i=0;i<d->count;++i) {
   const SettingsDrawOp *o=&d->ops[i];
   if((o->flags&SETTINGS_DRAW_HEADING) && o->kind==SETTINGS_DRAW_TEXT){
-   if(d->view<=1)sp_rect(p,4,o->y-2,232,20,2,0,mask);
+   if(d->view<=SETTINGS_SELECTOR)sp_rect(p,4,o->y-2,232,20,2,0,mask);
    else sp_rect(p,o->x,o->y,o->w,o->h,2,0,mask);
   }
   if(o->kind==SETTINGS_DRAW_BAND)sp_rect(p,o->x,o->y,o->w,o->h,1,8,mask);
-  if(o->kind==SETTINGS_DRAW_TEXT && (o->flags&SETTINGS_DRAW_CHOSEN))sp_rect(p,o->x-3,o->y-1,o->w+7,18,o->flags&4?13:3,o->flags&4?5:4,mask);
+  if(o->kind==SETTINGS_DRAW_TEXT && (o->flags&SETTINGS_DRAW_CHOSEN))sp_rect(p,o->x-3,o->y-1,o->w+7,18,o->flags&SETTINGS_DRAW_DISABLED?13:3,o->flags&SETTINGS_DRAW_DISABLED?5:4,mask);
  }
 }
 static void sp_geometry(SettingsPainter *p,const SettingsDrawOp *o) {
@@ -263,7 +240,7 @@ static void sp_geometry(SettingsPainter *p,const SettingsDrawOp *o) {
   /* Only the five-by-seven pointer has ink. Do not scan all 232x20 band
    * pixels to discover that the rest has already been drawn by chrome. */
   if(o->w==232)for(unsigned y=6;y<=12;++y)if(p->paint_rows&(1u<<((o->y+y)>>3)))
-   for(unsigned x=4;x<=8;++x)if(sp_abs(y,9)<=8-x)sp_pixel(w,o->x+x,o->y+y,2);
+   for(unsigned x=4;x<=8;++x)if(sp_abs(y,9)<=8-x)ui_pixel(w,o->x+x,o->y+y,8);
   return;
  }
  for(unsigned y=0;y<o->h;++y)for(unsigned x=0;x<o->w;++x) {
@@ -273,18 +250,18 @@ static void sp_geometry(SettingsPainter *p,const SettingsDrawOp *o) {
   case SETTINGS_DRAW_LEFT:case SETTINGS_DRAW_RIGHT:
    if(!(o->flags&SETTINGS_DRAW_SELECTED))break;
    d=o->kind==SETTINGS_DRAW_RIGHT?o->w-1-x:x;
-   if(d<=4 && sp_abs(y,3)<=d && (!(o->flags&4) || d==4 || sp_abs(y,3)==d))color=o->flags&4?5:2;
+   if(d<=4 && sp_abs(y,3)<=d && (!(o->flags&SETTINGS_DRAW_DISABLED) || d==4 || sp_abs(y,3)==d))color=o->flags&SETTINGS_DRAW_DISABLED?5:2;
    break;
   case SETTINGS_DRAW_ACTION:
-   if(o->flags&4){if(y>=3 || (y==0 && x>=1 && x<=4) || (y<4 && (x==1 || x==4)))color=5;}
-   else if(x<5 && y<7 && sp_abs(y,3)<=4-x)color=o->flags&1?2:10;
+   if(o->flags&SETTINGS_DRAW_DISABLED){if(y>=3 || (y==0 && x>=1 && x<=4) || (y<4 && (x==1 || x==4)))color=5;}
+   else if(x<5 && y<7 && sp_abs(y,3)<=4-x)color=2;
    break;
   case SETTINGS_DRAW_LOCK:
    if(y>=3 || (y==0 && x>=1 && x<=4) || (y<4 && (x==1 || x==4)))color=5;
    break;
   default:break;
   }
-  if(color)sp_pixel(w,o->x+x,o->y+y,color);
+  if(color)ui_pixel(w,o->x+x,o->y+y,color);
  }
 }
 SettingsPaintStatus settings_paint_step(SettingsPainter *p,unsigned budget) {

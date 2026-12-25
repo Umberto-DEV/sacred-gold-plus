@@ -9,13 +9,16 @@ import unittest
 from unittest import mock
 import zipfile
 
-import pack
-import test_multilingual_pack as fixtures
+if __package__:
+    from . import pack, player_package, test_multilingual_pack as fixtures
+else:
+    import pack
+    import player_package
+    import test_multilingual_pack as fixtures
 
 
 class PlayerPackageTests(unittest.TestCase):
     def test_r4_corrected_targets_include_all_five_previous_132_updaters(self):
-        import player_package
         with tempfile.TemporaryDirectory() as td:
             root=Path(td);cfg,refs,guides,inputs,contract=self.fixtures(root)
             paths=json.loads(inputs.read_text());previous={}
@@ -99,7 +102,6 @@ class PlayerPackageTests(unittest.TestCase):
         return cfg, refs, guides, inputs, contract, previous, corrected, developer
 
     def test_133_combined_package_accepts_40_sources_and_200_routes(self):
-        import player_package
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
             cfg, refs, guides, inputs, contract, previous, corrected, developer = self.fixture_133(root)
@@ -120,7 +122,6 @@ class PlayerPackageTests(unittest.TestCase):
                     self.assertEqual(manifest['target'], cfg['targets'][locale])
 
     def test_133_rejects_wrong_pins_missing_r4_and_unrecognized_versions(self):
-        import player_package
         mutations = (lambda c: c['targets']['DE'].update(sha256='0'*64),
                      lambda c: c['sources'][0].update(sha256='0'*64),
                      lambda c: c['sources'][30].update(sha256='0'*64),
@@ -144,7 +145,6 @@ class PlayerPackageTests(unittest.TestCase):
                     with self.assertRaises(ValueError): player_package.validate_contract(cfg)
 
     def test_target_authorities_and_combined_layout_are_explicit(self):
-        import player_package
         with tempfile.TemporaryDirectory() as td:
             here = Path(td)
             for name, marker in (('release-1.3.2.json', 'original'),
@@ -161,7 +161,8 @@ class PlayerPackageTests(unittest.TestCase):
                 with self.assertRaises(ValueError): player_package.published_targets('r5')
         for version, revision, expected in (('1.3.2', 'r4', True), ('1.3.3', 'r1', True),
                                             ('1.3.2', 'r1', False), ('1.3.3', 'r4', False),
-                                            ('1.3.4', 'r1', True), ('1.3.5', 'r1', False)):
+                                            ('1.3.4', 'r1', True), ('1.3.5', 'r1', True),
+                                            ('9.9.9', 'r1', False)):
             self.assertEqual(player_package.combined_layout(dict(version=version, package_revision=revision)), expected)
 
     def fixtures(self, root):
@@ -179,7 +180,6 @@ class PlayerPackageTests(unittest.TestCase):
 
     @contextmanager
     def decoders(self, root, cfg, corrupt=False):
-        import player_package
         def external(args):
             values = list(map(str, args))
             if values[0] == 'xdelta3' and '-e' in values:
@@ -306,7 +306,6 @@ class PlayerPackageTests(unittest.TestCase):
             cfg, refs, guides, inputs, contract = self.fixtures(root)
             cfg['package_revision'] = 'r3'
             contract.write_text(json.dumps(cfg))
-            import player_package
             with self.decoders(root, cfg):
                 actual = pack.config(contract)
             self.assertEqual(actual['targets'], cfg['targets'])
@@ -338,7 +337,6 @@ class PlayerPackageTests(unittest.TestCase):
                 accepted = copy.deepcopy(cfg['targets'])
                 mutate(cfg)
                 contract.write_text(json.dumps(cfg))
-                import player_package
                 with mock.patch.object(pack, 'multilingual_source_registry', return_value={
                         row['id']: fixtures.pin(row['id'].encode()) for row in cfg['sources']}), \
                         mock.patch.object(player_package, 'published_targets', return_value=accepted):

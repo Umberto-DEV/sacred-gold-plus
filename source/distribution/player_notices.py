@@ -10,6 +10,11 @@ import re
 from collections.abc import Mapping
 from pathlib import PurePosixPath
 
+if __package__:
+    from .release_series import R1, VERSIONS
+else:
+    from release_series import R1, VERSIONS
+
 
 LOCALES = ('EN', 'IT', 'FR', 'ES', 'DE')
 LICENSE_BYTES = 35147
@@ -125,9 +130,9 @@ def localized_notice(locale: str, *, version="1.3.2") -> bytes:
         text = _NOTICES[locale]
     except KeyError as exc:
         raise ValueError('Unsupported player-notice locale: ' + str(locale)) from exc
-    if version not in ('1.3.2', '1.3.3', '1.3.4'):
+    if version not in VERSIONS:
         raise ValueError('Unsupported player-notice version')
-    if version in ('1.3.3', '1.3.4'):
+    if version in R1:
         before, after = {'EN': ('seven', 'eight'), 'IT': ('sette', 'otto'),
                          'FR': ('sept', 'huit'), 'ES': ('siete', 'ocho'),
                          'DE': ('sieben', 'acht')}[locale]
@@ -199,7 +204,7 @@ def start_here_combined(version: str, locale_folders: Mapping[str, str]) -> byte
 def updater_readme(locale: str, version: str, target: Mapping, sources,
                    patch_names: Mapping[str, str], *, combined=False) -> bytes:
     """Render authored native instructions and a complete exact-source table."""
-    from reference_docs import load_player_documents
+    from distribution.reference_docs import load_player_documents
 
     localized_notice(locale)  # Reject unsupported locales before loading documents.
     version = _basename(version, 'version')

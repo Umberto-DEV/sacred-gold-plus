@@ -61,12 +61,72 @@ class OwnersTests(unittest.TestCase):
         b=self.bench(); b.put(DESCRIPTOR,0)
         b.u.mem_write(0x023D8719,b'\xab\xcd\xef')
         self.assertEqual(b.init(),0); b.key(model.RIGHT,6)
-        b.key(model.RIGHT,10); b.key(model.LEFT,10) # logical1=>2=>1, raw1 retained
+        b.key(model.RIGHT,10); b.key(model.LEFT,10) # Original -> Conn. 2 -> Original
+        self.assertEqual(b.read_model().dirty_fields,1<<6)
         self.assertEqual(b.request(),2); before=bytes(b.u.mem_read(0x023D8710,16)); b.reset_trace()
         self.assertEqual(b.apply(),4); self.assertEqual(b.reads,[])
+        self.assertFalse(any(a<=0x023D8718<a+n for a,n,_ in b.owner_writes))
         want=bytearray(before); want[3]=1
         self.assertEqual(bytes(b.u.mem_read(0x023D8710,16)),bytes(want))
         self.assertEqual(bytes(b.u.mem_read(0x023D8700,2)),b'\1\1')
+    def test_wifi_capture_matches_the_two_slots_recognized_by_wfc(self):
+        for raw,logical in ((0,0),(1,0),(2,1),(3,2)):
+            with self.subTest(raw=raw):
+                b=self.bench()
+                b.u.mem_write(0x023D8703,b'\x02')  # valid Plus record
+                b.u.mem_write(0x023D8718,bytes([raw]))
+                before=b.owner()
+                self.assertEqual(b.capture(),0)
+                self.no_store(b,before)
+                owner=b.read_owners()
+                self.assertTrue(owner.opened.editable_rows & (1<<10))
+                self.assertEqual(owner.plus_raw[4],raw)
+                self.assertEqual(owner.opened.plus.wifi,logical)
+    def test_wifi_discard_then_apply_from_raw_one(self):
+        b=self.bench()
+        b.u.mem_write(0x023D8703,b'\x02')
+        b.u.mem_write(0x023D8718,b'\x01')
+        self.assertEqual(b.init(),0)
+        before=b.owner()
+        b.key(model.RIGHT,10)
+        b.key(model.B);b.key(model.LEFT)
+        self.assertEqual(b.key(model.A),model.DISCARD)
+        self.no_store(b,before)
+        self.assertEqual(b.read_model().draft.plus.wifi,0)
+        for key,logical,raw in ((model.RIGHT,1,2),(model.RIGHT,2,3),
+                                (model.LEFT,1,2),(model.LEFT,0,0)):
+            with self.subTest(logical=logical,raw=raw):
+                self.assertEqual(b.init(),0)
+                b.key(key,10)
+                self.assertEqual(b.read_model().draft.plus.wifi,logical)
+                self.assertEqual(b.request(),2)
+                b.reset_trace()
+                self.assertEqual(b.apply(),4)
+                self.assertEqual(b.owner_writes,[(0x023D8718,1,raw)])
+                self.assertEqual(b.u.mem_read(0x023D8718,1),bytes([raw]))
+    def test_wifi_mixed_apply_rejects_stale_raw_or_missing_shiny_group(self):
+        for change in ('raw','group'):
+            with self.subTest(change=change):
+                b=self.bench()
+                b.u.mem_write(0x023D8718,b'\x01')
+                self.assertEqual(b.init(),0)
+                b.key(model.RIGHT,10)
+                b.key(model.LEFT,11)
+                self.assertEqual(b.request(),model.APPLY)
+                if change=='raw':
+                    # Same displayed value, different raw identity since capture.
+                    b.u.mem_write(0x023D8718,b'\x00')
+                else:
+                    state=b.read_model()
+                    self.assertEqual(state.dirty_groups,6)
+                    state.dirty_groups=2
+                    b.u.mem_write(MODEL,bytes(state))
+                before=b.owner()
+                b.reset_trace()
+                self.assertEqual(b.apply(),model.CHANGED)
+                self.assertEqual(b.read_model().owner_status,2)
+                self.assertEqual(b.reads,[])
+                self.no_store(b,before)
     def test_dirty_field_capabilities_domains_masks_and_pending_request(self):
         for row in range(11):
             b=self.bench(); self.assertEqual(b.init(),0)
@@ -223,16 +283,18 @@ class OwnersTests(unittest.TestCase):
             want=(0x8001&~mask)|(value<<shift)
             self.assertEqual(b.get(OPTIONS),want)
             self.assertEqual(b.calls_after_store,[]);self.assertEqual(b.gate_writes,[])
-        for row,key,value,raw in ((6,model.RIGHT,1,1),(7,model.LEFT,0,0),(8,model.LEFT,0,0),(9,model.RIGHT,1,1),
-                                 (10,model.LEFT,0,0),(10,model.RIGHT,2,3)):
+        for row,key,raw in ((6,model.RIGHT,1),(7,model.LEFT,0),(8,model.LEFT,0),(9,model.RIGHT,1)):
             b=self.bench();self.assertEqual(b.init(),0);b.key(key,row);self.assertEqual(b.request(),2)
             before=bytearray(b.u.mem_read(0x023D8710,16));b.reset_trace();self.assertEqual(b.apply(),4)
-            before[(3,4,6,7,8)[row-6]]=raw
+            before[(3,4,6,7)[row-6]]=raw
             self.assertEqual(bytes(b.u.mem_read(0x023D8710,16)),bytes(before))
-        for initial,key,want in ((0,model.RIGHT,2),(3,model.LEFT,2)):
+        for initial,key,want in ((0,model.RIGHT,2),(2,model.LEFT,0),(2,model.RIGHT,3),(3,model.LEFT,2)):
             b=self.bench();b.u.mem_write(0x023D8718,bytes([initial]));self.assertEqual(b.init(),0)
-            b.key(key,10);self.assertEqual(b.request(),2);self.assertEqual(b.apply(),4)
-            self.assertEqual(bytes(b.u.mem_read(0x023D8718,1)),bytes([want]))
+            b.key(key,10);self.assertEqual(b.request(),2)
+            before=bytearray(b.u.mem_read(0x023D8710,16))
+            self.assertEqual(b.apply(),4)
+            before[8]=want
+            self.assertEqual(b.u.mem_read(0x023D8710,16),before)
     def test_empty_cache_mode_target_clear_information_and_search_queue(self):
         b=self.bench();b.put(RT+28,0);b.u.mem_write(RT+52,bytes(5));self.assertEqual(b.init(),0)
         b.key(model.Y,12);self.assertEqual(b.read_model().view,model.INFO)

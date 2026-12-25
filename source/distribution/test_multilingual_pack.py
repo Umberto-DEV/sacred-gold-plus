@@ -8,7 +8,11 @@ import tempfile
 import unittest
 from unittest import mock
 import zipfile
-import pack
+
+if __package__:
+    from . import pack
+else:
+    import pack
 
 LOCALES=('EN','IT','FR','ES','DE')
 FOLDERS=dict(zip(LOCALES,('EN-English','IT-Italiano','FR-Francais','ES-Espanol','DE-Deutsch')))

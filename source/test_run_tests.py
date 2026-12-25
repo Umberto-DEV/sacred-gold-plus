@@ -378,5 +378,20 @@ class RunnerInventoryTests(unittest.TestCase):
                          len(run_tests.AUDITED_SYNTHETIC_SELECTORS))
 
 
+class ParallelChecks(unittest.TestCase):
+    def test_parallel_runs_each_suite_once_and_keeps_failures_and_environment(self):
+        suites = [('one', Path('.'), []), ('two', Path('.'), [], {'EXPLICIT': 'yes'}),
+                  ('ARM9 reserve register', Path('.'), [])]
+        def work(name, cwd, args, env=None):
+            return name != 'two', env
+        active = []
+        with patch.object(run_tests, 'SUITE', suites), patch.object(run_tests, 'esegui', side_effect=work) as run:
+            results = dict(run_tests.class_a_results(2, {'RESERVE': 'yes'}, active.append))
+        self.assertEqual(run.call_count, 3)
+        self.assertEqual(results, {'one': (True,None), 'two': (False,{'EXPLICIT':'yes'}),
+                         'ARM9 reserve register': (True,{'RESERVE':'yes'})})
+        self.assertTrue(active)
+
+
 if __name__ == '__main__':
     unittest.main()

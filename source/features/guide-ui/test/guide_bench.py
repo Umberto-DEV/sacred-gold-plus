@@ -258,11 +258,12 @@ def independent_scene(b):
  canvases=[bytearray(21120),bytearray(21120)];runs=[]
  canvas=canvases[0]
  pb.reference_rect(canvas,0,0,240,176,3)
- pb.reference_rect(canvas,0,0,1,176,2);pb.reference_rect(canvas,239,0,1,176,2)
+ pb.reference_rim(canvas)
  pb.reference_rect(canvas,4,32,232,112,1)
  pb.reference_rect(canvas,4,144,232,32,2)
  if v.depth<2:
-  pb.reference_rect(canvas,4,36,232,100,3)
+  pb.reference_rect(canvas,4,36,232,100,13)
+  for y in (36,56,76,96,116):pb.reference_rect(canvas,6,y,228,1,15)
   for y in (55,75,95,115,135):pb.reference_rect(canvas,6,y,228,1,11)
  title=text[134] if not v.depth else c['title'] if v.depth==1 else entry['title']
  titles=[title]
@@ -288,8 +289,8 @@ def independent_scene(b):
     pb.reference_rect(canvases[0],4,y,232,20,1,8)
     points=((0,),(0,1),(0,1,2),(0,1,2,3),(0,1,2),(0,1),(0,))
     for yy,row in enumerate(points):
-     for xx in row:pb.pixel_set(canvases[0],9+xx,y+8+yy,2)
-   runs.append((0,item['title'],16,y+4,(2,1) if chosen else (10,3)))
+     for xx in row:pb.pixel_set(canvases[0],9+xx,y+8+yy,8)
+   runs.append((0,item['title'],16,y+4,(2,1) if chosen else (2,13)))
  footer=text[127];slash=footer.index(alpha[10]);keyleft,keyright=footer[slash-1],footer[slash+1]
  if v.depth==2:
   ids=(139,140,141,136)
@@ -301,7 +302,7 @@ def independent_scene(b):
   enabled=(n>1,bool(v.depth) and n>5,True,True)
   keys=((0x11c,0x11d),(keyleft,alpha[10],keyright),(alpha[-5],),(alpha[-4],))
  for slot,(identity,key,active) in enumerate(zip(ids,keys,enabled)):
-  x=120 if slot%2 else 8;y=144 if slot<2 else 160;fg=10 if active else 5
+  x=120 if slot%2 else 8;y=144 if slot<2 else 160;fg=10 if active else 9
   runs.append((0,key+(65535,),x,y,(fg,2)))
   runs.append((0,text[identity],x+28,y,(fg,2)))
  return canvases,runs

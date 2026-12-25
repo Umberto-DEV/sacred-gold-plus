@@ -1,5 +1,195 @@
 # What changed
 
+## 1.3.5 development candidate
+
+- Restyle Options and Guide with a shared blue frame, highlighted choices and
+  the native font. Keep the existing controls, settings and lower-screen artwork.
+- Return to Guide after opening it with A. A touch now returns directly to
+  the field. Fix the second red border and uneven dimming on the lower screen.
+- Keep the selected row in place when closing Help, a selector or a confirmation
+  in Options. Start loading both pages sooner.
+- Reserve 64 KiB less DS memory while Options is open and 32 KiB less while
+  the Guide is open. Check the combined size of text and graphics in each
+  language at build time.
+- Correct the English and Italian prompt for saves without Plus settings.
+  Options now uses one list with L/R section shortcuts.
+- Shorten the IV and EV entries to one page each in all five languages.
+  Clarify the effects of trainer difficulty, wild levels and shiny chains.
+- Reduce first-step pauses and smooth the crossing between Goldenrod City
+  and Route 34. Load nearby 3D terrain in smaller chunks as you move.
+- Give location signs a smoother slide and higher-contrast lettering. Keep
+  their original frames, with blue and gold trim in cities and warmer wood
+  in towns. Outdoor buildings have cooler outlines and warmer midday light.
+- Reduce repeated font and archive reads while switching pockets and
+  reopening menus. Move only the affected stacks when inserting a new
+  Berry or TM into an otherwise sorted pocket.
+- Apply stack limits to the first stack too. Keep each battle Bag row
+  within its 36 temporary slots. Preserve all 594 inventory slots.
+- Clear an unfinished wild encounter after a missed bite so you can switch
+  from Classic to Pro again.
+- Show Original in Options for a saved Wi-Fi value of 1, matching the
+  connection the game actually uses. Editing another option leaves this
+  value intact.
+- Add two moving foam trails along the west beach in Cherrygrove City.
+
+[Game identities](source/distribution/game-1.3.5.json) · [Screens](images/captures.json)
+· [Tests and measurements](source/docs/validation/candidate-1.3.5.md)
+· [Reproduction](source/docs/update-workflow.md#build-and-stage-135)
+
+<details>
+<summary>December 24 reference build and limits</summary>
+
+The measurements in this section apply to the
+[December 24 reference images](source/sgp131/data/menu-trial-1.3.5.json).
+
+The five builds keep their original file lengths and save layouts. Overlay 54
+uses 64,584 bytes, down from 65,228. The two shorter text resources together
+save between 1,144 and 1,824 bytes depending on language. The renderer writes
+eight pixels at a time for complete tile spans and preserves adjacent pixels.
+Version checks cover title graphics, the Continue prompt and Options.
+
+An identical input sequence on macOS melonDS measured the first frame matching
+the final upper screen through the end of the observation, for at least four
+consecutive frames. The Italian 1.3.4 and 1.3.5 images used the same advanced
+raw save and software renderer.
+
+| Operation | 1.3.4 | 1.3.5 |
+| --- | ---: | ---: |
+| Open Options | 99 | 77 |
+| Open Guide | 99 | 82 |
+| Move one row in Options | 7 | 7 |
+| Move one row in Guide | 7 | 6 |
+
+In this sequence, the native party page took 54 frames on the upper screen
+in both builds. The Bag took 70 and 66 on the lower screen, respectively.
+
+Separate trials started each menu from the same point after Continue.
+After the opening tap, the first pair of columns gives the earliest tested
+input that produced the intended action. The last two columns measure from
+the exit command to the first successful tap to reopen the same page. Each
+probe also tested the preceding frame. All counts are emulated DS frames.
+
+| Action | 1.3.4 | 1.3.5 | Reopen 1.3.4 | Reopen 1.3.5 |
+| --- | ---: | ---: | ---: | ---: |
+| Options, move down | 100 | 78 | 75 | 70 |
+| Guide, move down | 102 | 85 | 76 | 69 |
+| Bag, change pocket | 89 | 86 | 102 | 98 |
+| Party, select a Pokémon | 75 | 75 | 98 | 93 |
+| Pokédex, open an entry | 72 | 71 | 101 | 95 |
+| Pokégear, open the phone | 74 | 74 | 96 | 91 |
+
+On the Italian save, the touch return to the field and the button return
+to the Guide cursor were checked separately. In all five languages, closing
+Help or cancelling the exit prompt restored the scrolled Options view.
+Discarding a changed difficulty restored its original value on reentry.
+These checks do not measure handheld input latency.
+
+In one continuous replay, the first Bag pocket change took 261 cartridge
+read requests, down from 381. The longest interval between game updates
+during that change fell from ten to eight frames. Exiting Options, the Bag,
+the party or the Pokédex showed the same three waits while both screens
+were black. They fell from 14, 25 and 12 frames to 14, 24 and eight.
+The middle wait included 584 read requests, down from 872. These counts
+are taken before caching and do not measure physical storage access.
+In that wait, 406 requests were eight bytes or shorter and 156 repeated
+an earlier address and length. The two groups overlap. On the first pocket
+change, requests to the item icon archive fell from 156 to 36. The font
+archive still received 189 requests in both versions.
+
+On the Goldenrod City to Route 34 round trip, the first step went from eight
+DS frames between game updates to two. Both crossings went from four to two.
+The location banner starts two frames later.
+On the Italian route the game made 188 cartridge reads, down from 313. The
+same two three-frame intervals still occur later on the route.
+
+On a 34-position walk in northern Goldenrod, intervals longer than two
+frames fell from six to one. The longest fell from 14 to six, including the
+first update at the start of the trace. The first central screen change
+after movement began came nine frames after input, down from 18. The game
+made 202 cartridge reads instead of 187. The 8 KiB terrain read limit
+spreads work across updates. All models and characters remain in place.
+
+On separate timed runs in both directions, the central image held for
+more than two frames four times on foot and three times on the bike in
+1.3.4. Neither run showed such a pause with the 8 KiB limit. A trial at
+12 KiB still paused for three frames at X 358, Z 331 on the return walk.
+Holding a direction for the same time can cover a different distance.
+
+The Italian comparison covers all ten towns and cities in each region.
+After Continue on matched test saves, leaving one building per town took
+five to eight fewer frames with both screens black. The Blackthorn City
+Poké Mart exit went from 137 to 131. On 98 matching stretches of movement
+inside these towns (926 steps), the number of times the central image held
+for more than two frames fell from nine to zero.
+
+Starting the same 16-tile walk west in Olivine City at 16 different
+delays produced a pause in ten trials in 1.3.4, two with the intermediate
+12 KiB limit and none with 8 KiB. The smaller limit costs more requests.
+Reading all 676 models once in a separate loader test took 2,475 reads
+instead of 1,749 at 12 KiB. Both produced identical model data. That test
+simulated the file system, texture binding and task scheduling.
+
+Holding a direction across 18 outdoor boundaries, including Surf into
+Cinnabar Island, produced 17 such pauses in 1.3.4 and two in 1.3.5.
+At Vermilion City from Route 6 and Fuchsia City from Route 18, the pause
+lasted three frames, down from four. The other two approaches use scene
+changes. The longest interval between game updates fell from 32 to 31
+frames at the south gate of Saffron City and from 37 to 36 coming into
+Cianwood City through Cliff Edge Gate. Indigo Plateau and 16 further areas
+were checked separately. These samples cover specific routes on the Mac
+software renderer. Other moving characters can change the central image.
+Device frame rates remain unmeasured.
+
+Eight raw-save copies across all five languages passed Continue, an in-game
+save and a cold restart. These included legacy saves and saves with expanded
+Bag slots. English and Italian playbacks checked the IV and EV services,
+prices and stat changes. ARM tests compared seven trainer teams in Normal
+and Plus and exercised six fallback cases per language. They do not cover
+complete battles or physical devices.
+
+Ten of 250 patch routes were decoded against real inputs with both decoders.
+The full matrix was tested with synthetic files. The ten English preview PDFs
+are separate from the final package, which still needs four regional inputs.
+
+</details>
+
+### Development tools
+
+The [optional comparison build](source/docs/update-workflow.md#isolated-menu-and-battle-comparison)
+can isolate font reads, archive lookups, Bag slot ordering and limits,
+cancelled encounters and battle sprite updates. Its inputs are the December
+24 images. The [normal recipe](source/docs/update-workflow.md#normal-135-composition)
+uses a newer pocket routine and keeps the original sprite setter.
+
+On December 25, 2026, the six changes together reduced the time to the
+first accepted input on all six tested pages in Italian melonDS replays.
+The second column of measurements starts when closing a page and ends at
+the first touch that reopens it. Both columns count DS frames.
+
+| Page | First command, original → trial | Reopen, original → trial |
+|---|---:|---:|
+| Bag | 86 → 79 | 98 → 93 |
+| Pokémon | 75 → 70 | 93 → 89 |
+| Pokédex | 71 → 69 | 95 → 92 |
+| Pokégear | 74 → 72 | 91 → 87 |
+| Options | 78 → 77 | 70 → 65 |
+| Guide | 85 → 84 | 69 → 66 |
+
+Switching Bag pockets took 120 cartridge requests instead of 261.
+The longest gap between updates fell from eight frames to six. Returning
+from the Bag took 488 requests instead of 816. The middle pause fell from
+24 frames to 20. Leaving a building in each of the 20 towns saved three
+or four black frames each. The two three-frame pauses on the approaches
+to Vermilion and Fuchsia remained.
+
+A missed bite could leave a wild encounter pending and block the switch
+from Classic to Pro. Both the isolated fix and the combined trial cleared
+that encounter. Eight save copies across five languages passed Continue,
+an in-game save and a cold restart. A separate Italian test recovered the
+expected contents of all 594 Bag slots and both registered items after
+discarding and transferring items. [Trial identities and limits](source/docs/update-workflow.md#trial-results)
+cover the Mac tests. The default build and distribution are unchanged.
+
 ## 1.3.4
 
 - Restore the Poké Mart sale prompt in all five languages. Selecting an item previously requested a missing Bag screen and froze the game. [Issue #9](https://github.com/Umberto-DEV/sacred-gold-plus/issues/9) · [Repair and verification](BUG-FIXES-1.3.4.md)

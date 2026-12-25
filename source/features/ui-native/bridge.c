@@ -102,7 +102,7 @@ static unsigned bapp(UiBridge *b) {
  UiSceneContext *c=&b->context;UiHeap *h=&b->scene_heap;
  unsigned a=c->app,s=h->index,count=0,owned=0;
  if(!hram(a,48)||(a<(unsigned)b+sizeof(*b)&&(unsigned)b<a+48)||
- h->magic!=HMAGIC||h->generation!=c->generation||h->backing!=(c->role==1?0x30000u:0x40000u)||
+ h->magic!=HMAGIC||h->generation!=c->generation||h->backing!=(c->role==1?UI_SETTINGS_BACKING:UI_GUIDE_BACKING)||
  !hmeta()||s<4||s>=28||HINFO->indexes[38]!=s||h->parent!=HINFO->handles[HINFO->indexes[3]]||
  HINFO->handles[s]!=h->handle||HINFO->parents[s]!=h->parent||HINFO->raws[s]!=h->raw||
  h->handle!=h->raw||!hheader(h->handle)||!hblock(h->parent,h->raw,h->backing)||

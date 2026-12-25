@@ -81,7 +81,10 @@ def config(path=None):
     if cfg.get('cheats_policy', 'inherit-reference') not in policies:
         raise ValueError('Unknown cheats policy')
     if cfg.get('schema') == 3:
-        from player_package import validate_contract
+        if __package__:
+            from .player_package import validate_contract
+        else:
+            from player_package import validate_contract
         validate_contract(cfg)
     elif cfg.get('schema', 1) == 2:
         validate_multilingual_contract(cfg)
@@ -865,7 +868,10 @@ def build_multilingual(cfg, inputs, references, guides, output, rpjs, node, xdel
 def build(inputs, references, guides, output, rpjs, node='node', xdelta='xdelta3', contract=None):
     cfg = config(contract)
     if cfg.get('schema') == 3:
-        from player_package import build as build_player_package
+        if __package__:
+            from .player_package import build as build_player_package
+        else:
+            from player_package import build as build_player_package
         return build_player_package(cfg, inputs, references, guides, output, rpjs, node, xdelta, contract)
     if cfg.get('schema', 1) == 2:
         return build_multilingual(cfg, inputs, references, guides, output, rpjs, node, xdelta, contract)

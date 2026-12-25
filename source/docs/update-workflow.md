@@ -137,6 +137,253 @@ instructions; preparing/publishing an update does not install it.
    Preserve original hashes and identify emulator, language, missing fixtures
    and any physical-device results separately.
 
+### Build and stage 1.3.5
+
+Start with the five [published 1.3.4 images](../distribution/game-1.3.4.json)
+named `EN.nds`, `IT.nds`, `FR.nds`, `ES.nds` and `DE.nds` in one private
+directory. Use the Python environment described in the [build guide](../README.md).
+The [successor](../sgp131/update.py) uses the pinned Python 3.14.7 toolchain and
+Apple clang 21.0.0 (clang-2100.5.3.3) to compile the resident components and
+overlays. A hash mismatch stops the build. Use fresh output directories.
+
+The [field installer](../sgp131/overworld.py) checks the three archive readers,
+eight named archives and the open-handle paths. It also checks the Training
+and Shiny code, stack layout via exact caller identity and unused code space.
+The read-only check for erased Training sectors reads 256 bytes at a time
+into the existing 452-byte buffer. The chunk containing the previously
+checked 32-byte marker reads only the other 224 bytes. Exercise failed reads,
+occupied sectors and the original write path whenever this code changes.
+
+The Guide button shares the original seven-icon menu. Check the ARM9
+dispatcher, the 3,072-byte resident slot and the six callbacks in overlay 27.
+Both decoders must reproduce the expected grid from exactly 10,140 packed
+bytes. Leave the native cursor in range. From the Pokédex, press Right,
+then Down three times. Open Guide with A, press B, then press A again.
+Only Guide should have a red border on return and A should reopen it.
+Also enter Guide by touch after selecting Options with the D-pad. Check
+every frame of the press for a second highlight. On exit, compare brightness
+across all four rows during the fade and the whole lower screen after it.
+
+In Options, use R twice then L to reach Difficulty from below. Change the
+value, press B twice and compare the entire list with the edited screen.
+Repeat with Y and B. Discard, reopen and check the original value. To measure
+responsiveness, compare the same save, controls and emulator. Report the first
+stable display separately from the earliest successful action after entry.
+Test one frame earlier and repeat the same procedure after closing the page.
+
+The installer preserves the loaded size of overlay 1. Its compressed length
+grows from 109,652 to 109,672 bytes within verified padding. Check both the
+file end and the overlay table size word, then calculate the table CRC with
+both changed records. Two decoders must reproduce the identical loaded data.
+Check the outdoor edge colors, the two sign palettes and the three midday
+lighting records against the expected hashes. Test sign reversals at every
+offset, including a queued replacement. Inspect a daytime town, a city,
+the waterfront and a night scene on both displays.
+
+The asynchronous terrain loader uses the same 8 KiB limit
+for its first and subsequent reads. Recheck all 676 models if the terrain
+archive changes. The largest model takes eight reads in the existing 60 KiB
+buffer. Keep the synchronous warp loader, texture binding, cancellation and
+collision data handoff intact. No save layout or file offset changes are required.
+For a change to an archive, check its directory and all member bounds before
+updating any assembly constant. Run the field tests, then compare the
+first step, both crossings of the southern Goldenrod boundary, repeated
+reversals across the northern cell boundary (X 358, Z 335–336) and an
+indoor exit from identical raw-save copies. Count emulated frames between
+game updates from a zero counter, including a tick on the first frame.
+Reject missing samples. For held directions, compare changes in a central
+224 × 112 region at (16, 54) between the first and last steps of each
+straight leg on foot and on the bike. Other actors can change this region.
+Report the delay to the first change at or after movement separately.
+For the Blackthorn City Poké Mart exit, measure consecutive frames with
+both screens black. Keep host runtime separate from all three measurements.
+Check the westbound walk past X 270, Z 261 in Olivine City at several
+starting delays. A single departure can hide a frame lost on that tile.
+
+For regional comparisons, test all 20 settlements and record Indigo Plateau
+separately. Use identical disposable starts, including the terrain height,
+direction and follower position. Check the actual map transition, route,
+object count and save integrity. Compare only the shared uninterrupted
+steps of each walk. Stop at a blocked tile, a turn or a map change. Test
+continuous entries separately from movement within town. Approach Cinnabar
+Island by Surf and measure the Saffron and Cianwood gates as scene changes.
+Keep the screen-black count separate from the longest game update interval.
+Do not time two updates observed in the same frame as separate intervals.
+
+```sh
+export PYTHONPATH=source:source/distribution
+python -m sgp131.update build "$PREVIOUS" "$CANDIDATE" --charmap "$CHARMAP"
+python -m sgp131.update verify "$PREVIOUS" "$CANDIDATE" --charmap "$CHARMAP"
+python source/run_tests.py --richiedi-compilatore --jobs 4 --json "$RESULTS"
+python -m distribution.prepare_release 1.3.5 --inputs "$INPUTS" \
+  --references "$REFERENCES" --rompatcher "$ROMPATCHER" --charmap "$CHARMAP" \
+  --guide-image images/guide-EN.png --guide-sha256 "$GUIDE_SHA256" \
+  --location-notes "$LOCATION_NOTES" --output "$STAGE"
+```
+
+`INPUTS` is a private JSON object mapping every prior source ID, the five
+`plus-1.3.4-<lowercase locale>` inputs and the five `target-<uppercase locale>`
+outputs to verified paths. `REFERENCES` holds the four pinned developer inputs.
+Use the pinned Rom Patcher JS checkout, the reviewed location notes and the
+capture hash from [the gallery](../../images/captures.json). To review English
+documents alone, replace `--inputs`, `--references` and `--rompatcher` with
+`--preview-en --candidate "$CANDIDATE/EN.nds" --retail "$USA"`.
+
+The full stage renders 18 PDFs and 15 cheat files, builds the five primary
+patches and 250 direct updates, and reopens the ZIP and developer inputs.
+Review the rendered pages and the generated `release.md`. Only a verified
+full stage can supply a new contract, delivery pin and replacement set for
+`guides/current/`. Check each release page against the matching tag. Keep
+the previous public download intact until the successor is approved.
+
+Write for experienced players. Use the local names of places, items and
+commands. Give the consequence, cost and exception that matter in play.
+In this game IV changes can affect breeding and Hidden Power. Keep that
+distinction visible. Check wrapping with the actual glyph widths on both screens.
+
+### Normal 1.3.5 composition
+
+The [successor](../sgp131/update.py) runs two ordered passes on each
+authenticated 1.3.4 input. The first installs the UI, field code and
+[Cherrygrove shore](../sgp131/field_atmosphere.py). The second installs
+the [cartridge readers](../sgp131/menu_reads.py), [pocket ordering](../sgp131/bag_order.py),
+[battle Bag guards](../sgp131/bag_battle.py) and [missed bite fix](../sgp131/shiny_pending.py).
+The battle sprite setter stays in the isolated comparison.
+
+Compile the scene and resident bridge with the same heap profile.
+The [compiler](../sgp131/ui_compile.py) keeps the historical profile
+by default. The successor opts into 128 KiB for Options and 224 KiB for
+the Guide. Check all four entry points, the predecessor bridge and the
+new bridge separately. Preserve the gap before the cartridge readers.
+The [space calculation](../sgp131/update.py) runs on the encoded members
+and again on the final archives. It includes both text resources for the
+Guide and requires 8 KiB free in each scene. Revisit the calculation
+if the app structures, number of background buffers, allocation headers
+or pool sizes change. Exercise both profiles in the ARM heap tests.
+
+Check all gaps within each pass. Four calls inside the field reader
+change twice. Verify the first reader before redirecting those calls,
+and verify both the new branch destinations and the surrounding bytes
+afterwards. Reject every other overlap. The final image must pass the
+title, Continue, Options, field menu, shoreline and overlay CRC checks.
+
+Test an insertion at the front of a full pocket, duplicate IDs, residual
+IDs with zero count, gaps and aligned and unaligned buffers. Compare the
+actual stack bytes and the native inner loop counts. For an old Wi-Fi
+value of 1, check that Options displays Original and preserves the byte
+when another setting changes. Only an explicit change to the Wi-Fi row
+may replace it. Test slots 2 and 3, dismissal and the configuration utility
+separately from connectivity.
+
+For the wave effect, compare the west beach in Cherrygrove City at midday,
+dusk and night. Verify other coasts using the same frames. Check palette
+indexes, transparency, transfer sizes, scheduling and teardown. Compare
+the same camera and clock after leaving and returning.
+
+### Isolated menu and battle comparison
+
+The [trial builder](../sgp131/menu_trial.py) accepts only the five
+[December 24 reference images](../sgp131/data/menu-trial-1.3.5.json)
+and works on one language per invocation. Use the same toolchain
+as above. From `source`, set `BASE` to an absolute private directory containing
+the five `LANG.nds` inputs. Set `TRIAL` to a new directory outside the source
+tree. Set `CANDIDATE` to the normal build directory. Use identical
+arguments for trial build and verification.
+
+```sh
+python -m unittest sgp131.test_menu_reads sgp131.test_menu_trial sgp131.test_bag_battle sgp131.test_battle_motion
+python -m unittest sgp131.test_update sgp131.test_bag_order sgp131.test_field_atmosphere
+SGP_TRIAL_ROM_DIR="$BASE" SGP_SUCCESSOR_ROM_DIR="$CANDIDATE" python -m unittest sgp131.test_bag_battle_rom sgp131.test_menu_trial_rom
+python -m sgp131.menu_trial build "$BASE" "$TRIAL" --language IT --features glyphs
+python -m sgp131.menu_trial verify "$BASE" "$TRIAL" --language IT --features glyphs
+```
+
+| Selection | Change | Check against the same input |
+| --- | --- | --- |
+| `glyphs` | Keep 16 immutable font reads in 1,088 bytes of reserved memory | Pocket switches, repeated text, both screens, file cursor and short reads |
+| `archives` | Index 23 directories and resolve two member tables directly | First input, return to the field, scene changes and native fallback |
+| `pockets` | Compact occupied slots in order after use and skip sorted or empty ranges when adding TMs, HMs or Berries | Compare every slot, empty gaps, duplicate items and stale IDs with the original routines |
+| `bag` | Check the first stack against the native 99 or 999 limit and cap each temporary battle row at 36 entries | Space query, insertion, cancel, last item, consumption, full extension and save recovery |
+| `shiny` | Release a pending result when its encounter is discarded | Missed bite, search, capture, escape, KO and fixed encounters |
+| `motion` | Return from the native sprite setter directly | Entry, moves, copied sprites, capture, KO and animations off |
+
+Omitting `--features` enables all six. Inspect the input hash, selections,
+changed spans and output hash in `trial.json`. Verification rebuilds the
+expected edits and checks every other byte against the input. Keep trial
+images private and separate from distribution. The release manifest, game
+version and save format stay unchanged.
+
+Run the registered Shiny route, transaction and persistence suites as well.
+The cartridge tests simulate selected services. Follow them with real raw-save
+copies, an in-game save and a cold restart. Compare the first accepted input
+and its immediately preceding rejected frame on the same route. Report black
+screens and cartridge requests separately. Fewer reads alone cannot establish
+a frame-time improvement.
+
+#### Trial results
+
+The [December 25 measurements](../../CHANGELOG.md#development-tools) compare
+the [December 24 inputs](../sgp131/data/menu-trial-1.3.5.json) with private builds.
+The Italian menu tests used the same advanced save on the macOS melonDS
+software renderer. Each input boundary includes a failed attempt one
+frame earlier. Reopening measures the first successful touch, which may
+precede the last visible change. These tests do not measure device FPS,
+processor use or free RAM.
+
+| Isolated change | Observation |
+|---|---|
+| Font cache | Pocket switch requests fell from 261 to 144. Guide, Pokémon and Pokégear took one extra frame to reopen in this run. All three improved with the archive index enabled too. |
+| Archive index | Opening the Bag took 604 requests instead of 1,025. The first command moved from frame 86 to 81. After closing the Bag, the first successful touch moved from 98 to 93. |
+| Pocket ordering | After discarding the Black Flute, the last occupied extra slots moved on frame 1 instead of 2. The list still refreshed on frame 12. |
+| Bag limits | Selecting and canceling a Sitrus Berry from a stack of 999 matched the original battle. ARM tests exercised the bounds of the temporary lists. |
+| Pending encounter | After a missed bite, switching shiny modes succeeded with one encounter generated and no further draw from the tracked generator. |
+| Sprite updates | On the same wild battle, 4,800 samples and 23 captures matched the original. The shorter instruction path produced no measurable frame gain. |
+
+Use the full border to locate the active icon. A single corner pixel can
+move during the selection animation. For field input, sample both halves
+of the two-frame update cycle. On Route 34 and in Blackthorn, each build
+took nine frames for eight starts and ten frames for the other eight.
+The two-phase check for taking an item back from Raichu found the same
+37 and 38 frame thresholds on both builds.
+
+Check the encounter and move before comparing battle timings. With the
+same inputs, the combined trial encountered Camerupt where the original
+met Grumpig. Surf knocked out Camerupt. In a separate capture, wait for
+Earth Power to finish before reopening the Bag. Both Ball counts persisted
+on returning to Route 45. A fixed delay from the Grumpig battle can send
+the next command during the attack.
+
+Two additional replays matched each opponent by adjusting only the waits
+before the encounter. Grumpig also matched the initial battle RNG state.
+For each opponent, repeat the same menu sequence with one extra frame
+before the first touch. Count from each touch until the lower screen stays
+within the reference page's final 64 frames of animation. Averaging the
+two starts for each opponent, 12 of 17 transitions were faster and five
+were unchanged. Returning to commands from either the Bag or the party
+saved four frames on average. Individual transitions could differ by one
+frame in either direction. This check measures display timing only.
+
+<details>
+<summary>Trial SHA-256 identities</summary>
+
+| Profile | SHA-256 |
+|---|---|
+| IT glyphs | `6000d4466f9ac21160f3b12145d4c4cab99dd1372d0e3061b9a6647be7528502` |
+| IT archives | `cf16348575ed3be15e6292518ee338878c140cc4fd03b06050cc0fa271a6dc2a` |
+| IT pockets | `a0496622dd8a0f40355788f46dbe8b73dfbc1973ae92299f2db42635e3c4f393` |
+| IT bag | `ac5d4203c0af7431095e1cae519152a1257c1568c8d0c3e5b8bdaf87ebb75db4` |
+| IT shiny | `01516fb9fc468396e7195f3b091e50eb5d786fee7c351c6b85b05a4c5c516f5f` |
+| IT motion | `45a87451792f97cbd52ca186d1994132ea9dc091d5130504ca9dcd50212dce8c` |
+| IT combined | `8141d1b9ebc8615b8cd4c0a0325c1b15718695c98ff30c0af11232e7dd2ebe72` |
+| EN combined | `22eaabb7de51c61c4f28cf05158053d2a08761c5cffeb9c28e6522df1d0dbefd` |
+| FR combined | `4ebffb2a7ea2538a2bf5692e4777d8d91ebf079344ace4235dbd8e86235e937a` |
+| ES combined | `cbbdcd1bf8ff044b3c76f787eb60d7d108996b998943637c057d0ec610327a8f` |
+| DE combined | `ed0292c491dd332b5bf15ab2c6750b7b5356ffbe76a9736f83b0f42f25e04b36` |
+| Menu and field runtime | `a3f7385510eec9f66f669a63743e99d5097f4f9aa044c9b61b6cd6d1d8e17381` |
+| Save matrix runtime | `81e58a86e3d055696d7a661eca9e91e9e23f7a06a1dcd862badd78d4c58877e1` |
+
+</details>
+
 ### Where the version appears
 
 | Surface | Owner and acceptance check |
@@ -146,7 +393,7 @@ instructions; preparing/publishing an update does not install it.
 | Plus Settings | In the 1.3.4 layout, key 2 in member 51 of `a/0/3/8` holds the version. The ARM9 descriptor records the member CRC. Inspect `settings_member` and `_settings_edits` in the finishing stage. Revalidate layout and width for a new label, update the CRC and open Settings on the same save. |
 | Compiler and tests | Pin the actual compiled payloads, resource sizes and ownership for changed source. Update the relevant runtime/build checksums when their inputs change. Add successor tests for all three surfaces and wrong-predecessor rejection. [1.3.4 regression examples](../sgp131/test_release_134.py) |
 | Package and manuals | Create `game-<version>.json` and `release-<version>.json` under `source/distribution`. Review version admission in `player_package.py`, `reference_docs.py`, `illustrated_guides.py`, `player_notices.py` and `source/localization/cheats.py`. Check visible PDF titles and body, filenames, links, input/output hashes, route counts, covers and ZIP folder names. |
-| Public source and release page | Review README, CONTRIBUTING, CHANGELOG, the technical index, the current validation report, build and distribution guides, guide index/catalogue and release-note template. Resolve `{{VERSION}}`, `{{RELEASE_TAG}}` and `{{IMAGE_BASE_URL}}`. Compare the template's written route counts and device claims with the new evidence. Keep historical screenshots captioned with their original builds and old save/patch identities intact. |
+| Public source and release page | Review README, CONTRIBUTING, CHANGELOG, the technical index, the current validation report, build and distribution guides, guide index/catalogue and release-note template. Render the template with the release series and check for unresolved fields. Compare the template's written route counts and device claims with the new evidence. Keep historical screenshots captioned with their original builds and old save/patch identities intact. |
 
 Use the preceding tag as a search term across source and documents. Classify
 each hit as an active display, a predecessor input, a historical report or a

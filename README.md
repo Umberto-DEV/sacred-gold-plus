@@ -77,9 +77,7 @@ The species review covers all 493 species and changes selected entries. Existing
 
 Coming from **the original Plus 1.03**? The continuation also brings English/Italian dialogue and interface work, the classic HeartGold camera in **52 interiors and caves**, an **EV/IV reader in the Pokémon summary** (L for EVs, R for IVs, SELECT to restore stats), adjustable trainer/wild levels, optional Pokémon motion in battle, spread-out NPC loading, battle-menu caches, Wi-Fi slot selection and over 200 text corrections. The expanded Bag offers **252 slots in the main pocket**, and consecutive Rare Candy use keeps the party menu open while preserving normal evolution and move-learning prompts.
 
-## Some bugs fixed.
-
-Repairs inherited from HeartGold/SoulSilver include the following; the version labels distinguish older fixes retained in 1.3.2 from subsequent work.
+## Fixes inherited from HeartGold and SoulSilver
 
 - **Heavy Ball:** the neutral 102.4–204.7 kg weight band no longer receives the retail penalty. This was already fixed in **Plus 1.1**. Fast Ball and Quick Ball use their separate rules.
 - **Moves:** Fire Fang respects Wonder Guard; leaving Rage preserves Transform and other battle state; transformed stats and moves are handled correctly in the repaired reload paths. The Hail/Snow Warning fix was already present in **Plus 1.03**.
@@ -89,7 +87,7 @@ Repairs inherited from HeartGold/SoulSilver include the following; the version l
 
 [Retail bug catalogue and evidence](source/docs/known-bugs-hgss.md) · [Fixes and their tested scope](BUG-FIXES-1.3.1.md). The catalogue also records unresolved and inapplicable reports; its total is not a count of fixed bugs.
 
-## More bugs fixed.
+## Fixes in Sacred Gold and Plus
 
 Further repairs address Sacred Gold/Plus behaviour and this continuation's own regressions:
 
@@ -114,32 +112,15 @@ Version 1.3.2 adds French, German and Spanish alongside English and Italian, wit
 
 ## Screenshots
 
-Actual game frames. Title, Guide and Options captures use the published 1.3.1 ROMs; storage captures retain their earlier 1.3.1 build identities. Location captures are from 1.2.5, and the wild battle is from 1.2.4. The galleries record their original build identities: [1.3.1 captures](images/1.3.1/captures.json) · [location captures](images/captures.json).
+**1.3.5 development preview.** These [in-game captures](images/captures.json)
+show both screens. The candidate reduces repeated Bag reads, corrects the
+Wi-Fi display for some older saves and adds moving foam along Cherrygrove
+City's west beach. The download above remains the published 1.3.4 release.
 
-| | |
+| English | Italiano |
 | --- | --- |
-| ![English 1.3.1 title](images/1.3.1/title-EN.png)<br>English title | ![Italian 1.3.1 title](images/1.3.1/title-IT.png)<br>Italian title |
-| ![Party menu with R Box shortcut](images/1.3.1/party-EN.png)<br>R: Box from the field party | ![Native Pokémon storage](images/1.3.1/pc-EN.png)<br>Native Pokémon storage |
-| ![Italian party menu](images/1.3.1/party-IT.png)<br>Party: R opens the Box | ![Italian Pokémon storage](images/1.3.1/pc-IT.png)<br>Native Pokémon storage |
-| ![Current field Guide](images/1.3.1/guide-EN.png)<br>Field Guide | ![Current Plus options](images/1.3.1/options-EN.png)<br>Plus options |
-| ![Ecruteak City](images/01-ecruteak-city.png)<br>Ecruteak City | ![Goldenrod City](images/18-goldenrod-city.png)<br>Goldenrod City |
-| ![Bellchime Trail](images/03-bellchime-trail.png)<br>Bellchime Trail | ![Lake of Rage](images/20-lake-of-rage.png)<br>Lake of Rage |
-
-<details>
-<summary>More locations and existing game tools</summary>
-
-| | |
-| --- | --- |
-| ![New Bark Town](images/02-new-bark-town.png)<br>New Bark Town | ![Olivine City](images/04-olivine-city.png)<br>Olivine City |
-| ![Cherrygrove City](images/05-cherrygrove-city.png)<br>Cherrygrove City | ![National Park](images/06-national-park.png)<br>National Park |
-| ![Professor Elm's laboratory](images/07-elms-lab.png)<br>Professor Elm's laboratory | ![Pokémon Center](images/08-pokemon-center.png)<br>Pokémon Center |
-| ![Mt. Mortar](images/09-mt-mortar.png)<br>Classic indoor camera | ![Wild battle](images/10-wild-battle.png)<br>Wild battle |
-| ![EV viewer](images/13-ev-viewer-top.png)<br>EV viewer in the summary | ![IV viewer](images/14-iv-viewer-top.png)<br>IV viewer in the summary |
-| ![Violet City](images/19-violet-city.png)<br>Violet City | ![Dragon's Den entrance](images/21-blackthorn-city.png)<br>Blackthorn City |
-| ![Ecruteak Dance Theater](images/22-dance-theater.png)<br>Dance Theater | ![Sprout Tower](images/23-sprout-tower.png)<br>Sprout Tower |
-| ![Violet Poké Mart](images/24-violet-pokemart.png)<br>Violet Poké Mart | ![Lake of Rage house](images/25-lakeside-house.png)<br>A lakeside house |
-
-</details>
+| ![Options](images/options-EN.png) | ![Opzioni](images/options-IT.png) |
+| ![Guide categories](images/guide-EN.png) | ![Guida ai tappi](images/guide-body-IT.png) |
 
 ## Install or update
 

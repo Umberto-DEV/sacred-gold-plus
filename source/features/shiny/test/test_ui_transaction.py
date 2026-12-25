@@ -9,6 +9,7 @@ from unicorn.arm_const import UC_ARM_REG_CPSR, UC_ARM_REG_SP, UC_ARM_REG_LR, UC_
 from ui_transaction_bench import (SOURCE, FLAGS, base, compile_all, Bench, FS, SAVE,
     APP, OPTIONS, STATE, GENERATION, DESCRIPTOR, SHINY, ADMITTED, FLAGS_OFFSET,
     RT, EXT, GATE_CODE, STACK, SNAP, DRAFT, TOKEN, GATE, CONTEXT, IME, PLUS, NATIVE, IRQ_QUERY)
+from sgp131 import shiny_pending
 
 
 class ShinyUiTests(unittest.TestCase):
@@ -133,6 +134,27 @@ class ShinyUiTests(unittest.TestCase):
             b=self.bench(); b.u.mem_write(RT+48,bytes([charge])); self.assertEqual(b.peek(),0)
             b.draft(search=1); self.assertEqual(b.prepare(),0 if charge==40 else 5)
             self.no_store(b)
+
+    def test_missed_bite_unblocks_search_without_resetting_progress(self):
+        b = self.bench()
+        setup = 0x022E1000
+        b.put(RT + 680, 1)
+        b.put(RT + 700, setup)
+        # Keep the saved link and simulate the destructor body with its return.
+        b.u.mem_write(shiny_pending.DELETE, b'\xf8\xb5' + shiny_pending.BRANCH + b'\xf8\xbd')
+        b.u.mem_write(shiny_pending.SLOT, shiny_pending.CODE)
+        saved = bytes(b.u.mem_read(SHINY, 16))
+        self.assertEqual(b.peek(), 0)
+        b.draft(search=1)
+        self.assertEqual(b.prepare(), 6)  # a still-live battle owns the result
+        self.no_store(b)
+        b.call(shiny_pending.DELETE, setup)
+        self.assertEqual(b.owner_writes, [(RT + 680, 4, 0), (RT + 700, 4, 0)])
+        self.assertEqual(b.prepare(), 0)
+        self.assertEqual(b.commit(), 0)
+        self.assertEqual(bytes(b.u.mem_read(SHINY, 16)), saved)
+        self.assertEqual(bytes(b.u.mem_read(RT + 48, 4)), bytes((40, 0, 0, 1)))
+        self.assertEqual(b.flash_writes, [])
 
     def test_invalid_owner_domains_and_cache_counts_fail_without_publish(self):
         for address,value,size in [(RT,0,4),(RT+4,0,4),(RT+48,41,1),(RT+49,8,1),

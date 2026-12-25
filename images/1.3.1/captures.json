@@ -1,7 +1,7 @@
 {
   "schema": 1,
   "date": "2026-11-06",
-  "scope": "Current presentation gallery: each image retains its actual ROM/runtime identity, including historical portable-storage captures.",
+  "scope": "Historical inputs and storage evidence. Original gallery at tag 1.3.4.",
   "images": [
     {
       "file": "title-EN.png",
@@ -111,21 +111,6 @@
     {
       "file": "options-EN.png",
       "sha256": "857e658c7b5cbaaf8c1e928cab118c8cfb6625eb0a826467924592893b8833ed",
-      "candidate_sha256": "185dc5c53a75652c021ced65157e1c3388cd661ebe90775e5b49314aee753b08",
-      "apk_sha256": "d3cf208e4380c4e3060ca9f33a10d8d6d1c4621c3f36c1a037bbfff11a01a928",
-      "language": "EN",
-      "crop": [
-        0,
-        0,
-        256,
-        192
-      ],
-      "scale": 4,
-      "method": "Actual publicUD2.1.11 Android15ARM6416KiB framebuffer; native top screen at integer4x scale"
-    },
-    {
-      "file": "shiny-EN.png",
-      "sha256": "493373e9563dd77e840a2fdc290c257d1923dcea4f74ae2a9ba3f9e925091b4e",
       "candidate_sha256": "185dc5c53a75652c021ced65157e1c3388cd661ebe90775e5b49314aee753b08",
       "apk_sha256": "d3cf208e4380c4e3060ca9f33a10d8d6d1c4621c3f36c1a037bbfff11a01a928",
       "language": "EN",

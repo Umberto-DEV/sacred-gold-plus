@@ -47,6 +47,7 @@ SCENE_UNITS = ['ui-native/heap.c', 'ui-native/resource.c', 'ui-native/guide_reso
 # Reviewed source identities, generated once for this implementation, not learned
 # from input, receipts, environment, or candidate configuration.
 SOURCE_PINS = {
+    "features/ui-native/checksum.h": "1712a4b6423991039093fc4546d97b447404b0400edba945c8a8ae52bdd94466",
     "sgp131/onboarding_version.py": "b5874b8d65d307816dbda3cd0a56903adf7c9cc73353b10010f2d29c13b848b0",
     "sgp13/compiler.py": "eb1a45aa39df25ebb342e4a447dbf569e22feb90ed126d364f7db6326d0085c6",
     "sgp131/guide_incoming.py": "b55535de0452edd128e781ffae41cd727446ceabd4224a4d4c4cab0bdbecf32c",
@@ -56,9 +57,9 @@ SOURCE_PINS = {
     "features/field-guide/sorgenti/guide.c": "382e5fc13f3264026f2d40deeec332ef1462bf69062d9005635aa7fadf51a198",
     "features/guide-ui/controller.c": "23b8904f9776d7e387a8e8c718da27fdc5d41ed5e7fdbd8edea20dab63e900a9",
     "features/guide-ui/controller.h": "63906be7b2e0868f31c16ec02f0b9ca8aee2607cf3379ee006b1a7dc4aaafaed",
-    "features/guide-ui/painter.c": "eea15117597445a1dd61a4f60bc54bda196c40f66dd6936c022b6865e968b59f",
+    "features/guide-ui/painter.c": "724a8fc0049d6cf6815612f5e0e63150fc0523fac423ea825c048790a68ecca3",
     "features/guide-ui/painter.h": "52eebd7e82a3af9fa197340d53afe25161e62df4a90332683083d4a3121f7129",
-    "features/guide-ui/render.c": "8f75023b1334fe41540eb8b6f966456eb83ed3b6aa3ee14e79cde5f4b4dce2fe",
+    "features/guide-ui/render.c": "16c7be27d8d1bde11bc0c3a0f4886703f61c27f51919dc387159e80b9b1d32cc",
     "features/guide-ui/render.h": "4db3648e750bbf107a7a0bc1852ae2312fa5b9dd28cee3ce274ab3be91894b2a",
     "features/options/sorgenti/continua_domanda.c": "068ab4121111cc427ff375c9a872561171210b89adbc2bc13eab0157b335530a",
     "features/options/sorgenti/opzioni_pagina.c": "d9861b79aa6fad0a66585879730e61b2195567368567bc38cdb38f17dca12116",
@@ -76,13 +77,13 @@ SOURCE_PINS = {
     "features/plus-ui/ui_common.c": "c3f3c28643afb4ea9b22bb0b3744df6476eea71effd6b37006adc29db3331a6f",
     "features/settings-ui/catalog.h": "716ad2eca0d45f86affd6d0d1d34af821451ceb72022149576db8a8a8edd6f8e",
     "features/settings-ui/controller.h": "26ea9fabcc759dfaaab059ca5cc27b0c42ccf7bf09032b66d505d288e731bc8f",
-    "features/settings-ui/owners.c": "7e0916a34912114db5e1fde40a8fa0de2e5f5ffb5d89d48c48ba5c77f16bb456",
+    "features/settings-ui/owners.c": "61d44ae6e45fba813d80fbbc387ad92dd48613d4f5d914ca879c6176ad69c884",
     "features/settings-ui/owners.h": "713fc10402763f45f71e6461327f6a4487b0c63298084895e81b239d9928366a",
-    "features/settings-ui/painter.c": "6c5f0944106aa87111a60d262c913d79eb33d14e1bd21072b88c7fd2d0ca24bc",
+    "features/settings-ui/painter.c": "53576aed2f0b26b9c8533c43233ebf6e54b8eb4c65a1c3224217044cca9cc214",
     "features/settings-ui/painter.h": "9f92a69d524f78b358561c650dce194ed8907f8787a9e6787dcd3ef0b2a4b368",
     "features/settings-ui/render.c": "68021ca7a847fae11967401db3aef98a127e22711832f05f2fc2f3a71ebca84a",
     "features/settings-ui/render.h": "55b7f00274376de65dbcd97c33f91e10df9357c52832c5b52dd842db3f6c5744",
-    "features/settings-ui/scene.c": "e90ee1f3276c97182fa4a96926e6444f562b96ead3f6a46064e9b3139ccae3e2",
+    "features/settings-ui/scene.c": "32babec480c12038436ce5b71fb8d4b254c7d7817e72578a4fefbfc09f055520",
     "features/settings-ui/state.c": "9f9c5cc0dd7b243c4ffa7b9a724ccfa90e567282d874f0c65cfd6388fd9d4181",
     "features/shiny/api.h": "95b6c125737b0cd261bb14431603f5f4aed377749762790863eada4feb831e91",
     "features/shiny/core.c": "2daf1df894fb1b0c58883024142fe9c6e8e8dc52cb0f0971324cb8bc93389ea3",
@@ -100,29 +101,30 @@ SOURCE_PINS = {
     "features/training-native/transaction.h": "f10a41d1b340a9877faa494da7ee13f807676a2ede7b4c2fea6e49d33e39eb59",
     "features/training-native/ui_transaction.c": "ff3c32f9250c78363e12f392736eb1774daa2608cca60068021cfb8161cbf0ec",
     "features/training/sorgenti/training.h": "ab631233e3237c1ba4c0b94427a5fe4363a3036d97c0f6c6650c5e143c43f47f",
-    "features/ui-native/bg.c": "ed6da7f2f71bd2896e6f6d778a34d2e60631213c9d4739725cebe5bb83d923f6",
+    "features/ui-native/bg.c": "06ba0112d1c1ad59da2798b567de03c07a0edd07d0d05b8b605904fd4a1d8d86",
     "features/ui-native/bg.h": "bd425abfa7e3c71aa6029286e5d470f94e816896362ff64a77975e54117fcd98",
-    "features/ui-native/bridge.c": "b0208019b19fe8a9b05c6e4f700bd2a5f0ca045805d2335c107825679759a68c",
+    "features/ui-native/bridge.c": "2482145885015f3fecfe794567f04e57b72abe54b60e06d61c7406a7ae1ab470",
     "features/ui-native/bridge.h": "eb21404bc7b0ee552a1f66acf2ec2850ce7b8604cfedd6f714a534962a397722",
-    "features/ui-native/fieldbook.c": "628f55216143d4fed915f52e083a29a860ea6fe9ddaf6f95dc431425ee3f8df5",
+    "features/ui-native/fieldbook.c": "245af354e67fb411f1eb9545bf1d6c4553991a0a327f496ec6a413e7cfaa48e1",
     "features/ui-native/fieldbook.h": "7097f9629839654de31d94821fd2362b36323bd462fa7527030ac80f2ead2cbb",
     "features/ui-native/font.c": "3543d5a51e4602097312676f97ac993b50f16b1184854e0d698544cbf6bd8535",
     "features/ui-native/font.h": "b7669616d7e074dff9cc568275bc4d1e7ac276258859f1a45d707181e610032d",
     "features/ui-native/guide_resource.c": "c3eaa856162b24ab7813f01b62874f4b917aea9dfa0a83339073de1750ac7be9",
     "features/ui-native/guide_resource.h": "08c818a5fddfcfc96c6205ffc97c56e7133b164266253d6f5b85a926ee150957",
-    "features/ui-native/heap.c": "0462b443978b5db1dba759bc33389eff98f0ede189e39463259f4e82aaf1f219",
-    "features/ui-native/heap.h": "36258d9da70e43a534b126338ae0dcc4bd11180063d79f246355175c7085ee07",
+    "features/ui-native/heap.c": "60e622fdce11f7fc00f876d13af73df1617b93bfa54a0c812fda2d3007ca758f",
+    "features/ui-native/heap.h": "1d0e39904ed642504041a4024fce9c042a944a5ef12ce5f096f62f96d545710f",
     "features/ui-native/heap_internal.h": "f97406f97c1baea94b11821f7da79348e6050f1f8bcb5ea7b33bee093952048e",
     "features/ui-native/module.c": "dc79a791ca06c78336cdcbcd11a4643cc8c278a5da042f5ba5f98c6b4db60e14",
     "features/ui-native/module.h": "10153ad5b60ffe4ae47acace2320213c65c740509ba6d887b064c69a65618642",
     "features/ui-native/native_abi.h": "c2c9ddb99a5cb44e21d227cf2fd3895d04cbf9aa92d176e2dfc5dc232353c977",
     "features/ui-native/persistent.c": "f47d4d8f08e741bad164d857e4e884d9db26abe0e8d85c119769add9f62b81e3",
     "features/ui-native/persistent.h": "de3f432b5b7fafffb05d3bfa428d9b9242942834d7afed72a76fa100e82233f9",
+    "features/ui-native/panel.h": "46ef0dda031ab9684e49287f569f92fe9f58235765ebda0a59b4c5a1a8d74f71",
     "features/ui-native/physical.c": "3d8a31166d48ecbee392d05180a63a0ad15109bcbfbbcf86e7f5cb12d095b2ae",
     "features/ui-native/physical.h": "9c609c01e6dd01f185ff68aad3a828b0d239e43b353c8168f084d80282b0c16a",
-    "features/ui-native/resource.c": "370a304fc29f77e2f311ed3f985592b268038e84cf655eaa5e270f51c899ecc9",
+    "features/ui-native/resource.c": "671e9efe66d5b46538a3176272797e4ee1688628d99ccde1faf07a852f4aaaf9",
     "features/ui-native/resource.h": "1ca2edf7a8f2d5e2f4cc4778ec79ad7a0f8741b52c97eea8754e7bf52ec34f18",
-    "features/ui-native/scene.c": "2559f576012335564fb8ac18f4496d12228160de7ef4030791394dbd8f542b8d",
+    "features/ui-native/scene.c": "2f1de61e1df0b19582c280aed1be9f33ed90035cef62eefa617ee92280c39f7e",
     "features/ui-native/scene.h": "fcfc70053708bab23089e493f67788f8d2a119e2eade2ec22a240c4b04fe870b",
     "features/ui-native/scene_admission.c": "cc6a4932bf918b434f28ea3785f7034f5415efd55fa70c2c6587b81ff81de4ba",
     "features/ui-native/scene_admission.h": "189d90f7bad738edfc630f5fa131199b9d151cda672b4c8470475bb7b88d4f18",
@@ -136,7 +138,7 @@ SOURCE_PINS = {
     "sgp131/data/guide.json": "8c59d185bb65cecf87cbdca1d037799b271a9c5c4edf2fecc7b09fa1aef2afc3",
     "sgp131/data/reserve-map.json": "7b201a7ea5abe3b611ac12dd1391496817d134874af87360935c97db8cfa4f6a",
     "sgp131/data/ui-copy.json": "b580e1f68e58a81f0797d1e296d481b0626a62ff5e0b24d96582f4a746347462",
-    "sgp131/guide_content.py": "b61119db09bc149081128a24c8e89be8e9e62526c904a7db84542a3fabfe9647",
+    "sgp131/guide_content.py": "699bf5f82d6b93e1c8e20348ea66510c84daf3c35b4829167b74016499e23c45",
     "sgp131/reserve.py": "d677827f7dbbfa422a56257860f6bcdad360e01da4b83803af243b74b033fb2a",
     "sgp131/ui_copy.py": "0f7f27da938bda8df2c89712155df23abc935f0b2eb2ce3d6a19f574afde7cb9",
     "sgp131/ui_resource.py": "1d5b372dc88259a2b40ed5cd25cbc31af1ca6a757b1c184e686b30217771445c",
@@ -282,13 +284,19 @@ def _run(command, directory, allowed, timeout=COMPILER_TIMEOUT):
         diagnostic.unlink(missing_ok=True)
 
 
-def _toolchain(directory):
-    compiler = compiler_path(COMPILER_SHA256)
+def _toolchain(directory, *, successor=False):
+    # The successor has an independent CLT pin. Historical production
+    # callers still require their original compiler, even on this Mac.
+    digest, expected = COMPILER_SHA256, COMPILER_VERSION
+    if successor:
+        digest = '47329d4bda4a5d8b231eafd906eb54d319e430157cd435bd89b7809cdbba70af'
+        expected = 'Apple clang version 21.0.0 (clang-2100.5.3.3)'
+    compiler = compiler_path(digest)
     require(compiler is not None, 'clang unavailable')
     version = _run([compiler, '--version'], directory, {p.name for p in Path(directory).iterdir()})
-    require(version.splitlines()[0] == COMPILER_VERSION, 'compiler version drift')
+    require(version.splitlines()[0] == expected, 'compiler version drift')
     executable = sha(Path(compiler).resolve().read_bytes())
-    require(executable == COMPILER_SHA256, 'compiler binary drift')
+    require(executable == digest, 'compiler binary drift')
     return compiler, {'version': version, 'executable_sha256': executable, 'flags': FLAGS,
                       'python_executable_sha256': PYTHON_EXECUTABLE_SHA256,
                       'bootstrap_sha256': sha(CHILD_BOOTSTRAP.encode()), 'timeout_seconds': COMPILER_TIMEOUT,
@@ -298,8 +306,8 @@ def _toolchain(directory):
                       'max_active_files': MAX_ACTIVE_FILES, 'dependency_output': 'bounded stdout; parent writes .d'}
 
 
-def _compile(directory, name, units, base, cap, defines):
-    compiler, toolchain = _toolchain(directory)
+def _compile(directory, name, units, base, cap, defines, *, successor=False):
+    compiler, toolchain = _toolchain(directory, successor=True) if successor else _toolchain(directory)
     source = directory / (name + '.c')
     body = ''.join('#include "' + str(SOURCE / 'features' / p) + '"\n' for p in units)
     source.write_text(body)
@@ -343,40 +351,43 @@ def _compile(directory, name, units, base, cap, defines):
                              stack_usage=(directory / (name + '.su')).read_text().replace(str(directory), 'TEMP')))
 
 
-def compile_payloads(config, work_dir):
+def compile_payloads(config, work_dir, *, successor=False, compact_heap=False):
+    require(not compact_heap or successor, 'compact heap requires successor toolchain')
+    heap = {'SGP_UI_COMPACT_HEAP': 1} if compact_heap else {}
     config = validate_config(config)
     check_sources()
     require(shutil.disk_usage(work_dir).free >= FREE_SPACE_FLOOR + TRANSIENT_RESERVE, 'compiler scratch disk budget')
     with tempfile.TemporaryDirectory(prefix='ui-compile-', dir=work_dir) as scratch:
         directory = Path(scratch)
+        profile = {'successor': True} if successor else {}
         p = _compile(directory, 'physical', ['ui-native/physical.c'], 0x023D6E10, 1024,
                      {'SGP_PHYSICAL_SLOT_ADDR': 0x023D7210, 'SGP_PHYSICAL_SYSTEM_ADDR': 0x021D110C,
                       'SGP_PHYSICAL_KEYINPUT_ADDR': 0x04000130, 'SGP_PHYSICAL_SHARED_ADDR': 0x027FFFA8,
-                      'SGP_PHYSICAL_MAPPING_ADDR': 0x0201A5E9, 'SGP_PHYSICAL_LID_ADDR': 0x0200110D})
+                      'SGP_PHYSICAL_MAPPING_ADDR': 0x0201A5E9, 'SGP_PHYSICAL_LID_ADDR': 0x0200110D}, **profile)
         scene = _compile(directory, 'scene', SCENE_UNITS, 0x021E5900, 65536,
                          {'UI_SCENE_WORK_CALLS': config['scene_work_calls'],
                           'UI_SCENE_GLYPH_BUDGET': config['scene_glyph_budget'],
                           'UI_SCENE_LAST_START_LINE': config['scene_last_start_line'],
                           'SGP_UI_SCENE_PHYSICAL_CONSUME': p['symbols']['physical_consume'],
-                          'SGP_UI_SCENE_PHYSICAL_ACK': p['symbols']['physical_ack_suspend']})
+                          'SGP_UI_SCENE_PHYSICAL_ACK': p['symbols']['physical_ack_suspend'], **heap}, **profile)
         tail = (len(scene['data']) + 3) & ~3
         shiny = _compile(directory, 'shiny', ['shiny/ui_transaction.c'], 0x021E5900 + tail, 65536 - tail,
                          {'SGP_SETTINGS_UI_SUCCESSOR': 1,
-                          'SGP_SETTINGS_UI_FINAL_CHECK': scene['symbols']['settings_final_check']})
+                          'SGP_SETTINGS_UI_FINAL_CHECK': scene['symbols']['settings_final_check']}, **profile)
         dynamic = scene['data'] + bytes(tail - len(scene['data'])) + shiny['data']
         dynamic += bytes((-len(dynamic)) % 4)
         require(len(dynamic) <= 65536, 'combined dynamic54 capacity')
         bridge = _compile(directory, 'bridge', ['ui-native/persistent.c', 'ui-native/module.c', 'ui-native/bridge.c'],
                           0x023CB800, 12272, {'UI_PERSISTENT_RESIDENT_TOKEN_ADDRESS': 0x023D7B20,
                           'UI_BRIDGE_PHYSICAL_ACTIVATE': p['symbols']['physical_activate'],
-                          'UI_BRIDGE_PHYSICAL_DEACTIVATE': p['symbols']['physical_deactivate']})
+                          'UI_BRIDGE_PHYSICAL_DEACTIVATE': p['symbols']['physical_deactivate'], **heap}, **profile)
         training = _compile(directory, 'training', ['training-native/ui_transaction.c'], 0x023D6800, 1536,
-                            {'SGP_SETTINGS_UI_SUCCESSOR': 1})
-        fieldbook = _compile(directory, 'fieldbook', ['ui-native/fieldbook.c'], 0x023D4000, 3072, {})
+                            {'SGP_SETTINGS_UI_SUCCESSOR': 1}, **profile)
+        fieldbook = _compile(directory, 'fieldbook', ['ui-native/fieldbook.c'], 0x023D4000, 3072, {}, **profile)
         result = dict(physical=p, scene=scene, shiny=shiny, bridge=bridge, training=training,
                       fieldbook=fieldbook, dynamic54=dict(base=0x021E5900, data=dynamic, capacity=65536))
         check_sources()
-        _toolchain(directory)
+        _toolchain(directory, **profile)
         return result
 
 

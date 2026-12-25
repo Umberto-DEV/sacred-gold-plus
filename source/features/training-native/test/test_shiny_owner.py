@@ -9,6 +9,7 @@ from unicorn import UC_HOOK_CODE
 from unicorn.arm_const import UC_ARM_REG_R1
 import test_save_composition as fixture
 from test_save_composition import STATE, SAVE, ARGS, BAG_ADDRESSES
+from sgp12.rom import crc16
 
 
 class ShinyOwner(unittest.TestCase):
@@ -79,6 +80,36 @@ class ShinyOwner(unittest.TestCase):
         self.assertEqual(record[16], 2)
         self.assertTrue(all(a in (*BAG_ADDRESSES, 0x71400, 0x71000, 0x71200)
                             for a, _ in b.writes))
+
+    def test_rebind_recovers_exact_hunt_at_tier_boundaries_in_both_banks(self):
+        # A fresh owner sees only the synthetic flash and the native commit
+        # metadata. Exercise intact, primary-damaged and mirror-damaged pairs.
+        for active in (0, 1):
+            destination = 0x31000 if active else 0x71000
+            for chain, damage in ((9, None), (10, 0), (19, 512), (20, None), (39, 0), (40, 512)):
+                with self.subTest(active=active, chain=chain, damage=damage):
+                    writer = self.bench()
+                    if active:
+                        writer.activate(2)
+                    writer.mu.mem_write(SAVE + 0x2330A, struct.pack('<H', active))
+                    hunt = struct.pack('<IHBBB7x', 0xCAFE0000 + chain, 493, chain, 1, 1)
+                    self.assertEqual(self.access(writer, hunt), (1, hunt))
+                    self.assertEqual(writer.writes, [])
+                    self.assertEqual(writer.save(), 2)
+                    main = bytes(writer.mu.mem_read(SAVE + 0x10, 0x10000 - 16))
+                    reader = self.bench()
+                    reader.flash[:] = writer.flash
+                    if damage is not None:
+                        reader.flash[destination + damage + 230] ^= 1
+                    reader.put(STATE, 0)  # discard the bench's default owner
+                    reader.put(SAVE + 4, 1)
+                    reader.mu.mem_write(SAVE + 0x10, main)
+                    reader.mu.mem_write(SAVE + 0x1000E, struct.pack('<H', crc16(main)))
+                    reader.mu.mem_write(SAVE + 0x2330A, struct.pack('<H', 1 - active))
+                    reader.call(reader.symbols['training_shiny_bind'], SAVE, 0)
+                    self.assertEqual(self.access(reader), (1, hunt))
+                    self.assertEqual(reader.u32(STATE + 8), active)
+                    self.assertEqual(reader.writes, [])
 
     def test_invalid_write_does_not_activate_or_replace_any_state(self):
         for value in (struct.pack('<IHBBB7x', 0, 494, 0, 1, 0),

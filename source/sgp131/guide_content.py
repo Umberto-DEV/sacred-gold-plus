@@ -134,6 +134,11 @@ def encoded_graph(categories, encode):
 
 def build_content(categories, encode, measure):
     """Compile shared immutable SGG1 bytes; validate all graph words and links."""
+    return pack_graph(encoded_graph(categories, lambda s: _words(s, encode, measure)))
+
+
+def pack_graph(categories):
+    """Repack validated native glyphs without decoding unrelated entries."""
     count = sum(len(c['entries']) for c in categories)
     if not 1 <= len(categories) <= 4 or not 1 <= count <= 4096:
         raise ValueError('category/entry count')
@@ -149,8 +154,7 @@ def build_content(categories, encode, measure):
     def align():
         extend(bytes(-len(out) % 4))
 
-    def string(value):
-        words = _words(value, encode, measure)
+    def string(words):
         if words not in strings:
             strings[words] = len(out)
             extend(struct.pack('<%dH' % len(words), *words))
@@ -160,7 +164,7 @@ def build_content(categories, encode, measure):
         lines, ref = value['lines'], value.get('reference', 0)
         if not 1 <= len(lines) <= 7 or type(ref) is not int or not 0 <= ref <= 65535:
             raise ValueError('page lines/reference')
-        key = tuple(_words(s, encode, measure) for s in lines), ref
+        key = tuple(lines), ref
         if key not in pages:
             align()
             offset = pages[key] = len(out)
@@ -200,7 +204,7 @@ def build_content(categories, encode, measure):
         raise ValueError('Guide resource exceeds 128 KiB heap budget')
     struct.pack_into('<I', out, 4, len(out))
     guide.validate_content(out)
-    verify_content(out, encoded_graph(categories, encode))
+    verify_content(out, categories)
     return bytes(out)
 
 

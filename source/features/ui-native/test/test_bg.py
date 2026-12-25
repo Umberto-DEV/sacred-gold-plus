@@ -21,6 +21,7 @@ class BgTests(unittest.TestCase):
         before=bytes(b.u.mem_read(STATE,176)),len(b.calls)
         self.assertEqual(b.call('ui_bg_install_ball',TOKEN,STATE,1,source,3552),0)
         self.assertEqual((bytes(b.u.mem_read(STATE,176)),len(b.calls)),before)
+        self.assertLess(b.metrics[-1][2],100000, "bounded 3552-byte checksum before any upload")
     def test_guide_owns_nine_roots_and_unwinds_every_acquisition(self):
         for failure in (None, *range(1,10)):
             b=BgBench(self.compiled);self.assertEqual(b.create(0x40000),1);b.fail_at=failure

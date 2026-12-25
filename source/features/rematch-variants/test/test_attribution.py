@@ -9,6 +9,7 @@ from unittest.mock import patch
 SOURCE=Path(__file__).resolve().parents[3]
 sys.path.insert(0,str(SOURCE))
 from sgp131 import rematches as R
+from sgp131.test_ui import nonproduction_native_compiler_contract
 
 def tool():
  spec=importlib.util.spec_from_file_location('exact_rematch_attribution',SOURCE/'features/rematch-variants/tools/attribuisci.py')
@@ -16,8 +17,20 @@ def tool():
 
 
 class RetainedObjects(unittest.TestCase):
+ """Check ELF retention on the protected host compiler, without certifying a release build."""
+
+ def test_host_contract_keeps_both_checks_and_restores_production_identity(self):
+  production=(R.compiler_path,R.COMPILER_VERSION,R.COMPILER_SHA256)
+  with nonproduction_native_compiler_contract(R):
+   for field,reason in (('COMPILER_SHA256','binary drift'),('COMPILER_VERSION','version drift')):
+    with self.subTest(field=field),patch.object(R,field,'invalid'):
+     with self.assertRaisesRegex(ValueError,reason):R._compiler()
+  self.assertEqual((R.compiler_path,R.COMPILER_VERSION,R.COMPILER_SHA256),production)
+  with patch.object(R,'COMPILER_SHA256','invalid'):
+   with self.assertRaisesRegex(ValueError,'binary drift'):R._compiler()
+
  def test_native_object_opt_in_preserves_default_output_and_cleanup(self):
-  with tempfile.TemporaryDirectory() as td:
+  with nonproduction_native_compiler_contract(R), tempfile.TemporaryDirectory() as td:
    p=Path(td);a=R.compile_native(p/'default',0x226B000,0x226B500,768)
    self.assertFalse((p/'default/rematch-variants.o').exists())
    b=R.compile_native(p/'retain',0x226B000,0x226B500,768,retain_object=True)
@@ -26,7 +39,7 @@ class RetainedObjects(unittest.TestCase):
     with self.assertRaises(ValueError):R.compile_native(p/'invalid',0,0,0,retain_object=invalid)
    self.assertFalse((p/'invalid').exists())
  def test_stub_object_opt_in_preserves_default_output_and_cleanup(self):
-  with tempfile.TemporaryDirectory() as td:
+  with nonproduction_native_compiler_contract(R), tempfile.TemporaryDirectory() as td:
    p=Path(td);a=R.compile_stub(p/'default',0x23D59E0,0x226B4A1)
    self.assertFalse((p/'default/rematch-stub.o').exists())
    b=R.compile_stub(p/'retain',0x23D59E0,0x226B4A1,retain_object=True)

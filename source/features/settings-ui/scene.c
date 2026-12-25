@@ -14,7 +14,11 @@ static unsigned settings_scene_build(SettingsApp *a,unsigned epoch) {
  SettingsRenderRequest r={&a->model,&a->catalog,&a->desired,sizeof(a->desired),
   c->pool,256,epoch,a->first,a->selector_first,c->preview_units};
  if(!settings_render_build(&r))return 0;
- a->first=a->desired.first;return 1;
+ /* A dialog has no list offset. A selector scrolls independently of its
+  * parent, including when its value is changed and the player backs out. */
+ if(a->model.view==SETTINGS_ROOT)a->first=a->desired.first;
+ else if(a->model.view==SETTINGS_SELECTOR)a->selector_first=a->desired.first;
+ return 1;
 }
 /* One invocation per positively fresh normal Main boundary, not per font call.
  * Delays are the pinned native Options_GetTextFrameDelay logical0/1/2 mapping.

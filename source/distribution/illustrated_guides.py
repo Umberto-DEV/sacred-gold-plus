@@ -12,6 +12,7 @@ import re
 import unicodedata
 from xml.sax.saxutils import escape
 from distribution import legacy_style, move_changes, reference_docs
+from distribution.release_series import STAGED, VERSIONS
 
 ROOT = Path(__file__).resolve().parents[2]
 ORIGINALS = {
@@ -267,6 +268,24 @@ GAME_TEXT = [
     ('caption', 'Historical public gallery: English 1.3.1 Guide presentation, captured 6 November 2026. This image illustrates the interface and is not a new 1.3.2 runtime test.'),
     ('h1', 'Training')]
 
+def game_text(version):
+    if version not in STAGED:
+        return GAME_TEXT
+    return [
+        ('h2', 'Options and Guide'),
+        ('p', f'In {version}, the Bag, Options and Guide respond sooner. Options and the Guide have new frames. Your settings carry over. Look for foamy waves on the beach west of the Pokemon Center in Cherrygrove City.'),
+        ('p', 'In Options, L/R jumps between Game, Plus and Shiny. Use Up/Down to pick a row and Left/Right to change it. A opens or confirms a choice. Y shows help. X asks to apply changes. Press B to go back, then apply, discard or keep editing. Use the physical buttons.'),
+        ('p', 'Options lets you select a DS Wi-Fi profile. With profile 2 or 3 selected, Mystery Gift uses profile 1. If a requested profile is missing, the game uses the first one set up. The default leaves the choice to the game.'),
+        ('p', 'Open the Guide from the field menu to browse 467 entries. A opens a link and B returns to your place. L/R or Left/Right skips five entries. In the field party menu, R opens PC storage when available.'),
+        ('h2', 'Trainer difficulty'),
+        ('p', 'Set Trainer difficulty and wild level scaling separately. Levels cap at 100. Plus raises Trainer levels, changes some teams and replaces nine moves across seven Trainers. Normal keeps their original teams. A Poke Ball marks species you have caught, even in Trainer battles.'),
+        ('h2', 'EVs and IVs'),
+        ('p', 'On the Pokemon summary, L shows EVs, R shows IVs and SELECT returns to stats.'),
+        # The Training section below already prints the six in-game entries,
+        # including IV inheritance, Hidden Power, EV costs and course limits.
+    ] + GAME_TEXT[GAME_TEXT.index(('h2', 'Bag, camera and everyday play')):]
+
+
 def _trainer_blocks(facts):
     names = lambda kind, number: _name(facts, kind, number)
     blocks = [('p', 'Current native parties. Each Pokemon lists Normal and Plus levels, its held item and moves. Plus-only move substitutions are explicit. Level-up means the game generates moves from the species and level.')]
@@ -327,7 +346,7 @@ def build_guide_texts(facts, baseline, move_audit, *, location_notes, version='1
     texts['Pokemon-Locations'].extend([('h1', 'Original illustrated location reference'),
         ('p', 'Every original map page follows. Use the grass, Surf, Rock Smash, radio and illustrated area guidance alongside the current notes. For every fishing percentage, use the current lists above. The original guide excludes Headbutt trees and does not fully describe Safari object gates or the Bug-Catching Contest.')])
     texts['Trainers'].extend(_trainer_blocks(facts))
-    texts['Game-Guide'].extend(GAME_TEXT)
+    texts['Game-Guide'].extend(game_text(version))
     texts['Game-Guide'].extend(_category_blocks(facts, 4, 6))
     texts['Game-Guide'].extend([('h2', 'Continue an existing adventure'),
         ('p', 'Keep your language, installed ROM filename and path, emulator association and raw .sav. Save in-game, close fully and back up the active save and installed ROM. Test the successor on a separate save copy through Continue, native SAVE and a cold restart. Replace only the ROM, keeping the personal save in its original place. No new game or settings reset is required.')])
@@ -353,7 +372,24 @@ def _font_text(text, face):
     face.require(text)
     return text
 
-def _body_pdf(blocks, title, body, hand, *, version='1.3.2'):
+def guide_capture(version, path, digest):
+    """Only new releases may replace the historical Guide with a pinned PNG."""
+    if path is None and digest is None:
+        return None
+    _need(version in STAGED and path is not None and digest is not None, 'expected a new Guide PNG and SHA-256')
+    path = Path(path)
+    _need(path.is_file() and not path.is_symlink() and path.stat().st_size <= 2**20, 'invalid Guide image')
+    raw = path.read_bytes()
+    _need(hashlib.sha256(raw).hexdigest() == digest and raw.startswith(b'\x89PNG\r\n\x1a\n'),
+          'wrong Guide PNG or SHA-256')
+    from PIL import Image
+    with Image.open(BytesIO(raw)) as image:
+        _need(image.size in ((256, 192), (256, 384)), 'expected native DS screen dimensions')
+        image.verify()
+    return raw
+
+
+def _body_pdf(blocks, title, body, hand, *, version='1.3.2', capture=None):
     from reportlab.lib.pagesizes import A4
     from reportlab.lib.styles import ParagraphStyle
     from reportlab.platypus import SimpleDocTemplate, Paragraph, Spacer, Image
@@ -366,8 +402,9 @@ def _body_pdf(blocks, title, body, hand, *, version='1.3.2'):
     caption = ParagraphStyle('LegacyCaption', parent=normal, fontSize=8, leading=10)
     for role, value in blocks:
         if role == 'gallery':
-            raw = Path(value).read_bytes()
-            _need(hashlib.sha256(raw).hexdigest() == GALLERY_SHA256, 'historical gallery image identity')
+            raw = capture if capture is not None else Path(value).read_bytes()
+            if capture is None:
+                _need(hashlib.sha256(raw).hexdigest() == GALLERY_SHA256, 'historical gallery image identity')
             width, height = ImageReader(BytesIO(raw)).getSize()
             story += [Spacer(1, 7), Image(BytesIO(raw), width=230, height=230*height/width), Spacer(1, 4)]
             continue
@@ -431,7 +468,8 @@ def _cover_annotation(name, body, size, *, version='1.3.2'):
     page.showPage(); page.save()
     return output.getvalue()
 
-def render_current_guides(candidate, retail, charmap, contract, originals, output, *, location_notes):
+def render_current_guides(candidate, retail, charmap, contract, originals, output, *, location_notes,
+                          guide_image=None, guide_sha256=None):
     """Create eight authenticated deterministic manuals, refusing existing output.
 
     The caller starts its artifact operation before invoking this authoring API.
@@ -442,15 +480,21 @@ def render_current_guides(candidate, retail, charmap, contract, originals, outpu
     from pypdf import PdfReader, PdfWriter
     reference_docs.validate_inputs('EN', candidate, retail, contract)
     version = contract['version']
-    _need(version in ('1.3.2', '1.3.3', '1.3.4'), 'unsupported illustrated guide version')
+    _need(version in VERSIONS, 'unsupported illustrated guide version')
     destination = Path(output)
     if destination.exists() or destination.is_symlink(): raise FileExistsError(destination)
+    capture = guide_capture(version, guide_image, guide_sha256)
     paths = _original_paths(originals)
     facts = reference_docs.read_facts(candidate, charmap)
     baseline = reference_docs.read_facts(retail, charmap, include_guide=False)
     baseline['evolutions'] = parse_evolution_records(NARC(NintendoDSRom(retail).getFileByName('a/0/3/4')).files)
     move_audit = move_changes.audit_moves(candidate, retail, charmap, contract, 'EN')
     texts = build_guide_texts(facts, baseline, move_audit, location_notes=location_notes, version=version)
+    if capture is not None:
+        blocks = texts['Game-Guide']
+        index = blocks.index(('gallery', str(GALLERY))) + 1
+        _need(blocks[index][0] == 'caption', 'missing Guide screenshot caption')
+        blocks[index] = ('caption', f'Guide menu in Sacred Gold Plus {version}, English edition.')
     body = legacy_style.load_face(paths['Pokemon Changes.pdf'], 'Calibri')
     hand = legacy_style.load_face(paths['Special Event Guide.pdf'], 'SegoePrint')
     for blocks in texts.values():
@@ -466,7 +510,9 @@ def render_current_guides(candidate, retail, charmap, contract, originals, outpu
             writer.add_page(cover)
         else:
             writer.add_page(PdfReader(BytesIO(_new_cover(TITLES[name], paths, body, hand, version=version))).pages[0])
-        for page in PdfReader(BytesIO(_body_pdf(blocks, TITLES[name], body, hand, version=version))).pages: writer.add_page(page)
+        pages = _body_pdf(blocks, TITLES[name], body, hand, version=version, capture=capture)
+        for page in PdfReader(BytesIO(pages)).pages:
+            writer.add_page(page)
         if name in ('Special-Events', 'Pokemon-Locations'):
             for page in PdfReader(paths[COVERS[name]]).pages[1:]: writer.add_page(page)
         writer.add_metadata({'/Title': 'Sacred Gold Plus ' + version + ' - ' + TITLES[name],

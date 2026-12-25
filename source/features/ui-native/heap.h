@@ -1,5 +1,14 @@
 #ifndef SGP_UI_HEAP_H
 #define SGP_UI_HEAP_H
+/* Both the resident bridge and the scene must use the same profile.
+ * The historical profile stays available to earlier build recipes. */
+#ifdef SGP_UI_COMPACT_HEAP
+#define UI_SETTINGS_BACKING 0x20000u
+#define UI_GUIDE_BACKING    0x38000u
+#else
+#define UI_SETTINGS_BACKING 0x30000u
+#define UI_GUIDE_BACKING    0x40000u
+#endif
 /* Private ARM9 main-loop primitive, no production code/state placement assigned.
  * Caller owns a live aligned writable token in the native heap envelope or a
  * live SYS DTCM frame. The bounds checks establish neither ownership nor life.
@@ -17,7 +26,7 @@ typedef struct {
     unsigned int acquired[16];
 } UiHeap;
 /* create preserves token on refusal; successful destroy zeroes the token.
- * Only 0x30000 (Options) and 0x40000 (Guide) are approved backing sizes.
+ * Only the two backing sizes of the selected profile are admitted.
  * An inactive caller token may contain arbitrary bytes. Do not create over a
  * live authoritative token. Copies are not revocable capabilities: native heap
  * metadata has no lifecycle generation; stale copies after address reuse are

@@ -16,6 +16,7 @@ import unicodedata
 from xml.sax.saxutils import escape
 from ndspy.narc import NARC
 from ndspy.rom import NintendoDSRom
+from distribution.release_series import R1, STAGED, VERSIONS, combined_layout, publication_counts
 from localization.catalogue import load_strings, LOCALES
 from localization.guide import evolution_description
 from localization.messages import _TEXT
@@ -80,7 +81,7 @@ def load_documents(locale):
 
 def load_player_documents(locale, *, combined=False, version="1.3.2"):
     """Require all explicitly localized r2 overlays without altering old copy."""
-    _need(version in ("1.3.2", "1.3.3", "1.3.4"), "unsupported player document version")
+    _need(version in VERSIONS, "unsupported player document version")
     values=load_strings(locale,'documents')
     words=validate_documents({key:value for key,value in values.items()
                               if key not in PLAYER_REQUIRED | COMBINED_REQUIRED})
@@ -99,12 +100,12 @@ def load_player_documents(locale, *, combined=False, version="1.3.2"):
         for key,value in overlays.items():
             _need(not re.findall(r'\{([^{}]+)\}',value),'unified document placeholder '+key)
             words['d:'+key.removeprefix('p:unified:')]=value
-    if version in ('1.3.3', '1.3.4'):
+    if version in R1:
         _need(combined, f'{version} requires the combined player layout')
         # Derive only the new presentation; historical catalogue bytes and the
         # default 1.3.2 rendering remain unchanged.
         words = {key: value.replace('1.3.2', version) for key, value in words.items()}
-        sources, routes = ('45', '225') if version == '1.3.4' else ('40', '200')
+        sources, routes = map(str, publication_counts(version))
         for key in ('d:install:2', 'd:label:updater_intro', 'd:walk:download'):
             words[key] = re.sub(r'\b175\b', routes, re.sub(r'\b35\b', sources, words[key]))
         before, after = {'EN': ('seven', 'eight'), 'IT': ('sette', 'otto'),
@@ -122,7 +123,88 @@ def load_player_documents(locale, *, combined=False, version="1.3.2"):
             'DE': 'Wer im Pokémon-Markt einen Gegenstand zum Verkaufen auswählt, gelangt jetzt zum Verkaufsdialog.',
         }
         words['d:news:1'] += '\n\n' + market_fix[locale]
+    if version in STAGED:
+        words['d:news:0'] = words['d:news:0'].partition(' | ')[0]
+        words.update({f'd:news:{i}': text.format(version=version) for i, text in _NEWS_135[locale].items()})
+        # There is no separate per-version bug register for this successor.
+        base = 'https://github.com/Umberto-DEV/sacred-gold-plus/blob/main/'
+        words['d:news:42'] += f'\n{base}CHANGELOG.md\n{base}source/docs/known-bugs-hgss.md'
     return words
+
+
+# Keep the original translations intact for reproducing older packages.
+_NEWS_135 = {
+    'EN': {
+        1: 'In {version}, the Bag, Options and Guide respond sooner. The crossing between Goldenrod City and Route 34 is smoother. Look for sea foam on the beach west of Cherrygrove City’s Pokémon Center. Your save and settings carry over.',
+        3: 'In Options, L/R jumps between Game, Plus and Shiny. Set Trainer difficulty and wild level scaling separately. Both cap at Lv. 100.',
+        7: 'Open the Guide from the field menu to browse 467 entries. A opens a link, B takes you back and L/R skips five entries.',
+        8: 'In Options, use Left/Right to change a setting. Y shows help, X prompts you to apply changes and B lets you discard them.',
+        9: 'Tap a direction to move one row. Hold it to scroll. Choose a DS Wi-Fi profile in Options. If you select 2 or 3, Mystery Gift uses profile 1. If a requested profile is missing, the game uses the first one set up. Leave the default to let the game choose.',
+        10: 'On the Pokémon summary, L shows EVs, R shows IVs and SELECT returns to stats.',
+        12: 'At the Violet and Blackthorn Poké Marts, a Silver Cap sets one IV to any value from 0 to 31. A Gold Cap sets all six to 31. Offspring can inherit the new IVs, which can also change Hidden Power. You only spend a Cap if an IV changes.',
+        15: 'At the Route 34 Day Care, each EV costs 100. Reducing or resetting EVs is free. Classic allows 252 per stat and 510 total. Unlimited allows 252 in every stat. Before switching back, lower any EVs or training goals over the cap.',
+        18: 'Classic gives 1/512 shiny odds. In Pro, your target starts at 1/4096. After chains of 10, 20 and 40, the next encounter uses 1/2048, 1/1024 and 1/512 respectively. Difficulty has no effect.',
+        23: 'In the field, open your party and press R to access your PC Boxes. If the shortcut is unavailable, use the PC at a Pokémon Center.',
+        28: 'Plus raises Trainer levels, changes some teams and replaces nine moves across seven Trainers. Normal keeps their original teams. In Trainer battles, a Poké Ball marks species you’ve caught.',
+        42: 'See the changelog for fixes and test results. Known issues are listed separately.',
+    },
+    'IT': {
+        1: 'Con la {version} Borsa, Opzioni e Guida rispondono prima. Il passaggio tra Fiordoropoli e il Percorso 34 è più fluido. Guarda la schiuma delle onde sulla spiaggia a ovest del Centro Pokémon di Fiorpescopoli. Mantieni salvataggio e impostazioni.',
+        3: 'In Opzioni, usa L/R per passare tra Gioco, Plus e Cromatici. Puoi regolare separatamente la difficoltà degli Allenatori e il livello dei Pokémon selvatici. Il limite resta 100.',
+        7: 'Apri la Guida dal menu di gioco per consultare le 467 voci. Con A apri un collegamento, con B torni indietro e con L/R salti cinque voci.',
+        8: 'In Opzioni, cambia i valori con Sinistra/Destra. Y mostra la guida, X chiede conferma e B permette di scartare le modifiche.',
+        9: 'Premi una volta per spostarti di una riga. Tieni premuto per scorrere. In Opzioni scegli un profilo Wi-Fi del DS. Se scegli il 2 o il 3, il Dono Segreto usa il profilo 1. Se il profilo richiesto manca, il gioco usa il primo configurato. Con Originale lasci la scelta al gioco.',
+        10: 'Nel riepilogo del Pokémon, L mostra gli EV, R gli IV e SELECT le statistiche.',
+        12: 'Nei Pokémon Market di Violapoli ed Ebanopoli, con un Tappo d’Argento imposti un IV da 0 a 31. Quello d’Oro porta tutti e sei a 31. Gli IV si ereditano e possono cambiare Introforza. Consumi il Tappo solo se cambia almeno un IV.',
+        15: 'Alla Pensione del Percorso 34 ogni EV costa 100. Ridurre o azzerare gli EV è gratis. Classico consente 252 EV per statistica e 510 in tutto. Con Illimitato puoi dare 252 EV a tutte e sei. Per tornare a Classico, riduci gli EV e gli obiettivi dei corsi oltre il limite.',
+        18: 'In Classico la probabilità di trovare un cromatico è 1/512. In Pro la specie scelta parte da 1/4096. Dopo 10, 20 e 40 incontri in catena sale a 1/2048, 1/1024 e 1/512 a partire dall’incontro successivo. La difficoltà non influisce.',
+        23: 'Apri il menu Squadra e premi R per accedere ai Box. Se la scorciatoia è bloccata, usa il PC di un Centro Pokémon.',
+        28: 'Con Plus salgono i livelli dei Pokémon degli Allenatori. Cambiano anche alcune squadre e nove mosse di sette Allenatori. In Normale le squadre restano le stesse. Anche nelle lotte con gli Allenatori, una Poké Ball indica le specie già catturate.',
+        42: 'Nel registro delle modifiche trovi le correzioni e i risultati delle prove. I problemi noti sono elencati a parte.',
+    },
+    'FR': {
+        1: 'Dans la version {version}, le Sac, les Options et le Guide répondent plus vite. Le passage entre Doublonville et la Route 34 est plus fluide. Observez l’écume sur la plage à l’ouest du Centre Pokémon de Ville Griotte. Vous gardez votre sauvegarde et vos réglages.',
+        3: 'Dans les Options, L/R passe de Jeu à Plus ou Chromatique. Réglez séparément la difficulté des Dresseurs et le niveau des Pokémon sauvages. Le niveau maximal reste 100.',
+        7: 'Le Guide du menu de jeu compte 467 entrées. A ouvre un lien, B revient à la page précédente et L/R saute cinq entrées.',
+        8: 'Dans les Options, modifiez les valeurs avec Gauche/Droite. Y affiche l’aide, X demande confirmation et B permet d’annuler les modifications.',
+        9: 'Appuyez une fois pour avancer d’une ligne. Maintenez la touche pour faire défiler la liste. Les Options permettent de choisir un profil Wi-Fi de la DS. Si vous choisissez le 2 ou le 3, le Cadeau Mystère utilise le profil 1. Si le profil demandé manque, le jeu utilise le premier profil configuré. Par défaut, le jeu choisit lui-même.',
+        10: 'Dans le résumé du Pokémon, L affiche les EV, R les IV et SELECT les statistiques.',
+        12: 'Dans les Boutiques Pokémon de Mauville et d’Ébènelle, une Capsule d’Argent règle un IV entre 0 et 31. Une Capsule d’Or porte les six à 31. Les nouveaux IV peuvent se transmettre aux petits et modifier Puissance Cachée. Vous ne dépensez la Capsule que si un IV change.',
+        15: 'À la Pension de la Route 34, chaque EV coûte 100. La réduction et la remise à zéro sont gratuites. Le mode Classique autorise 252 EV par statistique et 510 au total. Sans limite permet 252 EV dans chaque statistique. Pour revenir en Classique, réduisez les EV et les objectifs qui dépassent le plafond.',
+        18: 'En mode Classique, les chances de trouver un chromatique sont de 1/512. En Pro, elles passent de 1/4096 à 1/2048, 1/1024 puis 1/512 pour la cible dès la rencontre qui suit une chaîne de 10, 20 puis 40. La difficulté ne change rien.',
+        23: 'Ouvrez le menu de votre équipe et appuyez sur R pour accéder aux Boîtes. Si le raccourci est indisponible, utilisez le PC d’un Centre Pokémon.',
+        28: 'En Plus, les Pokémon des Dresseurs gagnent des niveaux. Certaines équipes changent, ainsi que neuf capacités chez sept Dresseurs. En Normal, leurs équipes restent les mêmes. En combat contre un Dresseur, une Poké Ball indique les espèces déjà capturées.',
+        42: 'Le journal des modifications détaille les correctifs et les tests. Les problèmes connus sont répertoriés à part.',
+    },
+    'ES': {
+        1: 'En la versión {version}, la Bolsa, las Opciones y la Guía responden antes. El paso entre Ciudad Trigal y la Ruta 34 es más fluido. Fíjate en la espuma de las olas en la playa al oeste del Centro Pokémon de Ciudad Cerezo. Conservas tu partida y tus ajustes.',
+        3: 'En Opciones, usa L/R para pasar de Juego a Plus o Variocolor. Ajusta por separado la dificultad de los Entrenadores y el nivel de los Pokémon salvajes. El nivel máximo sigue en 100.',
+        7: 'Abre la Guía desde el menú del juego para consultar sus 467 entradas. A abre un enlace, B vuelve atrás y L/R salta cinco entradas.',
+        8: 'En Opciones, cambia los valores con Izquierda/Derecha. Y muestra la ayuda, X pide confirmación y B permite descartar los cambios.',
+        9: 'Pulsa una vez para avanzar una fila. Mantén pulsado para recorrer la lista. En Opciones puedes elegir un perfil Wi-Fi de la DS. Si eliges el 2 o el 3, el Regalo Misterioso usa el perfil 1. Si falta el perfil solicitado, se usa el primero que esté configurado. Con el ajuste predeterminado, el juego elige el perfil.',
+        10: 'En los datos del Pokémon, L muestra los EV, R los IV y SELECT las características.',
+        12: 'En las Tiendas Pokémon de Ciudad Malva y Ciudad Endrino, una Chapa Plateada fija un IV entre 0 y 31. Una Dorada sube los seis a 31. Las crías pueden heredar los nuevos IV, que también pueden cambiar Poder Oculto. Solo gastas la Chapa si cambia algún IV.',
+        15: 'En la Guardería de la Ruta 34, cada EV cuesta 100. Reducirlos o reiniciarlos es gratis. Clásico permite 252 EV por característica y 510 en total. Sin límite permite 252 en cada una. Para volver a Clásico, baja los EV y los objetivos que superen el límite.',
+        18: 'En Clásico, la probabilidad de encontrar un variocolor es de 1/512. En Pro, la especie elegida parte de 1/4096. Tras cadenas de 10, 20 y 40, sube a 1/2048, 1/1024 y 1/512 desde el siguiente encuentro. La dificultad no influye.',
+        23: 'Abre el menú del equipo y pulsa R para acceder a las Cajas. Si el atajo no está disponible, usa el PC de un Centro Pokémon.',
+        28: 'En Plus sube el nivel de los Pokémon de los Entrenadores. Cambian algunos equipos y nueve movimientos de siete Entrenadores. En Normal conservan sus equipos originales. En combates contra Entrenadores, una Poké Ball marca las especies que ya has capturado.',
+        42: 'Consulta el registro de cambios para ver las correcciones y las pruebas. Los problemas conocidos figuran en una lista aparte.',
+    },
+    'DE': {
+        1: 'Ab Version {version} reagieren Beutel, Optionen und Ratgeber schneller. Der Übergang zwischen Dukatia City und Route 34 läuft flüssiger. Am Strand westlich des Pokémon-Centers von Rosalia City siehst du die Gischt. Spielstand und Einstellungen bleiben erhalten.',
+        3: 'Wechsle in den Optionen mit L/R zwischen Spiel, Plus und Shiny. Die Schwierigkeit der Trainer und das Level wilder Pokémon stellst du getrennt ein. Das Höchstlevel bleibt 100.',
+        7: 'Der Ratgeber im Spielmenü enthält 467 Einträge. A öffnet einen Link, B führt zurück und L/R springt fünf Einträge weiter.',
+        8: 'Ändere die Werte in den Optionen mit Links/Rechts. Y zeigt die Hilfe, X fragt nach einer Bestätigung und mit B kannst du Änderungen verwerfen.',
+        9: 'Drücke kurz für eine Zeile oder halte die Richtung zum Scrollen gedrückt. In den Optionen wählst du ein Wi-Fi-Profil des DS. Wählst du 2 oder 3, nutzt das Geheimgeschehen Profil 1. Fehlt das angeforderte Profil, nimmt das Spiel das erste eingerichtete Profil. Mit der Standardeinstellung wählt das Spiel selbst.',
+        10: 'Im Pokémon-Bericht zeigt L die FP, R die DVs und SELECT die Statuswerte.',
+        12: 'In den Pokémon-Märkten von Viola City und Ebenholz City stellst du mit einem Silberkronkorken einen DV auf 0 bis 31. Ein Goldkronkorken setzt alle sechs auf 31. Die neuen DVs sind vererbbar und können Kraftreserve ändern. Du verbrauchst nur bei einer Änderung einen Kronkorken.',
+        15: 'In der Pension auf Route 34 kostet jeder FP 100. Senken und Zurücksetzen sind gratis. Klassisch erlaubt 252 FP pro Wert und 510 insgesamt. Unbegrenzt erlaubt 252 FP in jedem Wert. Senke vor dem Wechsel zu Klassisch alle FP und Kursziele über dem Limit.',
+        18: 'Klassisch bietet eine Shiny-Chance von 1/512. Bei Pro beginnt deine Zielart mit 1/4096. Nach einer Kette von 10, 20 und 40 steigt die Chance ab der nächsten Begegnung auf 1/2048, 1/1024 und 1/512. Die Schwierigkeit spielt keine Rolle.',
+        23: 'Drücke im Team-Menü R für den Zugriff auf die Boxen. Falls das nicht geht, nutze den PC im Pokémon-Center.',
+        28: 'Mit Plus steigen die Level der Trainer-Pokémon. Einige Teams und neun Attacken bei sieben Trainern ändern sich. Bei Normal behalten sie ihre ursprünglichen Teams. Ein Pokéball markiert auch in Trainerkämpfen bereits gefangene Arten.',
+        42: 'Im Änderungsprotokoll findest du die Korrekturen und Testergebnisse. Bekannte Probleme stehen in einer eigenen Liste.',
+    },
+}
 
 
 def validate_inputs(locale,candidate,reference,contract):
@@ -462,7 +544,7 @@ def render_facts(locale,facts,baseline,contract,output,*,_player_package=False,_
     from reportlab.platypus import SimpleDocTemplate,Paragraph,Spacer,Table,TableStyle,PageBreak,Image
     from io import BytesIO
     _need(reportlab.Version=='4.4.9','ReportLab 4.4.9 required')
-    words=(load_player_documents(locale,combined=(contract.get('version'), contract.get('package_revision')) in (('1.3.2', 'r4'), ('1.3.3', 'r1'), ('1.3.4', 'r1')), version=contract['version'])
+    words=(load_player_documents(locale,combined=combined_layout(contract), version=contract['version'])
            if (_player_package or _shared_guides) else load_documents(locale));label=lambda key:words['d:label:'+key];output=Path(output)
     if output.exists() or output.is_symlink():raise FileExistsError(output)
     fontroot=Path(reportlab.__file__).parent/'fonts'
@@ -512,7 +594,11 @@ def render_facts(locale,facts,baseline,contract,output,*,_player_package=False,_
                 stories[0]+=table([label('source'),'SHA-256',label('item')],
                     [(r['label'],r['sha256'],'Patch/'+r['id']+'.xdelta') for r in routes],[2,4,3])
     stories[0].append(p(words['d:install:14']))
+    if version in STAGED:
+        stories[1] = stories[1][:1]  # Omit the build note on the player-facing page.
     for i in range(46):
+        if version in STAGED and i in (5, 24):  # Old retrospective and duplicate PC shortcut.
+            continue
         stories[1].append(p(words[f'd:news:{i}'],'Heading2' if i in (0,2,6,11,17,22,25,30,34,38,43) else 'BodyDoc'))
     def write_stories(stories,start=0):
         output.parent.mkdir(parents=True,exist_ok=True)
@@ -712,7 +798,7 @@ def render_player_documents(locale: str,candidate: bytes,reference: bytes,charma
     _need(isinstance(name,str) and re.fullmatch(r'[^/\\\x00-\x1f]+\.nds',name)
           and name not in ('.','..') and contract['version'] in name,'player target filename')
     _need(CLEAN_IDS[locale] in contract['routes_by_target'][locale],'player clean source route')
-    load_player_documents(locale,combined=(contract.get('version'), contract.get('package_revision')) in (('1.3.2', 'r4'), ('1.3.3', 'r1'), ('1.3.4', 'r1')), version=contract['version'])
+    load_player_documents(locale,combined=combined_layout(contract), version=contract['version'])
     return render_facts(locale,None,None,contract,output,_player_package=True)
 
 
@@ -721,6 +807,6 @@ def render_shared_guides(locale: str,candidate: bytes,reference: bytes,charmap: 
                          contract: dict,output: Path) -> list[Path]:
     """Create only the seven shared English guides with current r2 notices."""
     _need(locale=='EN','shared guides must use English')
-    validate_inputs(locale,candidate,reference,contract);load_player_documents(locale, combined=contract.get('version') in ('1.3.3', '1.3.4'), version=contract['version'])
+    validate_inputs(locale,candidate,reference,contract);load_player_documents(locale, combined=contract.get('version') in R1, version=contract['version'])
     facts=read_facts(candidate,charmap);baseline=read_facts(reference,charmap,include_guide=False)
     return render_facts(locale,facts,baseline,contract,output,_shared_guides=True)

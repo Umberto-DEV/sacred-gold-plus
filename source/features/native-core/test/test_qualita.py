@@ -1063,12 +1063,16 @@ class QWifi(unittest.TestCase):
         for q in BLOB:
             b = self.banco(q)
             b.carica(STATO, stato_bytes(load=2, guard=0x5A, chunk=chunk_bytes(wifi=3)))
-            b.chiama(b.simboli["sgp_wfc_on_connect"], (0x022448B9,))
-            self.assertEqual(self._pending(b), 3)
-            b.chiama(b.simboli["sgp_wfc_on_connect"], (0x021EC574,))   # sito interno
-            with self.subTest(blob=q):
-                self.assertEqual(self._pending(b), 3,
-                                 "%s: un lr interno di ov000 ha azzerato pending" % q)
+            connect = b.simboli["sgp_wfc_on_connect"]
+            # BL Thumb a 021E5BB2 e BL ARM a 021EC56C in ov000.
+            # 021EC574 resta un controllo con chiamante sconosciuto.
+            for lr in (0x021E5BB7, 0x021EC570, 0x021EC574):
+                for servizio, slot in ((0x02236B8F, 1), (0x022448B9, 3)):
+                    with self.subTest(blob=q, lr=hex(lr), slot=slot):
+                        b.chiama(connect, (servizio,))
+                        self.assertEqual(self._pending(b), slot)
+                        b.chiama(connect, (lr,))
+                        self.assertEqual(self._pending(b), slot)
 
     # --- DIFETTO B6 --------------------------------------------------------
     def test_B6_chunk_non_valido_non_si_legge(self):

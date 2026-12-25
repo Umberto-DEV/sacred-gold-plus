@@ -1,0 +1,184 @@
+"""Successor staging checks use small temporary files, never retail data."""
+import contextlib
+import hashlib
+import io
+import json
+from pathlib import Path
+import tempfile
+from types import SimpleNamespace
+import unittest
+from unittest import mock
+import zipfile
+
+if __package__:
+    from . import pack, player_package, prepare_release as prepare, test_player_package as fixtures
+else:
+    import pack
+    import player_package
+    import prepare_release as prepare
+    import test_player_package as fixtures
+from distribution import illustrated_guides as guides
+
+
+class PrepareReleaseTests(unittest.TestCase):
+    def setUp(self):
+        temporary = tempfile.TemporaryDirectory()
+        self.addCleanup(temporary.cleanup)
+        self.root = Path(temporary.name)
+        self.game = dict(schema=1, version='1.3.5', targets={})
+        for locale in pack.MULTILINGUAL_LOCALES:
+            data = locale.encode()
+            self.game['targets'][locale] = dict(name=f'Sacred Gold Plus 1.3.5 {locale}.nds',
+                                                bytes=len(data), sha256=hashlib.sha256(data).hexdigest())
+
+    def test_release_notes_use_the_actual_route_graph_and_tag(self):
+        notes = prepare.release_notes('1.3.5')
+        self.assertIn('250 direct routes from 50 recognized', notes)
+        self.assertIn('all five published 1.3.4 editions', notes)
+        self.assertIn('download/1.3.5/Sacred-Gold-Plus-1.3.5.zip', notes)
+        self.assertIn('/1.3.5/images/guide-EN.png', notes)
+        self.assertNotIn('{{', notes)
+        self.assertNotIn('press SELECT in Options', notes)
+        self.assertTrue(notes.rstrip().endswith('Some bugs fixed.'))
+
+    def test_derivation_preserves_old_sources_and_adds_every_134_target_once(self):
+        before = pack.config(pack.HERE / 'release-1.3.4.json')
+        cfg = prepare.successor('1.3.5', self.game)
+        self.assertEqual(cfg['sources'][:45], before['sources'])
+        self.assertEqual(len(cfg['sources']), 50)
+        self.assertEqual(sum(map(len, cfg['routes_by_target'].values())), 250)
+        player_package._validate_sources(cfg, set(pack.MULTILINGUAL_LOCALES))
+        self.assertFalse(cfg['shared_documents'])
+        self.assertNotEqual(cfg['status'], before['status'])
+        cfg['sources'][-1]['sha256'] = '0' * 64
+        with self.assertRaisesRegex(ValueError, 'pin'):
+            player_package._validate_sources(cfg, set(pack.MULTILINGUAL_LOCALES))
+
+    def test_wrong_game_or_missing_target_refused(self):
+        for version in ('1.3.4', '9.9.9'):
+            with self.assertRaises(ValueError):
+                prepare.successor(version, self.game)
+        self.game['targets'].pop('FR')
+        with self.assertRaisesRegex(ValueError, 'target'):
+            prepare.successor('1.3.5', self.game)
+
+    def test_missing_regional_retail_and_existing_output_stop_before_render(self):
+        cfg = prepare.successor('1.3.5', self.game)
+        with self.assertRaisesRegex(ValueError, 'clean-it'):
+            prepare.verify_inputs(cfg, {'clean-us': self.root / 'base'}, preview=False)
+        out = self.root / 'old'
+        out.mkdir()
+        (out / 'keep').write_text('preserve')
+        with self.assertRaises(FileExistsError), prepare.staging(out):
+            self.fail('entered existing destination')
+        self.assertEqual((out / 'keep').read_text(), 'preserve')
+        with self.assertRaisesRegex(ValueError, 'interrupted'), prepare.staging(self.root / 'new') as stage:
+            (stage / 'unfinished').write_text('partial')
+            raise ValueError('interrupted')
+        self.assertEqual(list(self.root.iterdir()), [out])
+
+    def test_all_ten_localized_pdfs_reopen_with_the_correct_historical_route_count(self):
+        cfg = prepare.successor('1.3.5', self.game)
+        for locale in cfg['locales']:
+            docs = prepare.reference_docs.render_facts(
+                locale, None, None, cfg, self.root / locale, _player_package=True)
+            self.assertEqual(len(docs), 2)
+            for path in docs:
+                self.assertGreater(prepare.check_pdf(path, cfg), 0)
+            cfg['targets'][locale]['sha256'] = 'f' * 64
+            with self.assertRaisesRegex(ValueError, 'PDF identity'):
+                prepare.check_pdf(docs[0], cfg)
+
+    def test_settings_use_one_list_and_select_still_resets_summary_stats(self):
+        for locale in pack.MULTILINGUAL_LOCALES:
+            old = prepare.reference_docs.load_player_documents(locale, combined=True, version='1.3.4')
+            words = prepare.reference_docs.load_player_documents(locale, combined=True, version='1.3.5')
+            self.assertIn('SELECT', old['d:news:3'])
+            self.assertIn('L/R', words['d:news:3'])
+            self.assertEqual([k for k, v in words.items() if 'SELECT' in v], ['d:news:10'])
+            move = {'EN': 'Hidden Power', 'IT': 'Introforza', 'FR': 'Puissance Cachée',
+                    'ES': 'Poder Oculto', 'DE': 'Kraftreserve'}[locale]
+            self.assertIn(move, words['d:news:12'])
+            for n in (1, 3, 7, 10, 12, 15, 28):
+                key = f'd:news:{n}'
+                self.assertLess(len(words[key]), len(old[key]), (locale, key))
+            for limit in ('100', '252', '510'):
+                self.assertIn(limit, words['d:news:15'])
+            for key in ('d:news:8', 'd:news:18'):
+                self.assertNotEqual(words[key], old[key])
+        self.assertIn('press SELECT', str(guides.game_text('1.3.4')))
+        self.assertNotIn('press SELECT', str(guides.game_text('1.3.5')))
+        for phrase in ('SELECT returns', 'L shows EVs', 'R shows IVs', 'seven Trainers'):
+            self.assertIn(phrase, str(guides.game_text('1.3.5')))
+
+    def test_new_guide_capture_requires_matching_hash_and_preserves_old_layouts(self):
+        from PIL import Image
+        shot = self.root / 'guide.png'
+        Image.new('RGB', (256, 384), 'white').save(shot)
+        digest = pack.digest(shot)
+        self.assertEqual(guides.guide_capture('1.3.5', shot, digest), shot.read_bytes())
+        self.assertIsNone(guides.guide_capture('1.3.4', None, None))
+        for args in (('1.3.5', shot, None), ('1.3.5', None, digest),
+                     ('1.3.5', shot, 'a'*64), ('1.3.4', shot, digest)):
+            with self.assertRaises(ValueError):
+                guides.guide_capture(*args)
+
+    def test_new_zip_reopens_all_250_routes_and_detects_a_changed_asset(self):
+        # Keep the existing two-decoder fixtures, with additional tiny 1.3.3/4 sources.
+        fixture = fixtures.PlayerPackageTests()
+        cfg, refs, docs, inputs, _, previous, corrected, dev = fixture.fixture_133(self.root)
+        cfg['version'] = '1.3.5'
+        paths = json.loads(inputs.read_text())
+        pins = {'1.3.5': cfg['targets'], '1.3.4': {}, '1.3.3': {}}
+        for locale, row in cfg['locales'].items():
+            for old_version in ('1.3.3', '1.3.4'):
+                key = f'plus-{old_version}-{locale.lower()}'
+                path = self.root / key
+                path.write_bytes(key.encode())
+                paths[key] = str(path)
+                pin = dict(sha256=pack.digest(path), bytes=len(key))
+                pins[old_version][locale] = pin
+                cfg['sources'].append(dict(id=key, label=key, **pin))
+                for routes in cfg['routes_by_target'].values():
+                    routes.append(key)
+            for doc in row['documents'] + (cfg['shared_documents'] if locale == 'EN' else []):
+                path = docs / locale / doc['name']
+                doc['name'] = doc['name'].replace('1.3.3', '1.3.5')
+                path.rename(path.with_name(doc['name']))
+            row['cheats'] = []
+            folder = docs / locale / 'Cheats'
+            for ext in ('.xml', '.mch', '.txt'):
+                path = folder / ('README.txt' if ext == '.txt' else f'Sacred-Gold-Plus-1.3.5-{locale}{ext}')
+                path.write_bytes(ext.encode())
+                row['cheats'].append(prepare.pin(path))
+        (self.root / 'build-inputs.json').write_text(json.dumps({'files': dev}))
+        inputs.write_text(json.dumps(paths))
+        package = self.root / 'package'
+        with (contextlib.redirect_stdout(io.StringIO()), fixture.decoders(self.root, cfg),
+              mock.patch.object(player_package, 'previous_game_targets', return_value=previous),
+              mock.patch.object(player_package, 'corrected_game_targets', return_value=corrected),
+              mock.patch.object(player_package, 'published_targets', side_effect=lambda r, v: pins[v]),
+              mock.patch.object(player_package, 'developer_input_pins', return_value=dev),
+              mock.patch.object(prepare.download_inputs, 'HERE', self.root)):
+            asset = prepare.package(self.root, cfg, SimpleNamespace(
+                inputs=inputs, references=refs, rompatcher=self.root / 'unused'))
+            delivery = prepare.download_inputs.load_delivery()
+        self.assertEqual(delivery['sha256'], asset['sha256'])
+        self.assertEqual(len(delivery['files']), 4)
+        path = package / asset['file']
+        prepare.audit_archive(path, cfg, asset)
+        self.assertEqual(asset['routes'], 250)
+        with zipfile.ZipFile(path) as archive:
+            damaged = {name: archive.read(name) for name in archive.namelist()}
+        damaged['Sacred Gold Plus 1.3.5/SHA256SUMS'] = b'wrong checksums'
+        other = self.root / 'damaged.zip'
+        pack.write_zip(other, damaged)
+        with self.assertRaisesRegex(ValueError, 'checksum'):
+            prepare.audit_archive(other, cfg, dict(asset, **prepare.pin(other)))
+        with zipfile.ZipFile(path, 'a') as archive:
+            archive.writestr('unexpected.nds', b'bad')
+        with self.assertRaises(ValueError):
+            prepare.audit_archive(path, cfg, asset)
+        asset.update(bytes=path.stat().st_size, sha256=pack.digest(path))
+        with self.assertRaises(ValueError):
+            prepare.audit_archive(path, cfg, asset)

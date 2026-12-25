@@ -246,6 +246,13 @@ SUITE += [
     ("1.3.3 U-turn readback contracts", SOURCE, ["-m", "unittest", "sgp131.test_uturn_133"], SOURCE_ENV),
     ("1.3.3 five-target readback admission", SOURCE, ["-m", "unittest", "verifiche.test_readback_133"], SOURCE_ENV),
     ("1.3.3 onboarding version and readback", SOURCE, ["-m", "unittest", "sgp131.test_onboarding_version", "verifiche.test_readback_onboarding"], SOURCE_ENV),
+    ("Field movement and graphics", SOURCE, ["-m", "unittest", "sgp131.test_field_step",
+                                              "sgp131.test_map_index", "sgp131.test_map_name",
+                                              "sgp131.test_field_timing", "sgp131.test_field_atmosphere"], SOURCE_ENV),
+    ("Menu and battle trial", SOURCE, ["-m", "unittest", "sgp131.test_menu_reads",
+                                      "sgp131.test_menu_trial", "sgp131.test_bag_battle",
+                                      "sgp131.test_battle_motion", "sgp131.test_bag_order"], SOURCE_ENV),
+    ("UI successor and version labels", SOURCE, ["-m", "unittest", "sgp131.test_update"], SOURCE_ENV),
     ("1.3.4 Mart Sell and version surfaces", SOURCE, ["-m", "unittest", "sgp131.test_release_134"], SOURCE_ENV),
     ("1.3.1 modern moves", SOURCE, ["-m", "unittest", "sgp131.test_modern_moves"], SOURCE_ENV),
     ("1.3.1 map resource envelopes", SOURCE, ["-m", "unittest", "sgp131.test_map_resources"], SOURCE_ENV),
@@ -334,6 +341,8 @@ SUITE_CLASSE_B += [
     ("1.3.1 Waterfall descent-facing ROM repair", SOURCE, ["-m", "unittest", "sgp131.test_waterfall_facing_rom"], SOURCE_ENV),
     ("1.3.1 follower menu-jump ROM repair", SOURCE, ["-m", "unittest", "sgp131.test_follower_menu_jump_rom"], SOURCE_ENV),
     ("1.3.1 Bag compact-position ROM repair", SOURCE, ["-m", "unittest", "sgp131.test_bag_view_position_rom"], SOURCE_ENV),
+    ("Menu and battle trial ROM", SOURCE, ["-m", "unittest", "sgp131.test_bag_battle_rom",
+                                          "sgp131.test_menu_trial_rom"], SOURCE_ENV),
     ("1.3.1 Lottery Number ROM repair", SOURCE, ["-m", "unittest", "sgp131.test_lottery_id_rom"], SOURCE_ENV),
     ("1.3.1 Safari script ROM repairs", SOURCE, ["-m", "unittest", "sgp131.test_safari_lifetime.CurrentCandidateReproducer", "sgp131.test_safari_defeat_whiteout_rom"], SOURCE_ENV),
     ("1.3.1 fishing, Fly, Soul Dew, Wonder Card and IGT native repairs", SOURCE, ["-m", "unittest", "sgp131.test_fishing", "sgp131.test_victory_road_fly_rom", "sgp131.test_soul_dew_rom", "sgp131.test_igt", "sgp131.test_legacy_native"], SOURCE_ENV),
@@ -536,6 +545,30 @@ def scrivi_report(percorso: Path, dati: dict) -> None:
             temporaneo.unlink(missing_ok=True)
 
 
+def class_a_results(jobs, reserve_env, checkpoint):
+    """Use separate processes for independent suites. The parent owns the report."""
+    def run(row):
+        name, cwd, args, *extra = row
+        env = extra[0] if extra else reserve_env if name == 'ARM9 reserve register' else None
+        return name, esegui(name, cwd, args, env=env)
+
+    if jobs == 1:
+        for row in SUITE:
+            checkpoint(row[0])
+            yield run(row)
+        return
+
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+    # Dispatch the long ARM interpreter suites early. Each owns its scratch directory.
+    heavy = {'1.3.1 checked shiny UI owner', '1.3.1 settings pixel painter',
+             '1.3.1 atomic settings owners', '1.3 trainer strategies'}
+    checkpoint('parallel Class A')
+    with ThreadPoolExecutor(max_workers=jobs) as pool:
+        futures = [pool.submit(run, row) for row in sorted(SUITE, key=lambda row: row[0] not in heavy)]
+        for future in as_completed(futures):
+            yield future.result()
+
+
 def main() -> int:
     sys.stdout.reconfigure(line_buffering=True)
     ap = argparse.ArgumentParser(description=__doc__,
@@ -545,6 +578,8 @@ def main() -> int:
                     help="fail if the ARM compiler is missing instead of skipping "
                          "the options-page suite (continuous integration sets SGP_CI=1 "
                          "for the same effect)")
+    ap.add_argument('--jobs', type=int, choices=range(1, 5), default=1,
+                    help='parallel Class A processes (default 1). ROM suites always run serially.')
     a = ap.parse_args()
     esigi_compilatore = a.richiedi_compilatore or bool(os.environ.get("SGP_CI"))
 
@@ -577,10 +612,8 @@ def main() -> int:
     # failure. Without a ROM those eight tests are Class B and skip by design.
     ambiente_riserva = {"SGP_RISERVA_COMPLETA": "1"} if os.environ.get("SGP_RISERVA_ROM") else None
 
-    for nome, cwd, argv, *propri in SUITE:
-        checkpoint(nome)
-        ok, n, s, elapsed, methods = esegui(nome, cwd, argv,
-                                   env=propri[0] if propri else ambiente_riserva if nome == "ARM9 reserve register" else None)
+    for nome, result in class_a_results(a.jobs, ambiente_riserva, checkpoint):
+        ok, n, s, elapsed, methods = result
         classe_a_ok &= ok
         totale += n
         saltati_tot += s
@@ -588,7 +621,7 @@ def main() -> int:
         dettaglio.append({"suite": nome, "collected": n, "skipped": s,
                           "executed_methods": methods, "ok": ok,
                           "elapsed_seconds": elapsed})
-        checkpoint()
+        checkpoint('parallel Class A' if a.jobs > 1 else None)
 
     with tempfile.TemporaryDirectory(prefix="sgp-class-a-") as d:
         tmp = Path(d)

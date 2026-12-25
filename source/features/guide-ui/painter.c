@@ -1,4 +1,5 @@
 #include "painter.h"
+#include "../ui-native/panel.h"
 #define GP_MAGIC 0x31545047u
 enum { GP_IDLE,GP_ADMIT,GP_CLOSE,GP_ACQUIRE,GP_CLEAR,GP_REPLAY,GP_FONT,
  GP_DECORATE,GP_UPLOAD,GP_READY,GP_PREPARED,GP_FAILED,GP_HOLD };
@@ -13,10 +14,7 @@ unsigned guide_paint_init(GuidePainter *p,unsigned bytes,unsigned generation) {
  if(bytes!=sizeof(*p) || !generation || !fspan((unsigned)p,sizeof(*p)) || !rwritable((unsigned)p,sizeof(*p)))return 0;
  const unsigned *q=(const unsigned *)p;for(unsigned i=0;i<sizeof(*p)/4;++i)if(q[i])return 0;
  p->magic=GP_MAGIC;p->self=(unsigned)p;p->generation=generation;
- p->palette[0]=0;p->palette[1]=0x7bdf;p->palette[2]=0x2508;p->palette[3]=0x51a4;
- p->palette[4]=0x6f19;p->palette[5]=0x45ac;p->palette[6]=0x3372;p->palette[7]=0x1d67;
- p->palette[8]=0x1cbb;p->palette[9]=0x63b8;p->palette[10]=0x7fff;p->palette[11]=0x564c;
- p->palette[12]=0x3adf;p->palette[13]=0x6b7a;p->palette[14]=0x28f6;p->palette[15]=0x5ef5;
+ ui_palette(p->palette);
  return 1;
 }
 static unsigned gp_binding(GuidePainter *p,const GuidePaintRequest *r,const GuidePaintRequest *origin) {
@@ -84,37 +82,22 @@ static GuidePaintStatus gp_bad(GuidePainter *p,unsigned acquired,unsigned error)
 static UiNativeWindow16 *gp_window(GuidePainter *p,unsigned screen,unsigned index) {
  return screen?&p->bg->lowerWindows[index]:&p->bg->windows[index];
 }
-/* Tiny tile primitives local to Guide; the Settings painter is unchanged. */
-static void gp_pixel(UiNativeWindow16 *w,unsigned x,unsigned y,unsigned color) {
- unsigned off=((y>>3)*30+(x>>3))*32+(y&7)*4+((x&7)>>1),shift=(x&1)*4;
- unsigned char *at=(unsigned char *)w->pixels+off;*at=(unsigned char)((*at&~(15u<<shift))|(color<<shift));
-}
-static void gp_rect(UiNativeWindow16 *w,unsigned x,unsigned y,unsigned width,unsigned height,unsigned fill,unsigned edge,unsigned mask) {
- /* Two adjacent 4bpp pixels share a byte. Keep odd edge nibbles intact,
-  * including one-pixel rectangles and tile crossings. Same raster as before. */
- unsigned char *pixels=w->pixels;
- for(unsigned yy=0;yy<height;++yy)if(mask&(1u<<((y+yy)>>3))) {
-  unsigned py=y+yy,xx=0,solid=edge && (!yy || yy+1==height)?edge:fill;
-  if(x&1){gp_pixel(w,x,py,edge?edge:solid);xx=1;}
-  for(;xx+1<width;xx+=2){unsigned px=x+xx,lo=edge && !xx?edge:solid,hi=edge && xx+2==width?edge:solid;
-   pixels[((py>>3)*30+(px>>3))*32+(py&7)*4+((px&7)>>1)]=(unsigned char)(lo|(hi<<4));}
-  if(xx<width)gp_pixel(w,x+xx,py,edge?edge:solid);
- }
-}
+/* Draw each of the eight lines once, including the header and command
+ * rail. A list and a detail page have different backgrounds under text. */
 static void gp_chrome(GuidePainter *p,unsigned screen,unsigned row) {
  UiNativeWindow16 *w=gp_window(p,screen,p->index);unsigned mask=1u<<row;
- gp_rect(w,0,row*8,240,8,3,0,mask);
- gp_rect(w,0,row*8,1,8,2,0,mask);gp_rect(w,239,row*8,1,8,2,0,mask);
- gp_rect(w,4,32,232,112,1,0,mask);
- gp_rect(w,4,144,232,32,2,0,mask);
- if(p->desired->view<2) {
-  gp_rect(w,4,36,232,100,3,0,mask);
-  for(unsigned i=0;i<5;++i)gp_rect(w,6,55+20*i,228,1,11,0,mask);
+ for(unsigned y=row*8;y<row*8+8;++y) {
+  unsigned inner=y<32?3:y>=144?2:1;
+  if(p->desired->view<2 && y>=36 && y<136)inner=13;
+  ui_panel_line(w,y,inner,0);
+ }
+ if(p->desired->view<2)for(unsigned i=0;i<5;++i) {
+  ui_rect(w,6,36+20*i,228,1,15,0,mask);
+  ui_rect(w,6,55+20*i,228,1,11,0,mask);
  }
  for(unsigned i=0;i<p->desired->count;++i){const GuideDrawOp *o=&p->desired->ops[i];
   if(o->screen!=screen || !(gr_rows(o)&mask))continue;
-  if(o->kind==GUIDE_DRAW_BAND)gp_rect(w,o->x,o->y,o->w,o->h,1,8,mask);
-
+  if(o->kind==GUIDE_DRAW_BAND)ui_rect(w,o->x,o->y,o->w,o->h,1,8,mask);
  }
 }
 static unsigned gp_read(const UiNativeWindow16 *w,unsigned x,unsigned y) {
@@ -129,17 +112,17 @@ static void gp_contour(GuidePainter *p) {
  if(p->desired->view>=2)return;
  UiNativeWindow16 *w=gp_window(p,0,p->index);unsigned mask=p->upper_rows;
  for(unsigned i=0;i<5;++i){unsigned y=55+20*i;if(!(mask&(1u<<(y>>3))))continue;
-  for(unsigned x=6;x<234;++x){unsigned c=gp_read(w,x,y);if(c==1 || c==3)gp_pixel(w,x,y,11);}
+  for(unsigned x=6;x<234;++x){unsigned c=gp_read(w,x,y);if(c==1 || c==13)ui_pixel(w,x,y,11);}
  }
  for(unsigned i=0;i<p->desired->count;++i){const GuideDrawOp *o=&p->desired->ops[i];unsigned y=o->y+o->h-1;
   if(o->screen || o->kind!=GUIDE_DRAW_BAND || !(mask&(1u<<(y>>3))))continue;
-  for(unsigned x=o->x;x<o->x+o->w;++x){unsigned c=gp_read(w,x,y);if(c==1 || c==3 || c==11)gp_pixel(w,x,y,8);}
+  for(unsigned x=o->x;x<o->x+o->w;++x){unsigned c=gp_read(w,x,y);if(c==1 || c==13 || c==11)ui_pixel(w,x,y,8);}
  }
 }
 static void gp_geometry(GuidePainter *p,const GuideDrawOp *o) {
  UiNativeWindow16 *w=gp_window(p,o->screen,p->index);unsigned mask=o->screen?p->lower_rows:p->upper_rows;
  if(o->kind==GUIDE_DRAW_BAND) {
-  for(unsigned y=0;y<7;++y)for(unsigned x=0;x<4;++x)if((y>3?y-3:3-y)<=3-x && (mask&(1u<<((o->y+8+y)>>3))))gp_pixel(w,o->x+5+x,o->y+8+y,2);
+  for(unsigned y=0;y<7;++y)for(unsigned x=0;x<4;++x)if((y>3?y-3:3-y)<=3-x && (mask&(1u<<((o->y+8+y)>>3))))ui_pixel(w,o->x+5+x,o->y+8+y,8);
   return;
  }
 
@@ -217,7 +200,7 @@ GuidePaintStatus guide_paint_step(GuidePainter *p,unsigned budget) {
   {UiFontRequest r;fzero(&r,sizeof(r));if(!gp_slice(p,o,&r.text))return gp_bad(p,1,8);
    r.window=gp_window(p,o->screen,p->index);r.front=gp_window(p,o->screen,1-p->index)->pixels;r.pixel_bytes=21120;
    r.scratch=&p->scratch;r.x=o->x;r.y=o->y;r.max_lines=1;
-   r.bg=o->color;r.fg=o->flags&4?5:(r.bg==2 || r.bg==3)?10:2;
+   r.bg=o->color;r.fg=o->flags&SETTINGS_DRAW_DISABLED?9:(r.bg==2 || r.bg==3)?10:2;
    r.shadow=r.bg;fs=fbegin_checked(p->font,&p->job,&r);
    if(fs==UI_FONT_DEFER)return GUIDE_PAINT_MORE;
    if(fs==UI_FONT_HOLD){p->phase=GP_HOLD;return GUIDE_PAINT_HOLD;}

@@ -169,7 +169,9 @@ ENTRY U32 settings_owner_capture(void *app,SettingsOwners *out,SettingsSnapshot 
         if(v<=omax(i))o.opened.editable_rows|=1u<<i;
     }
     for(i=0;i<5;i++){
-        v=o.plus_raw[i];if(i==4&&v)v=v==3?2:1;
+        v=o.plus_raw[i];
+        /* WFC forces only slots 2 and 3. Keep raw 1 as Original until edited. */
+        if(i==4)v=(v==2||v==3)?v-1:0;
         ((U8 *)&o.opened.plus)[i]=(U8)v;
         if(opavailable(&o,i))o.opened.editable_rows|=1u<<(i+6);
     }
@@ -295,7 +297,7 @@ static SettingsResult oreject(SettingsState *state,const SettingsOwners *owners,
 ENTRY SettingsResult settings_apply(SettingsState *state,const SettingsOwners *owners)
 {
     OwnerIdentity id;OwnerTransaction t;SgpSettingsShinyToken token;SgpSettingsCommitGate gate;
-    U32 result=SGP_SHINY_STALE,ime,irq,fields;
+    U32 result=SGP_SHINY_STALE,ime,irq;
     if(!orecordspace(owners,&id)||!obuffer(state,sizeof(*state),&id)||
        !olivebuffers(state,sizeof(*state),owners,&id)||
        ooverlap((U32)state,sizeof(*state),(U32)owners,sizeof(*owners)))return SETTINGS_NOOP;
@@ -304,10 +306,11 @@ ENTRY SettingsResult settings_apply(SettingsState *state,const SettingsOwners *o
     if(!IME)return oreject(state,owners,&id,SGP_SHINY_BUSY);
     irq=ARM(U32 (*)(void),0x020D3A38u)();ARM(void (*)(U32),0x020D3A4Cu)(irq);
     if(irq)return oreject(state,owners,&id,SGP_SHINY_BUSY);
-    if(!omodel(owners,state,&fields)||!odirty(owners,state))return oreject(state,owners,&id,result);
+    /* odirty recomputes and checks both masks here and again at the final gate. */
+    if(!odirty(owners,state))return oreject(state,owners,&id,result);
     oclear(&t,sizeof(t));t.magic=TX_MAGIC;t.bytes=sizeof(t);t.owners=(U32)owners;t.state=(U32)state;
     ocopy(&t.before,owners,sizeof(*owners));ocopy(&t.request,state,sizeof(*state));
-    if(fields&0xd800u){
+    if(t.request.dirty_groups&SETTINGS_SHINY){
         if(!ocapability())return oreject(state,owners,&id,SGP_SHINY_UNAVAILABLE);
         result=((U32 (*)(void *,const SgpShinySnapshot *,const SgpShinyDraft *,SgpSettingsShinyToken *))DESC->shiny_prepare)
             ((void *)id.app,&t.request.snapshot.shiny,&t.request.draft.shiny,&token);

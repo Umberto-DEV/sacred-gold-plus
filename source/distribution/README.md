@@ -1,5 +1,13 @@
 # Reproduce player downloads
 
+## Prepare a successor
+
+Use the [build and staging commands](../docs/update-workflow.md#build-and-stage-135).
+The [release series](release_series.py) supplies the predecessor, language
+matrix, route totals and template values. The previous contract supplies
+the immutable sources. Add an exact game manifest for the new version and
+review its messages before admitting it. A partial preview has no release ZIP.
+
 ## 1.3.4 single download
 
 Use the [1.3.4 release contract](release-1.3.4.json) with the packaging command

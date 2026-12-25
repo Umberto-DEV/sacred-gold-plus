@@ -15,11 +15,19 @@ class PainterTests(unittest.TestCase):
   # Wrong materials/old18px focus lose native glyph containment and contrast.
   b=PainterBench(self.compiled);p=b.build()
   self.assertEqual(tuple(struct.unpack('<16H',b.u.mem_read(PCTX+3288,32))),
-   (0,0x7bdf,0x2508,0x51a4,0x6f19,0x45ac,0x56b5,0x35ad,0x1cbb,0x63b8,0x7fff,0x564c,0x3adf,0x6b7a,0x28f6,0x5ef5))
+   (0,0x6fff,0x3125,0x5da2,0x2bff,0x49a8,0x56b5,0x35ad,0x18df,0x6ad2,0x7fff,0x6249,0x3adf,0x7f97,0x48e2,0x7ffb))
   self.assertEqual([(o.y,o.h) for o in ops(p,3)],[(56,20)])
   self.assertEqual([(o.y,o.h,o.b) for o in ops(p,11)],[(156,16,8)])
   self.assertTrue(all(o.h==18 and o.w>=8 for o in ops(p,6)))
   self.assertEqual(b.finish_paint(),PREPARED)
+ def test_blue_frame_and_warm_focus_on_light_rows(self):
+  b=PainterBench(self.compiled);b.build();self.assertEqual(b.finish_paint(),PREPARED)
+  canvas=b.pixels(0)
+  def sample(x,y):
+   pos=(y//8*30+x//8)*32+y%8*4+x%8//2
+   return canvas[pos]>>(4*(x%2))&15
+  self.assertEqual([sample(x,85) for x in range(6)],[2,14,15,3,13,13])
+  self.assertEqual([sample(100,y) for y in (56,75,76,95)],[8,8,15,11])
  def test_footer_caps_are_neutral_clipped_and_use_full_reserved_envelopes(self):
   # Kills former green X, too-small planner advances, and printer-erased edges.
   b=PainterBench(self.compiled);p=b.build();o=ops(p,11)[0]

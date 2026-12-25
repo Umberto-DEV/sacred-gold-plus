@@ -96,7 +96,7 @@ class NativePainterTests(unittest.TestCase):
       records.append(record);print(json.dumps(record,sort_keys=True),flush=True)
       if mismatches:failures.append((name,mismatches,witness,expected))
       if turn==3:
-       self.assertEqual(expected,0x51a4,'independent selector blue at absolute108,108')
+       self.assertEqual(expected,0x7f97,'independent selector sky at absolute108,108')
        if b.get(PCTX+48)!=1 or b.get(PCTX+28)!=FULL:failures.append(('view change requires FULL',b.get(PCTX+48),b.get(PCTX+28)))
        if artifact:save_artifact(Path(artifact),lang,'cross-view-selector-parity'+str(parity),actual['rgb555'],0)
       b.publish();self.assertEqual(b.get(PBG+76),index)

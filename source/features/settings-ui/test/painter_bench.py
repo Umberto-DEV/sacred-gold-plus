@@ -26,7 +26,7 @@ P_SIZE=3320
 PCTX,PBG,PCAT,PDES,PUIR,PBUF,PREQ,PSREQ,PSTATE=0x02350000,0x0234d000,0x02352000,0x02352200,0x02352700,0x02352720,0x02352800,0x02352900,0x02352a00
 REFUSE,MORE,PREPARED,UNCHANGED,FAILED,HOLD=range(6)
 FULL=0x3fffff
-PALETTE=(0,0x7bdf,0x2508,0x51a4,0x6f19,0x45ac,0x56b5,0x35ad,0x1cbb,0x63b8,0x7fff,0x564c,0x3adf,0x6b7a,0x28f6,0x5ef5)
+PALETTE=(0,0x6fff,0x3125,0x5da2,0x2bff,0x49a8,0x56b5,0x35ad,0x18df,0x6ad2,0x7fff,0x6249,0x3adf,0x7f97,0x48e2,0x7ffb)
 @contextmanager
 def bg_state():
  old=bb.STATE,nb.STATE
@@ -224,22 +224,25 @@ def pixel_set(canvas,x,y,c):
 def reference_rect(canvas,x,y,w,h,fill,edge=0):
  for yy in range(y,y+h):
   for xx in range(x,x+w):pixel_set(canvas,xx,yy,edge if edge and (xx in (x,x+w-1) or yy in (y,y+h-1)) else fill)
+def reference_rim(canvas):
+ for x,index in [(0,2),(1,14),(2,15),(3,3),(236,11),(237,3),(238,14),(239,2)]:
+  reference_rect(canvas,x,0,1,176,index)
+
 def reference_chrome(plan):
  canvas=bytearray(21120)
  reference_rect(canvas,0,0,240,176,3,2)
- reference_rect(canvas,2,2,236,1,4)
+ reference_rect(canvas,0,1,240,1,14);reference_rect(canvas,0,174,240,1,14)
+ reference_rect(canvas,0,2,240,1,15)
+ reference_rim(canvas)
  reference_rect(canvas,4,4,232,168,1)
  reference_rect(canvas,4,4,232,16,3);reference_rect(canvas,4,20,232,16,13)
  reference_rect(canvas,4,156,232,16,2)
- if plan.view in (0,1,3):
-  reference_rect(canvas,4,36,232,120,3)
-  if plan.view==3:reference_rect(canvas,4,96,232,60,13)
+ if plan.view in (0,1,3):reference_rect(canvas,4,36,232,120,13)
  if plan.frame:reference_rect(canvas,0,104,240,48,1)
  for o in ops(plan):
   if o.row!=255 and 36<=o.y<156 and plan.view in (0,1,3):
    y=36+((o.y-36)//20)*20
-   bg=13 if o.flags&8 else 1 if o.flags&1 else 13 if o.flags&4 else 3
-   reference_rect(canvas,4,y,232,20,bg);reference_rect(canvas,6,y+19,228,1,11)
+   reference_rect(canvas,6,y,228,1,15);reference_rect(canvas,6,y+19,228,1,11)
  for o in ops(plan):
   if o.kind==1 and o.flags&32:
    if plan.view in (0,1):reference_rect(canvas,4,o.y-2,232,20,2)
@@ -253,7 +256,7 @@ def reference_shapes(canvas,o):
  def put(x,y,c):pixel_set(canvas,o.x+x,o.y+y,c)
  if o.kind==3 and o.w==232:
   for y,start in enumerate((3,2,1,0,1,2,3)):
-   for x in range(4,9-start):put(x,y+6,2)
+   for x in range(4,9-start):put(x,y+6,8)
  elif o.kind in (4,5) and o.flags&1:
   for y,start in enumerate((3,2,1,0,1,2,3)):
    for d in range(start,5):
@@ -264,9 +267,9 @@ def reference_shapes(canvas,o):
     for x in row:put(x,y,5)
   else:
    for y,stop in enumerate((2,3,4,5,4,3,2)):
-    for x in range(stop):put(x,y,2 if o.flags&1 else 10)
+    for x in range(stop):put(x,y,2)
 def text_colors(plan,o):
- bg=3 if o.y==4 else 13 if o.y==20 else 2 if o.flags&32 else (13 if o.flags&4 else 3) if o.flags&2 else 13 if o.flags&8 else 1 if o.flags&1 else 13 if o.flags&4 else 3 if o.row!=255 and plan.view in (0,1,3) else 1
+ bg=3 if o.y==4 else 13 if o.y==20 else 2 if o.flags&32 else (13 if o.flags&4 else 3) if o.flags&2 else 13 if o.flags&8 else 1 if o.flags&1 else 13 if o.flags&4 else 13 if o.row!=255 and plan.view in (0,1,3) else 1
  return (5 if o.flags&4 else 10 if bg in (2,3) else 2,bg)
 def footer_runs(b,o):
  # Independent source metadata, no production descriptor or glyph parsing.

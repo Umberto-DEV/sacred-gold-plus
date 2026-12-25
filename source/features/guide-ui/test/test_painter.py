@@ -10,7 +10,7 @@ class PainterTests(unittest.TestCase):
  def test_init_exact_fresh_storage_palette_and_refuse_live_reset(self):
   b=ControllerBench(self.compiled);b.allowed.append((PAINTER,PAINTER+2552))
   self.assertEqual(b.call('guide_paint_init',PAINTER,2552,1),1)
-  self.assertEqual(b.get(PAINTER+2520+6,2),0x51a4)
+  self.assertEqual(b.get(PAINTER+2520+6,2),0x5da2)
   before=bytes(b.u.mem_read(PAINTER,2552));self.assertEqual(b.call('guide_paint_init',PAINTER,2552,2),0)
   self.assertEqual(bytes(b.u.mem_read(PAINTER,2552)),before)
 
@@ -30,10 +30,10 @@ class PainterTests(unittest.TestCase):
        off=(yy//8*30+xx//8)*32+yy%8*4+xx%8//2;shift=4*(xx%2)
        expected[off]=(expected[off]&~(15<<shift))|(color<<shift)
     b.u.mem_write(pixels,initial)
-    b.call('gp_rect',window,x,y,width,height,13,edge,mask)
+    b.call('ui_rect',window,x,y,width,height,13,edge,mask)
     self.assertEqual(bytes(b.u.mem_read(pixels,21120)),bytes(expected),(x,width,y,height,edge,mask))
-  b.call('gp_rect',window,4,36,232,8,3,8,0x3fffff)
-  self.assertLess(b.metrics[-1][2],60000,'baseline pixel-at-a-time path used103015 ARM instructions')
+  b.call('ui_rect',window,4,36,232,8,3,8,0x3fffff)
+  self.assertLess(b.metrics[-1][2],13000,'1.3.4 used 29136 ARM instructions')
 
  def test_focus_triangle_is_bounded_inside_twenty_pixel_upper_band(self):
   b=ControllerBench(self.compiled);bg,pixels=0x0234d000,0x02310000
@@ -70,7 +70,7 @@ class BorderTests(unittest.TestCase):
   b.u.mem_write(PAINTER,b'\0'*2552)
   for i in range(2):b.u.mem_write(BG+36+16*i,struct.pack('<I6BHI',0,1,1,1,30,22,13,1,PIX[i]))
   pl=Plan();pl.view=view;pl.count=2;o=pl.ops[0];o.kind=2;o.x=4;o.y=36;o.w=232;o.h=20;o.color=1
-  t=pl.ops[1];t.kind=1;t.x=40;t.y=60;t.w=120;t.h=16;t.color=3
+  t=pl.ops[1];t.kind=1;t.x=40;t.y=60;t.w=120;t.h=16;t.color=13
   b.u.mem_write(PLAN,bytes(pl));b.call('t_setup',PAINTER,BG,PLAN,index);px=PIX[index]
   for r in range(22):b.call('t_chrome',PAINTER,r)
   def at(x,y):return ((y//8*30+x//8)*32+(y%8)*4+(x%8)//2,4*(x%2))
@@ -82,7 +82,7 @@ class BorderTests(unittest.TestCase):
   for y in range(40,56):
    for x in range(10,200):put(x,y,1)
   for y in range(60,76):
-   for x in range(40,160):put(x,y,3)
+   for x in range(40,160):put(x,y,13)
   put(50,55,10);put(51,55,2);put(52,55,5);put(60,75,10)   # glyph ink reaching the cell bottom
   other=bytes(b.u.mem_read(PIX[1-index],21120));before_contour=bytes(b.u.mem_read(px,21120));b.call('t_mask',PAINTER,mask);b.call('t_contour',PAINTER)
   self.assertEqual(bytes(b.u.mem_read(PIX[1-index],21120)),other)
@@ -104,7 +104,7 @@ class BorderTests(unittest.TestCase):
   for idx in (0,1):
    get,before=self.run_case(idx,mask=1<<(55//8))
    self.assertEqual(get(100,55),8)
-   self.assertEqual(get(100,75),3)
+   self.assertEqual(get(100,75),13)
  def test_detail_view_untouched(self):
   get,before=self.run_case(0,view=2)
-  self.assertEqual(get(100,55),1);self.assertEqual(get(100,75),3)
+  self.assertEqual(get(100,55),1);self.assertEqual(get(100,75),13)

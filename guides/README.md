@@ -19,6 +19,12 @@ Magical Leaf is Ice-type in the actual game. The move guide explains this and
 other inherited and later changes. It reports the actual values, including
 cases which differ from familiar later-generation moves.
 
+## Previous editions
+
+[The 1.3.4 source snapshot](https://github.com/Umberto-DEV/sacred-gold-plus/tree/4fa4a58ce7d96c0827ba7160f8e9608b2dda04eb/guides/current)
+retains the reviewed manuals for 1.3.2 through 1.3.4. The current directory
+contains a single set, checked against the exact release contract.
+
 ## Original manuals
 
 These Drayano manuals are preserved byte for byte from the historical 1.2.3

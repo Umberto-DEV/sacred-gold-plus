@@ -58,13 +58,42 @@ class ReferenceDocumentTests(unittest.TestCase):
             self.assertIn('35', old['d:label:updater_intro'])
         self.assertIn('eight', docs.load_player_documents('EN', combined=True, version='1.3.3')['d:install:10'])
         with self.assertRaises(ValueError):
-            docs.load_player_documents('EN', combined=True, version='1.3.5')
+            docs.load_player_documents('EN', combined=True, version='9.9.9')
 
     def test_134_manuals_cover_all_published_upgrade_sources(self):
         for locale in ('EN', 'IT', 'FR', 'ES', 'DE'):
             words = docs.load_player_documents(locale, combined=True, version='1.3.4')
             self.assertIn('225', words['d:walk:download'])
             self.assertIn('45', words['d:label:updater_intro'])
+
+    def test_135_manuals_count_five_more_bases_and_do_not_repeat_market_news(self):
+        for locale in docs.CLEAN_IDS:
+            words = docs.load_player_documents(locale, combined=True, version='1.3.5')
+            self.assertIn('250', words['d:walk:download'])
+            self.assertIn('50', words['d:label:updater_intro'])
+            self.assertNotIn('1.3.4', ' '.join(words.values()))
+            self.assertNotIn('sale prompt', words['d:news:1'])
+            self.assertIn('34', words['d:news:1'])
+            self.assertIn(' R ', words['d:news:23'])
+            self.assertNotIn('BUG-FIXES-1.3.5.md', ' '.join(words.values()))
+            self.assertIn('/CHANGELOG.md', words['d:news:42'])
+            self.assertIn('/source/docs/known-bugs-hgss.md', words['d:news:42'])
+
+    def test_135_player_news_identifies_the_shore_and_wifi_profiles(self):
+        labels = {
+            'IT': ('Fiorpescopoli', 'Borsa', 'Dono Segreto'),
+            'EN': ('Cherrygrove City', 'Bag', 'Mystery Gift'),
+            'FR': ('Ville Griotte', 'Sac', 'Cadeau Mystère'),
+            'ES': ('Ciudad Cerezo', 'Bolsa', 'Regalo Misterioso'),
+            'DE': ('Rosalia City', 'Beutel', 'Geheimgeschehen'),
+        }
+        for locale, (town, bag, gift) in labels.items():
+            with self.subTest(locale=locale):
+                words = docs.load_player_documents(locale, combined=True, version='1.3.5')
+                for phrase in (town, bag):
+                    self.assertIn(phrase, words['d:news:1'])
+                for phrase in ('Wi-Fi', gift, '1', '2', '3'):
+                    self.assertIn(phrase, words['d:news:9'])
 
     def test_evolution_rows_preserve_parameters_and_reject_unknown_methods(self):
         records = [bytes(44) for _ in range(494)]

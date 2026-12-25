@@ -13,13 +13,14 @@ CREATE,ALLOC,FREE,DESTROY,DISABLE,RESTORE=0x020b535c,0x020b53a0,0x020b5530,0x020
 STACK,IME=0x027e3778,0x04000208
 REGS=[UC_ARM_REG_R4,UC_ARM_REG_R5,UC_ARM_REG_R6,UC_ARM_REG_R7,UC_ARM_REG_R8,UC_ARM_REG_R9,UC_ARM_REG_R10,UC_ARM_REG_R11]
 FLAGS=['--target=armv5te-none-eabi','-mcpu=arm946e-s','-mthumb','-Oz','-ffreestanding','-fno-builtin','-fno-stack-protector','-fomit-frame-pointer','-fno-unwind-tables','-fno-asynchronous-unwind-tables','-Wall','-Wextra','-Werror']
-def compile_heap(directory,mutation=None):
+def compile_heap(directory,mutation=None,*,compact=False):
     source=SOURCE/'features/ui-native/heap.c'
     if mutation:
         old,new=mutation;content=source.read_text();assert old in content
         source=directory/'heap.c';source.write_text(content.replace(old,new,1))
     obj=directory/'heap.o'
-    subprocess.run(['clang',*FLAGS,'-I',str(SOURCE/'features/ui-native'),'-fstack-usage','-c',str(source),'-o',str(obj)],check=True,capture_output=True)
+    profile = ['-DSGP_UI_COMPACT_HEAP=1'] if compact else []
+    subprocess.run(['clang',*FLAGS,*profile,'-I',str(SOURCE/'features/ui-native'),'-fstack-usage','-c',str(source),'-o',str(obj)],check=True,capture_output=True)
     spec=importlib.util.spec_from_file_location('heap_loader',SOURCE/'features/options/tools/carica_text.py')
     mod=importlib.util.module_from_spec(spec);spec.loader.exec_module(mod)
     return mod.load_text(obj.read_bytes(),CODE)

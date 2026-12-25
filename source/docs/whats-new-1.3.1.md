@@ -1,5 +1,22 @@
 # What is new in Sacred Gold Plus 1.3.1
 
+The [1.3.5 candidate](../../CHANGELOG.md#135-development-candidate)
+updates the Options and Guide windows, the migration prompt and training text.
+It restores the Guide cursor after a button press and keeps the Options list
+in place when you close a dialog.
+It also reduces first-step stalls, spreads terrain loading over several
+updates and refines the location signs, outdoor outlines and midday light.
+The [December 25 comparison](update-workflow.md#trial-results) tested six
+changes on the earlier candidate. The [normal build](update-workflow.md#normal-135-composition)
+includes the reader pair, Bag checks, revised pocket ordering and missed
+bite fix. It also corrects the display of an older Wi-Fi value and adds
+foam to the waves on Cherrygrove City's west beach.
+Options reserves 128 KiB of DS memory, down from 192 KiB. The Guide
+reserves 224 KiB, down from 256 KiB. Each returns its memory to the
+game on exit.
+See the [new measurements](validation/candidate-1.3.5.md) for the combined
+build. The measurements below describe the historical build.
+
 The shared features below continue in 1.3.2 and 1.3.3. See the [current change log](../../CHANGELOG.md)
 and [five-language validation](validation/localization-1.3.2.md) for localization
 and the New Game correction. The 1.3.1 hashes below retain their historical scope.

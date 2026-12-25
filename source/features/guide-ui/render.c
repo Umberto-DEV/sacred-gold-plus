@@ -115,7 +115,7 @@ static unsigned gr_build(GuBuild *b,const GuideState *s,const UiGuideLease *g,co
    else {UiGuideCategory item;if(!ui_guide_category(g,start+i,&item))return 0;sr_copy(&text,&item.title,sizeof(text));}
    unsigned chosen=start+i==selected;
    if(chosen && !gr_op(b,GUIDE_DRAW_BAND,0,4,36+20*i,232,20,GUIDE_DRAW_FOCUS,1))return 0;
-   if(!gr_text(b,&text,widths,0,16,40+20*i,208,chosen?1:3))return 0;
+   if(!gr_text(b,&text,widths,0,16,40+20*i,208,chosen?1:13))return 0;
   }
  }
  return gr_rail(b,s,g,r,widths,alpha,left,right);
