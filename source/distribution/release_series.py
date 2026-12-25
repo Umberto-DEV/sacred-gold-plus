@@ -7,6 +7,20 @@ from pathlib import Path
 R1 = ('1.3.3', '1.3.4', '1.3.5')
 VERSIONS = ('1.3.2', *R1)
 STAGED = R1[2:]  # The first two r1 contracts predate the staging command.
+_REGIONAL_SOURCES = {'EN': 'clean-us', 'IT': 'clean-it', 'FR': 'clean-fr',
+                     'ES': 'clean-es', 'DE': 'clean-de'}
+
+
+def primary_sources(version):
+    """From 1.3.5 onward all five primary patches use HeartGold USA."""
+    if VERSIONS.index(version) >= VERSIONS.index('1.3.5'):
+        return dict.fromkeys(_REGIONAL_SOURCES, 'clean-us')
+    return _REGIONAL_SOURCES.copy()
+
+
+def retired_sources(version):
+    """Only retire regional retail inputs, never a previous Plus image."""
+    return set(_REGIONAL_SOURCES.values()).difference(primary_sources(version).values())
 
 
 def combined_layout(cfg):
@@ -22,5 +36,6 @@ def predecessor(version):
 def publication_counts(version):
     """The five previous targets become inputs, including the corrected 1.3.2."""
     old = json.loads(predecessor(version).read_text())
-    sources = len(old['sources']) + len(old['targets'])
+    retired = retired_sources(version)
+    sources = sum(row['id'] not in retired for row in old['sources']) + len(old['targets'])
     return sources, sources * len(old['targets'])

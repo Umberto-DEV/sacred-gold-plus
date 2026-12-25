@@ -5,15 +5,13 @@ from pathlib import Path
 import tempfile
 
 if __package__:
-    from . import pack, player_notices
-    from .release_series import R1, STAGED, combined_layout
+    from . import pack, player_notices, updater_history
+    from .release_series import R1, STAGED, combined_layout, primary_sources, retired_sources
 else:
     import pack
     import player_notices
-    from release_series import R1, STAGED, combined_layout
-
-PRIMARY_SOURCES = {'EN': 'clean-us', 'IT': 'clean-it', 'FR': 'clean-fr',
-                   'ES': 'clean-es', 'DE': 'clean-de'}
+    import updater_history
+    from release_series import R1, STAGED, combined_layout, primary_sources, retired_sources
 
 
 def previous_game_targets():
@@ -38,13 +36,13 @@ def published_targets(revision='r3', version='1.3.3'):
 
 
 def primary_patch_name(locale, version='1.3.2'):
-    if locale not in PRIMARY_SOURCES:
+    if locale not in pack.MULTILINGUAL_LOCALES:
         raise ValueError('Unknown player patch locale')
     return 'Sacred-Gold-Plus-' + pack.path_token(version) + '-' + locale + '.xdelta'
 
 
 def updater_patch_name(locale, source_id, version='1.3.2'):
-    if locale not in PRIMARY_SOURCES:
+    if locale not in pack.MULTILINGUAL_LOCALES:
         raise ValueError('Unknown updater patch locale')
     return ('Sacred-Gold-Plus-' + pack.path_token(version) + '-' + locale
             + '-from-' + pack.path_token(source_id) + '.xdelta')
@@ -93,6 +91,7 @@ def validate_contract(cfg):
                 raise ValueError('Target name must be a basename')
     _validate_sources(cfg, locales)
     _validate_documents(cfg, locales)
+    updater_history.validate_receipt(cfg)
     if combined_layout(cfg) and cfg.get('developer_inputs') != developer_input_pins():
         raise ValueError('Developer inputs differ from the preserved build inputs')
     if cfg.get('cheats_policy') not in ('omit-unverified', 'verified-localized'):
@@ -106,9 +105,10 @@ def _validate_sources(cfg, locales):
     sources = cfg.get('sources')
     if not isinstance(sources, list):
         raise ValueError('Missing recognized player sources')
-    registry, ids = pack.multilingual_source_registry(), []
+    retired = retired_sources(cfg['version'])
+    registry = {key: pin for key, pin in pack.multilingual_source_registry().items() if key not in retired}
+    ids = []
     if combined_layout(cfg):
-        registry=dict(registry)
         for locale,target in previous_game_targets().items():
             registry['plus-1.3.2-'+locale.lower()]={key:target[key] for key in ('sha256','bytes')}
         if cfg['version'] in R1:
@@ -264,12 +264,17 @@ def build(cfg, inputs, references, guides, output, rpjs, node='node', xdelta='xd
         raise FileExistsError('Use a new output directory')
     paths = {key: Path(value) for key, value in json.loads(inputs.read_text()).items()}
     required = {row['id'] for row in cfg['sources']} | {'target-' + locale for locale in pack.MULTILINGUAL_LOCALES}
-    if set(paths) != required:
-        raise ValueError('Missing or extra player source/target input')
 
     def verify_inputs():
+        history = updater_history.verification(cfg, paths)
+        if history != cfg.get('composed_updaters'):
+            raise ValueError('Predecessor proof differs from the release contract')
+        indirect = set(history['sources']) if history else set()
+        if set(paths) != (required - indirect) | ({'previous-package'} if history else set()):
+            raise ValueError('Missing or extra player source/target input')
         for source in cfg['sources']:
-            pack.verify_file(paths[source['id']], source)
+            if source['id'] not in indirect:
+                pack.verify_file(paths[source['id']], source)
         for locale, target in cfg['targets'].items():
             pack.verify_file(paths['target-' + locale], target)
 
@@ -282,6 +287,7 @@ def build(cfg, inputs, references, guides, output, rpjs, node='node', xdelta='xd
     for name, raw in notices.items():
         pack.add_member(primary, name, raw)
     sources = {row['id']: row for row in cfg['sources']}
+    primary_ids = primary_sources(cfg['version'])
     updaters = {name: raw for name, raw in notices.items() if name != 'START-HERE.txt'}
     manifests = {}
     for locale in pack.MULTILINGUAL_LOCALES:
@@ -295,16 +301,19 @@ def build(cfg, inputs, references, guides, output, rpjs, node='node', xdelta='xd
         output.mkdir(parents=True)
         with tempfile.TemporaryDirectory(prefix='sgp-package-', dir=output) as temporary:
             work = Path(temporary)
+            verified = updater_history.verified_routes(cfg, paths, work, snapshot, node, xdelta)
             for locale in pack.MULTILINGUAL_LOCALES:
                 folder = cfg['locales'][locale]['folder']
                 rows = []
                 for source_id in cfg['routes_by_target'][locale]:
                     source = sources[source_id]
-                    raw = pack._verified_route(source, cfg['targets'][locale], paths, locale,
-                                               work, snapshot, node, xdelta)
+                    raw = verified.pop((source_id, locale), None)
+                    if raw is None:
+                        raw = pack._verified_route(source, cfg['targets'][locale], paths, locale,
+                                                   work, snapshot, node, xdelta)
                     relative = 'Patch/' + updater_patch_name(locale, source_id, cfg['version'])
                     pack.add_member(updaters, folder + '/' + relative, raw)
-                    if source_id == PRIMARY_SOURCES[locale]:
+                    if source_id == primary_ids[locale]:
                         pack.add_member(primary, folder + '/Patch/' + primary_patch_name(locale, cfg['version']), raw)
                     rows.append(dict(file=relative, source=source, bytes=len(raw),
                                      sha256=hashlib.sha256(raw).hexdigest()))
@@ -322,8 +331,11 @@ def _write_outputs(cfg, output, primary, updaters, manifests, contract):
     verified_routes = sum(len(row['patches']) for row in manifests.values())
     manifest = dict(schema=3, version=cfg['version'], package_revision=cfg['package_revision'],
                     targets=cfg['targets'], routes_by_target=cfg['routes_by_target'], routes=verified_routes,
-                    primary_sources=PRIMARY_SOURCES, encoder_source_window_bytes=pack.MULTILINGUAL_SOURCE_WINDOW,
+                    primary_sources=primary_sources(cfg['version']),
+                    encoder_source_window_bytes=pack.MULTILINGUAL_SOURCE_WINDOW,
                     decoders=['xdelta3', 'RomPatcher.js'], rompatcher_commit=cfg['rompatcher_commit'])
+    if 'composed_updaters' in cfg:
+        manifest['composed_updaters'] = cfg['composed_updaters']
     pack.add_member(updaters, 'manifest.json', _json_bytes(manifest))
     ending = ('this ZIP. Optional-Updaters/ contains all recognized updater routes.\n'
               if combined_layout(cfg) else 'the main download: ' + asset_names(cfg)[0] + '\n')
@@ -364,7 +376,8 @@ def _write_outputs(cfg, output, primary, updaters, manifests, contract):
         version=cfg['version'], package_revision=cfg['package_revision'], assets=results,
         status=cfg.get('status', 'file-reconstruction-verified'), open_gates=cfg.get('open_gates', []),
         contract_sha256=pack.digest(contract), verified_routes=verified_routes, primary_routes=5,
-        primary_sources=PRIMARY_SOURCES, targets=cfg['targets'],
+        primary_sources=manifest['primary_sources'], targets=cfg['targets'],
+        **{k: cfg[k] for k in ('composed_updaters',) if k in cfg},
         scope=('File reconstruction with two decoders; game runtime and save compatibility are separate acceptance evidence.'
                if combined_layout(cfg) else
                'File reconstruction with two decoders; unchanged 1.3.2 targets. No new ROM build, game runtime or save compatibility test.'))))

@@ -760,27 +760,34 @@ def multilingual_originals(references, cfg):
     return members
 
 
-def _verified_route(source, target, paths, locale, work, rpjs, node, xdelta):
-    patch, decoded = work / 'route.xdelta', work / 'decoded.nds'
+def verify_delta(patch, source, source_hash, target, work, rpjs, node, xdelta):
+    """Apply one VCDIFF file through both decoders and pin the complete output."""
+    decoded = work / 'decoded.nds'
     try:
-        run([xdelta, '-e', '-A', '-S', 'none', '-D', '-B', str(MULTILINGUAL_SOURCE_WINDOW), '-s', paths[source['id']],
-             paths['target-' + locale], patch])
         raw = patch.read_bytes()
         if raw[:5] != bytes.fromhex('d6c3c40000'):
             raise ValueError('Unexpected VCDIFF header')
-        run([xdelta, '-d', '-D', '-R', '-s', paths[source['id']], patch, decoded])
+        run([xdelta, '-d', '-D', '-R', '-s', source, patch, decoded])
         verify_file(decoded, target)
         decoded.unlink()
         result = json.loads(run([node, HERE / 'verify-rompatcher.cjs', rpjs,
-                                 paths[source['id']], patch, source['sha256'], target['sha256'], decoded]))
+                                 source, patch, source_hash, target['sha256'], decoded]))
         verify_file(decoded, target)
         if result.get('result') != 'PASS' or result.get('patch_sha256') != hashlib.sha256(raw).hexdigest():
             raise ValueError('Independent decoder failed')
         return raw
     finally:
-        for path in (patch, decoded):
-            if path.exists():
-                path.unlink()
+        decoded.unlink(missing_ok=True)
+
+
+def _verified_route(source, target, paths, locale, work, rpjs, node, xdelta):
+    patch = work / 'route.xdelta'
+    try:
+        run([xdelta, '-e', '-A', '-S', 'none', '-D', '-B', str(MULTILINGUAL_SOURCE_WINDOW), '-s', paths[source['id']],
+             paths['target-' + locale], patch])
+        return verify_delta(patch, paths[source['id']], source['sha256'], target, work, rpjs, node, xdelta)
+    finally:
+        patch.unlink(missing_ok=True)
 
 
 def build_multilingual(cfg, inputs, references, guides, output, rpjs, node, xdelta, contract):

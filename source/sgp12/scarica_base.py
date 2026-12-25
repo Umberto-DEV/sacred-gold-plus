@@ -3,18 +3,15 @@
 
     python3 -m sgp12.scarica_base --destinazione "$SGP_ROM_DIR"
 
-E' l'UNICO punto di questo repository che apre una connessione di rete, ed e'
-opt-in: niente lo chiama da solo, ne' `costruisci.py`, ne' `verifica.py`, ne'
-i test. Chi preferisce non usarlo scarica i due file a mano dalla pagina della
-release `base-1.1` e li mette in `$SGP_ROM_DIR` con lo stesso nome.
+Il comando scarica lo ZIP della versione indicata in
+distribution/build-input-delivery.json e verifica archivio e singoli file.
+Con --container puoi riusare lo stesso ZIP già scaricato. Estrae solo
+i delta selezionati da Developer-Inputs/. Conserva i file già verificati
+e si ferma se trova impronte diverse o collegamenti simbolici. In quel
+caso scegli una cartella nuova. I builder non avviano download.
 
-La consegna corrente usa il singolo Sacred-Gold-Plus-1.3.2.zip: il pin separato
-distribution/build-input-delivery.json autentica l'intero ZIP e ogni membro.
---container riusa lo ZIP gia' scaricato. I soli delta richiesti sono copiati
-da Developer-Inputs/, mai una ROM; i quattro input storici restano invariati.
-Un file esistente diverso o un link viene preservato e rifiutato: scegliere una
-cartella nuova. --forza riguarda la consegna diretta storica; nello ZIP un file
-gia' autenticato viene riusato. Il downloader non e' chiamato dai builder.
+La modalità diretta storica e --forza valgono per i vecchi pin privi
+di container_delivery. Per quei pin si applicano le note che seguono.
 
 Cosa scarica: il `SHA256SUMS` della release (deposto come `SHA256SUMS-base-1.1`,
 per non scrivere sopra quello delle ROM) e, per ogni lingua chiesta, il delta

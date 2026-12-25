@@ -1,6 +1,10 @@
 # What is new in Sacred Gold Plus 1.3.1
 
-The [1.3.5 candidate](../../CHANGELOG.md#135-development-candidate)
+[Version 1.3.5](../../CHANGELOG.md#135) uses a single HeartGold USA (Rev. 0)
+backup for new installations in all five languages. The [update package](../distribution/README.md#135-single-download)
+also accepts 45 older Plus images directly. Your save format stays the same.
+
+This release
 updates the Options and Guide windows, the migration prompt and training text.
 It restores the Guide cursor after a button press and keeps the Options list
 in place when you close a dialog.

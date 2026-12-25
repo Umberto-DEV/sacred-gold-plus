@@ -65,9 +65,8 @@ any local omissions rather than claiming a production build.
 
 Use your own legally obtained HeartGold file, the exact pinned external inputs,
 and a private directory outside the checkout. Follow the current
-[1.3 composition guide](source/sgp131/README.md) and the
-[1.3.4 finishing step](BUG-FIXES-1.3.4.md#reproduce-the-build-and-verification)
-for the published baseline. The 1.2.5 example in the general source guide builds
+[1.3.5 build and staging guide](source/docs/update-workflow.md#build-and-stage-135)
+to reproduce all five editions from HeartGold USA and the previous patch ZIP. The 1.2.5 example in the general source guide builds
 a historical predecessor. A successful build or
 readback is a file-level result; it is not runtime or release acceptance. If
 you cannot meet the pinned production toolchain, report that limitation instead
@@ -136,8 +135,8 @@ a candidate before accepting gameplay or release claims.
 
 Do not upload a player release ZIP as a substitute for review. Published 1.3.2
 baseline identities are in the [game contract](source/distribution/game-1.3.2-r4.json).
-The [1.3.4 game contract](source/distribution/game-1.3.4.json) and
-[acceptance report](BUG-FIXES-1.3.4.md) identify the five published targets.
+The [1.3.5 game contract](source/distribution/game-1.3.5.json) and
+[validation report](source/docs/validation/candidate-1.3.5.md) identify the five targets.
 The [release procedure](source/docs/update-workflow.md) covers each successor.
 The historical [1.3.3 game contract](source/distribution/game-1.3.3.json) and
 [validation report](source/docs/validation/uturn-fix-1.3.3.md) describe its scoped

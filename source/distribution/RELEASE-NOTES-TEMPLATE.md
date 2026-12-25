@@ -14,15 +14,17 @@ and read **START-HERE.txt**. Choose **EN-English**, **IT-Italiano**, **FR-Franca
 localized optional cheats and complete credits/licenses. **Originals** contains
 the eight shared English gameplay guides, including one Game Guide and Move Changes.
 
-**New installation:** use your own supported original HeartGold ROM of the same
-language. Check its complete SHA-256 against the PDF, apply
+**New installation** requires your own unmodified **HeartGold USA (Rev. 0)**
+backup for every language. Choose the folder for the language you want to play.
+Check the full source SHA-256 against the PDF and apply
 **Patch/Sacred-Gold-Plus-{{VERSION}}-<language>.xdelta** to a separate file with
 [Rom Patcher JS](https://www.marcrobledo.com/RomPatcher.js/), leave **Fix ROM checksum**
 off and verify the target SHA-256.
 
-**Updating Plus:** **Optional-Updaters** is inside this same ZIP. Its localized
+**Updating Plus** only requires your existing supported Plus ROM. Open
+**Optional-Updaters** in this ZIP. Its localized
 **README-Updater.txt** tables cover all **{{ROUTES}} direct routes from {{SOURCES}} recognized
-sources**, including original Plus 1.03, the original and corrected 1.3.2 installations, and
+sources**. These include HeartGold USA, original Plus 1.03, the original and corrected 1.3.2 installations, and
 all five published {{PREVIOUS_VERSION}} editions. Use one
 patch matching your full source hash and current language. Older games are
 input identities; every route produces a current {{VERSION}} target.

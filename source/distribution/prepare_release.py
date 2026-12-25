@@ -15,8 +15,8 @@ import zipfile
 from pypdf import PdfReader
 
 if __package__:
-    from . import download_inputs, pack, player_package
-    from .release_series import R1, STAGED, predecessor, publication_counts
+    from . import download_inputs, pack, player_package, updater_history
+    from .release_series import R1, STAGED, predecessor, publication_counts, primary_sources, retired_sources
 else:
     # Standalone execution also needs the sibling source packages.
     import sys
@@ -24,7 +24,8 @@ else:
     import download_inputs
     import pack
     import player_package
-    from release_series import R1, STAGED, predecessor, publication_counts
+    import updater_history
+    from release_series import R1, STAGED, predecessor, publication_counts, primary_sources, retired_sources
 
 from distribution import illustrated_guides, reference_docs
 from localization import cheats
@@ -63,6 +64,12 @@ def successor(version, game):
     previous, targets = cfg['version'], game.get('targets')
     if previous != R1[R1.index(version) - 1] or not isinstance(targets, dict) or set(targets) != set(cfg['targets']):
         raise ValueError('Wrong predecessor or missing game target')
+    cfg.pop('composed_updaters', None)
+    cfg.pop('predecessor_archive', None)
+    retired = retired_sources(version)
+    cfg['sources'] = [row for row in cfg['sources'] if row['id'] not in retired]
+    for routes in cfg['routes_by_target'].values():
+        routes[:] = [key for key in routes if key not in retired]
     for locale, old in cfg['targets'].items():
         target = targets[locale]
         if (not pack._content_pin(target) or target['sha256'] == old['sha256']
@@ -85,12 +92,19 @@ def verify_inputs(cfg, paths, *, preview):
     required.update({'target-' + key: row for key, row in cfg['targets'].items()})
     if preview:
         required = {key: required[key] for key in ('clean-us', 'target-EN')}
+    history = None if preview else updater_history.verification(cfg, paths)
+    if history:
+        for key in history['sources']:
+            del required[key]
+        required['previous-package'] = history['archive']
     missing = {key for key in required if key not in paths or not paths[key].is_file()}
     if missing or paths.keys() - required.keys():
         raise ValueError('Missing inputs: ' + ', '.join(sorted(missing)) +
                          '. Unexpected inputs: ' + ', '.join(sorted(paths.keys() - required.keys())))
     for key, row in required.items():
-        pack.verify_file(paths[key], row)
+        if key != 'previous-package':  # verification() hashes the archive before reading it
+            pack.verify_file(paths[key], row)
+    return history
 
 
 @contextmanager
@@ -118,7 +132,9 @@ def check_pdf(path, cfg):
         text = ''.join(''.join(page.extract_text() for page in reader.pages).split())
         required = [version]
         if path.name.startswith('Installation-'):
-            required.extend([cfg['targets'][path.parent.name]['sha256'],
+            primary = primary_sources(version)[path.parent.name]
+            original = next(row for row in cfg['sources'] if row['id'] == primary)
+            required.extend([original['sha256'], cfg['targets'][path.parent.name]['sha256'],
                              str(sum(map(len, cfg['routes_by_target'].values())))])
         if any(value not in text for value in required):
             raise ValueError('Wrong PDF identity or update count: ' + path.name)
@@ -126,14 +142,12 @@ def check_pdf(path, cfg):
 
 
 def render(stage, cfg, paths, args):
-    notes = illustrated_guides.DEFAULT_LOCATION_NOTES
-    if args.location_notes:
-        notes = json.loads(args.location_notes.read_text())
+    notes = illustrated_guides.read_location_notes(args.location_notes)
     pages = {}
     for locale in (('EN',) if args.preview_en else pack.MULTILINGUAL_LOCALES):
         destination = stage / 'guides' / locale
         candidate = paths['target-' + locale].read_bytes()
-        retail = paths[player_package.PRIMARY_SOURCES[locale]].read_bytes()
+        retail = paths[primary_sources(cfg['version'])[locale]].read_bytes()
         docs = reference_docs.render_player_documents(locale, candidate, retail, args.charmap, cfg, destination)
         codes = cheats.generate(locale, candidate, destination / 'Cheats', contract=cfg)
         cfg['locales'][locale].update(documents=list(map(pin, docs)), cheats=list(map(pin, codes)))
@@ -198,6 +212,8 @@ def audit_archive(path, cfg, asset):
         if (manifest['version'] != cfg['version'] or manifest['rompatcher_commit'] != cfg['rompatcher_commit']
                 or manifest['targets'] != cfg['targets'] or manifest['routes_by_target'] != cfg['routes_by_target']
                 or manifest['routes'] != asset['routes'] or asset['routes'] != sum(map(len, cfg['routes_by_target'].values()))
+                or manifest['primary_sources'] != primary_sources(cfg['version'])
+                or manifest.get('composed_updaters') != cfg.get('composed_updaters')
                 or manifest['decoders'] != ['xdelta3', 'RomPatcher.js']):
             raise ValueError('Wrong updater manifest')
         for locale, row in cfg['locales'].items():
@@ -214,7 +230,7 @@ def audit_archive(path, cfg, asset):
                 current = {k: patch[k] for k in ('bytes', 'sha256')}
                 if patch['file'] != name or inventory[prefix + name] != current:
                     raise ValueError('Wrong route: ' + name)
-                if key == player_package.PRIMARY_SOURCES[locale]:
+                if key == primary_sources(cfg['version'])[locale]:
                     primary = 'Patch/' + player_package.primary_patch_name(locale, cfg['version'])
                     if inventory[folder + primary] != current:
                         raise ValueError('Wrong primary patch: ' + locale)
@@ -252,7 +268,11 @@ def prepare(args):
         paths = {'clean-us': args.retail, 'target-EN': args.candidate}
     else:
         paths = {key: Path(path) for key, path in json.loads(args.inputs.read_text()).items()}
-    verify_inputs(cfg, paths, preview=args.preview_en)
+    history = verify_inputs(cfg, paths, preview=args.preview_en)
+    if history:
+        cfg['composed_updaters'] = history
+    elif not args.preview_en:
+        cfg['predecessor_archive'] = updater_history.archive_pin(version, R1[R1.index(version) - 1])
     if not args.preview_en:
         player_package.developer_members(args.references, cfg)
     with staging(args.output) as stage:
@@ -268,6 +288,8 @@ def prepare(args):
         if args.guide_image:
             report['guide_sha256'] = args.guide_sha256
         if not args.preview_en:
+            if history:
+                report['composed_updaters'] = history
             report['asset'] = package(stage, cfg, args)
             (stage / 'release.md').write_text(release_notes(version), encoding='utf-8')
         write_json(stage / 'report.json', report)

@@ -16,7 +16,7 @@ import unicodedata
 from xml.sax.saxutils import escape
 from ndspy.narc import NARC
 from ndspy.rom import NintendoDSRom
-from distribution.release_series import R1, STAGED, VERSIONS, combined_layout, publication_counts
+from distribution.release_series import R1, STAGED, VERSIONS, combined_layout, primary_sources, publication_counts
 from localization.catalogue import load_strings, LOCALES
 from localization.guide import evolution_description
 from localization.messages import _TEXT
@@ -44,7 +44,14 @@ PLAYER_REQUIRED = {'p:r2:' + key for key in PLAYER_OVERRIDES}
 COMBINED_OVERRIDES = ('install:2', 'install:5', 'news:31', 'label:language_selector',
                       'label:updater_intro', 'walk:download', 'walk:choose', 'walk:sha_where')
 COMBINED_REQUIRED = {'p:unified:' + key for key in COMBINED_OVERRIDES}
-CLEAN_IDS = {'EN':'clean-us','IT':'clean-it','FR':'clean-fr','ES':'clean-es','DE':'clean-de'}
+USA_OVERRIDES = {
+    'install:2': {'plus'}, 'news:31': set(), 'label:language_selector': set(),
+    'label:updater_intro': {'version', 'sources', 'plus'},
+    'walk:download': {'version', 'routes'}, 'walk:sha_where': set(),
+    'walk:choose': {'version'}, 'walk:stop': set(), 'walk:select': set(),
+    'walk:offline': set(), 'walk:trouble': set(),
+}
+PLAYER_KEYS = PLAYER_REQUIRED | COMBINED_REQUIRED | {'p:usa:' + key for key in USA_OVERRIDES}
 NAME_BANKS = dict(pokemon=237,item=222,move=750,map=279,ability=720,
                   type=735,trainer=729,**{'class':730},stat=443)
 SELECTORS = dict(land=(0x0224768C,12),surf=(0x02247720,5),fish=(0x02247764,5),
@@ -76,7 +83,7 @@ def load_documents(locale):
     """Return the unchanged historical document copy, excluding r2 overlays."""
     values=load_strings(locale,'documents')
     return validate_documents({key:value for key,value in values.items()
-                               if key not in PLAYER_REQUIRED | COMBINED_REQUIRED})
+                               if key not in PLAYER_KEYS})
 
 
 def load_player_documents(locale, *, combined=False, version="1.3.2"):
@@ -84,7 +91,7 @@ def load_player_documents(locale, *, combined=False, version="1.3.2"):
     _need(version in VERSIONS, "unsupported player document version")
     values=load_strings(locale,'documents')
     words=validate_documents({key:value for key,value in values.items()
-                              if key not in PLAYER_REQUIRED | COMBINED_REQUIRED})
+                              if key not in PLAYER_KEYS})
     overlays={key:value for key,value in values.items() if key in PLAYER_REQUIRED}
     _need(set(overlays)==PLAYER_REQUIRED and all(value.strip() for value in overlays.values()),
           'missing/empty player document translations')
@@ -105,9 +112,17 @@ def load_player_documents(locale, *, combined=False, version="1.3.2"):
         # Derive only the new presentation; historical catalogue bytes and the
         # default 1.3.2 rendering remain unchanged.
         words = {key: value.replace('1.3.2', version) for key, value in words.items()}
-        sources, routes = map(str, publication_counts(version))
-        for key in ('d:install:2', 'd:label:updater_intro', 'd:walk:download'):
-            words[key] = re.sub(r'\b175\b', routes, re.sub(r'\b35\b', sources, words[key]))
+        sources, routes = publication_counts(version)
+        if version in STAGED:
+            for key, fields in USA_OVERRIDES.items():
+                value = values.get('p:usa:' + key, '')
+                _need(value.strip() and set(re.findall(r'\{([^{}]+)\}', value)) == fields,
+                      'missing or invalid USA document translation: ' + key)
+                words['d:' + key] = value.format(version=version, sources=sources,
+                                                plus=sources - 1, routes=routes)
+        else:
+            for key in ('d:install:2', 'd:label:updater_intro', 'd:walk:download'):
+                words[key] = re.sub(r'\b175\b', str(routes), re.sub(r'\b35\b', str(sources), words[key]))
         before, after = {'EN': ('seven', 'eight'), 'IT': ('sette', 'otto'),
                          'FR': ('sept', 'huit'), 'ES': ('siete', 'ocho'),
                          'DE': ('sieben', 'acht')}[locale]
@@ -225,7 +240,7 @@ def validate_inputs(locale,candidate,reference,contract):
     routes=contract.get('routes_by_target',{}).get(locale,[])
     _need(routes and len(set(routes))==len(routes) and set(routes)<=ids,'target source routes')
     identity=(_sha(reference),len(reference))
-    clean_id=CLEAN_IDS[locale]
+    clean_id=primary_sources(contract.get('version'))[locale]
     _need(any(r['id']==clean_id and identity==(r['sha256'],r['bytes']) for r in sources),
           'reference must be the matching clean retail baseline')
     _need(re.fullmatch(r'[0-9]+(?:\.[0-9]+){1,3}(?:-[A-Za-z0-9.]+)?',contract.get('version','')),'manual version')
@@ -583,16 +598,11 @@ def render_facts(locale,facts,baseline,contract,output,*,_player_package=False,_
         text=words[f'd:install:{index}'].format(version=version,language=locale,target_sha256=target['sha256'],
             target_name=target.get('name',''),target_bytes=target['bytes'])
         stories[0].append(p(text,'Heading2' if index in (0,11,12) else 'BodyDoc'))
-        if index==11:
+        if index==11 and not _player_package:
             byid={r['id']:r for r in contract['sources']}
-            if _player_package:
-                source=byid[CLEAN_IDS[locale]]
-                stories[0]+=table([label('source'),'SHA-256','Patch'],
-                    [(source['label'],source['sha256'],f'Patch/Sacred-Gold-Plus-{version}-{locale}.xdelta')],[2,4,3])
-            else:
-                routes=[byid[i] for i in contract['routes_by_target'][locale]]
-                stories[0]+=table([label('source'),'SHA-256',label('item')],
-                    [(r['label'],r['sha256'],'Patch/'+r['id']+'.xdelta') for r in routes],[2,4,3])
+            routes=[byid[i] for i in contract['routes_by_target'][locale]]
+            stories[0]+=table([label('source'),'SHA-256',label('item')],
+                [(r['label'],r['sha256'],'Patch/'+r['id']+'.xdelta') for r in routes],[2,4,3])
     stories[0].append(p(words['d:install:14']))
     if version in STAGED:
         stories[1] = stories[1][:1]  # Omit the build note on the player-facing page.
@@ -630,7 +640,8 @@ def render_facts(locale,facts,baseline,contract,output,*,_player_package=False,_
             shot.drawWidth=picture_width;shot.hAlign='CENTER'
             return shot
         patch=f'Patch/Sacred-Gold-Plus-{version}-{locale}.xdelta'
-        source=next(row for row in contract['sources'] if row['id']==CLEAN_IDS[locale])
+        clean_id = primary_sources(version)[locale]
+        source = next(row for row in contract['sources'] if row['id'] == clean_id)
         folder=contract.get('locales',{}).get(locale,{}).get('folder',locale)
         walk=[p(titles[0],'Title'),p(words['d:install:0'].format(version=version),'MetaDoc'),
               w('h1','Heading2'),w('download'),
@@ -646,8 +657,10 @@ def render_facts(locale,facts,baseline,contract,output,*,_player_package=False,_
                  p('shasum -a 256 "/path/to/HeartGold.nds"','CodeDoc'),
                  w('windows_h','Heading2'),w('windows'),
                  p(r"(Get-FileHash -Algorithm SHA256 -LiteralPath 'C:\Games\HeartGold.nds').Hash",'CodeDoc'),
-                 w('hash_warn'),PageBreak(),w('h3','Heading2'),w('choose'),
-                 w('ref_a','Heading2'),p(source['label'],'WalkDoc'),
+                 w('hash_warn'),PageBreak(),w('h3','Heading2'),w('choose')]
+        if version in STAGED:
+            walk.append(p(f'Optional-Updaters/{folder}/README-Updater.txt','CodeDoc'))
+        walk += [w('ref_a','Heading2'),p(source['label'],'WalkDoc'),
                  p('SHA-256: '+source['sha256'],'CodeDoc'),p(patch,'CodeDoc'),w('stop'),
                  p(words['d:install:2'],'WalkDoc'),p(words['d:install:10'],'WalkDoc'),
                  PageBreak(),w('h4','Heading2'),w('apply_intro'),
@@ -797,7 +810,8 @@ def render_player_documents(locale: str,candidate: bytes,reference: bytes,charma
     name=target.get('name','')
     _need(isinstance(name,str) and re.fullmatch(r'[^/\\\x00-\x1f]+\.nds',name)
           and name not in ('.','..') and contract['version'] in name,'player target filename')
-    _need(CLEAN_IDS[locale] in contract['routes_by_target'][locale],'player clean source route')
+    _need(primary_sources(contract['version'])[locale] in contract['routes_by_target'][locale],
+          'player clean source route')
     load_player_documents(locale,combined=combined_layout(contract), version=contract['version'])
     return render_facts(locale,None,None,contract,output,_player_package=True)
 

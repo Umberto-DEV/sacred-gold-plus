@@ -8,6 +8,7 @@ from collections import Counter, defaultdict
 from io import BytesIO
 from pathlib import Path
 import hashlib
+import json
 import re
 import unicodedata
 from xml.sax.saxutils import escape
@@ -348,6 +349,10 @@ def build_guide_texts(facts, baseline, move_audit, *, location_notes, version='1
     texts['Trainers'].extend(_trainer_blocks(facts))
     texts['Game-Guide'].extend(game_text(version))
     texts['Game-Guide'].extend(_category_blocks(facts, 4, 6))
+    if version in STAGED:
+        texts['Game-Guide'].extend([
+            ('h2', 'Choose your patch'),
+            ('p', 'For a first install, all five languages use the same unmodified HeartGold ROM (USA, Rev. 0). Choose the patch in the folder for your game language. If you already play Plus, look up your ROM by its full SHA-256 in README-Updater.txt under Optional-Updaters/ for your language and apply only the patch on that row.')])
     texts['Game-Guide'].extend([('h2', 'Continue an existing adventure'),
         ('p', 'Keep your language, installed ROM filename and path, emulator association and raw .sav. Save in-game, close fully and back up the active save and installed ROM. Test the successor on a separate save copy through Continue, native SAVE and a cold restart. Replace only the ROM, keeping the personal save in its original place. No new game or settings reset is required.')])
     texts['Move-Changes'].extend(_move_blocks(move_audit))
@@ -524,10 +529,16 @@ def render_current_guides(candidate, retail, charmap, contract, originals, outpu
         with (destination/name).open('xb') as stream: stream.write(data)
     return [destination/name for name in outputs]
 
+def read_location_notes(path):
+    if path is None:
+        return DEFAULT_LOCATION_NOTES
+    notes = json.loads(path.read_text())
+    return notes['location_notes'] if isinstance(notes, dict) else notes
+
+
 def main(argv=None):
     """Regenerate current manuals from owned ROMs and public original guides."""
     import argparse
-    import json
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--candidate', required=True, type=Path)
     parser.add_argument('--retail', required=True, type=Path)
@@ -536,14 +547,16 @@ def main(argv=None):
     parser.add_argument('--output', required=True, type=Path)
     parser.add_argument('--contract', type=Path, default=Path(__file__).with_name('release-1.3.2-r4.json'))
     parser.add_argument('--location-notes', type=Path)
+    parser.add_argument('--guide-image', type=Path, help='English Guide screenshot (PNG) for 1.3.5 and later')
+    parser.add_argument('--guide-sha256', help='Expected SHA-256 of the Guide screenshot')
     arguments = parser.parse_args(argv)
-    notes = DEFAULT_LOCATION_NOTES
-    if arguments.location_notes:
-        notes = json.loads(arguments.location_notes.read_text())
-        if isinstance(notes, dict): notes = notes['location_notes']
+    contract = json.loads(arguments.contract.read_text())
+    if contract['version'] in STAGED and not (arguments.guide_image and arguments.guide_sha256):
+        parser.error('This edition requires both --guide-image and --guide-sha256')
+    notes = read_location_notes(arguments.location_notes)
     paths = render_current_guides(arguments.candidate.read_bytes(), arguments.retail.read_bytes(),
-        arguments.charmap, json.loads(arguments.contract.read_text()), arguments.originals,
-        arguments.output, location_notes=notes)
+        arguments.charmap, contract, arguments.originals, arguments.output, location_notes=notes,
+        guide_image=arguments.guide_image, guide_sha256=arguments.guide_sha256)
     print(json.dumps([dict(name=path.name, bytes=path.stat().st_size,
         sha256=hashlib.sha256(path.read_bytes()).hexdigest()) for path in paths], indent=2))
     return 0

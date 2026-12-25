@@ -1,7 +1,11 @@
 # Technical documentation
 
 Start from the [latest published release](https://github.com/Umberto-DEV/sacred-gold-plus/releases/latest)
-and the [update procedure](update-workflow.md). For version 1.3.4, the
+and the [update procedure](update-workflow.md). For 1.3.5, see the
+[USA build procedure](update-workflow.md#build-and-stage-135),
+[package contract](../distribution/release-1.3.5.json) and
+[performance and compatibility checks](validation/candidate-1.3.5.md).
+For version 1.3.4, the
 [acceptance report](../../BUG-FIXES-1.3.4.md) records the source build,
 five targets and save checks. The historical 1.3.3 candidate is described by its
 [fix list](../../BUG-FIXES-1.3.3.md), [game identities](../distribution/game-1.3.3.json)

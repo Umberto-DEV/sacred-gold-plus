@@ -33,7 +33,9 @@ class PrepareReleaseTests(unittest.TestCase):
 
     def test_release_notes_use_the_actual_route_graph_and_tag(self):
         notes = prepare.release_notes('1.3.5')
-        self.assertIn('250 direct routes from 50 recognized', notes)
+        self.assertIn('230 direct routes from 46 recognized', notes)
+        self.assertIn('HeartGold USA', notes)
+        self.assertNotIn('of the same language', notes.replace('\n', ' '))
         self.assertIn('all five published 1.3.4 editions', notes)
         self.assertIn('download/1.3.5/Sacred-Gold-Plus-1.3.5.zip', notes)
         self.assertIn('/1.3.5/images/guide-EN.png', notes)
@@ -44,9 +46,13 @@ class PrepareReleaseTests(unittest.TestCase):
     def test_derivation_preserves_old_sources_and_adds_every_134_target_once(self):
         before = pack.config(pack.HERE / 'release-1.3.4.json')
         cfg = prepare.successor('1.3.5', self.game)
-        self.assertEqual(cfg['sources'][:45], before['sources'])
-        self.assertEqual(len(cfg['sources']), 50)
-        self.assertEqual(sum(map(len, cfg['routes_by_target'].values())), 250)
+        retained = [row for row in before['sources'] if row['id'] == 'clean-us' or row['id'].startswith('plus-')]
+        self.assertEqual(cfg['sources'][:-5], retained)
+        self.assertEqual(len(retained), 41)
+        for route in cfg['routes_by_target'].values():
+            self.assertEqual([key for key in route if key.startswith('clean-')], ['clean-us'])
+        self.assertEqual(len(cfg['sources']), 46)
+        self.assertEqual(sum(map(len, cfg['routes_by_target'].values())), 230)
         player_package._validate_sources(cfg, set(pack.MULTILINGUAL_LOCALES))
         self.assertFalse(cfg['shared_documents'])
         self.assertNotEqual(cfg['status'], before['status'])
@@ -62,9 +68,9 @@ class PrepareReleaseTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'target'):
             prepare.successor('1.3.5', self.game)
 
-    def test_missing_regional_retail_and_existing_output_stop_before_render(self):
+    def test_missing_usa_retail_and_existing_output_stop_before_render(self):
         cfg = prepare.successor('1.3.5', self.game)
-        with self.assertRaisesRegex(ValueError, 'clean-it'):
+        with self.assertRaisesRegex(ValueError, 'clean-us'):
             prepare.verify_inputs(cfg, {'clean-us': self.root / 'base'}, preview=False)
         out = self.root / 'old'
         out.mkdir()
@@ -123,12 +129,17 @@ class PrepareReleaseTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 guides.guide_capture(*args)
 
-    def test_new_zip_reopens_all_250_routes_and_detects_a_changed_asset(self):
+    def test_new_zip_reopens_all_230_routes_and_detects_a_changed_asset(self):
         # Keep the existing two-decoder fixtures, with additional tiny 1.3.3/4 sources.
         fixture = fixtures.PlayerPackageTests()
         cfg, refs, docs, inputs, _, previous, corrected, dev = fixture.fixture_133(self.root)
         cfg['version'] = '1.3.5'
         paths = json.loads(inputs.read_text())
+        cfg['sources'] = [row for row in cfg['sources'] if row['id'] not in prepare.retired_sources('1.3.5')]
+        for key in prepare.retired_sources('1.3.5'):
+            del paths[key]
+            for routes in cfg['routes_by_target'].values():
+                routes.remove(key)
         pins = {'1.3.5': cfg['targets'], '1.3.4': {}, '1.3.3': {}}
         for locale, row in cfg['locales'].items():
             for old_version in ('1.3.3', '1.3.4'):
@@ -167,8 +178,12 @@ class PrepareReleaseTests(unittest.TestCase):
         self.assertEqual(len(delivery['files']), 4)
         path = package / asset['file']
         prepare.audit_archive(path, cfg, asset)
-        self.assertEqual(asset['routes'], 250)
+        self.assertEqual(asset['routes'], 230)
         with zipfile.ZipFile(path) as archive:
+            primary = dict.fromkeys(pack.MULTILINGUAL_LOCALES, 'clean-us')
+            self.assertEqual(json.loads((package / 'verification.json').read_text())['primary_sources'], primary)
+            manifest = json.loads(archive.read('Sacred Gold Plus 1.3.5/Optional-Updaters/manifest.json'))
+            self.assertEqual(manifest['primary_sources'], primary)
             damaged = {name: archive.read(name) for name in archive.namelist()}
         damaged['Sacred Gold Plus 1.3.5/SHA256SUMS'] = b'wrong checksums'
         other = self.root / 'damaged.zip'

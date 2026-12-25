@@ -282,6 +282,14 @@ class TestStadio0(BancoStadio0):
         self.assertIn("sgp12.scarica_base", m)
         self.assertIn("base-1.1-EN.xdelta", m)
 
+    def test_delta_mancante_non_rimanda_al_contenitore_storico(self):
+        for lingua in ("EN", "IT"):
+            with self.assertRaises(Rifiuto) as c:
+                romlib.trova_delta(lingua, pin=PIN, cartella=self.d / "empty")
+            self.assertIn("sgp12.scarica_base", str(c.exception))
+            self.assertIn("build-input-delivery.json", str(c.exception))
+            self.assertNotIn(PIN["url_base"], str(c.exception))
+
     def test_delta_esplicito_ha_la_precedenza(self):
         altrove = self.d / "altrove.xdelta"
         altrove.write_bytes(DELTA["EN"])

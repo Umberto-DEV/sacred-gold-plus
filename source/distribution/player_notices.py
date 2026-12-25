@@ -11,9 +11,9 @@ from collections.abc import Mapping
 from pathlib import PurePosixPath
 
 if __package__:
-    from .release_series import R1, VERSIONS
+    from .release_series import R1, STAGED, VERSIONS
 else:
-    from release_series import R1, VERSIONS
+    from release_series import R1, STAGED, VERSIONS
 
 
 LOCALES = ('EN', 'IT', 'FR', 'ES', 'DE')
@@ -191,6 +191,14 @@ def start_here_combined(version: str, locale_folders: Mapping[str, str]) -> byte
         'ES': 'Abre primero {guide}. El parche en {folder}/Patch/ requiere una ROM española de HeartGold sin modificar. Para una ROM Plus anterior u otro idioma de origen, abre Optional-Updaters/{folder}/README-Updater.txt. Conserva el idioma, el nombre y la ubicación de la ROM, el archivo .sav original y los ajustes Plus. Guías de juego compartidas en inglés: Originals/.',
         'DE': 'Öffne zuerst {guide}. Der Patch in {folder}/Patch/ benötigt eine unveränderte deutsche HeartGold-ROM. Für eine frühere Plus-ROM oder eine andere Ausgangssprache öffne Optional-Updaters/{folder}/README-Updater.txt. Behalte Sprache, ROM-Dateinamen und Speicherort, ursprüngliche .sav-Datei und Plus-Einstellungen. Gemeinsame englische Spielanleitungen: Originals/.',
     }
+    if version in STAGED:
+        copy = {
+            'EN': 'Open {guide} first. For English, apply the patch in {folder}/Patch/ to your unmodified Pokémon HeartGold (USA, Rev. 0). Already playing Plus? Find your ROM’s SHA-256 in Optional-Updaters/{folder}/README-Updater.txt and use only that patch. Keep your game language, ROM filename and path, active .sav and Plus settings. The English guides are in Originals/.',
+            'IT': 'Apri prima {guide}. Per giocare in italiano applica la patch in {folder}/Patch/ alla tua copia di Pokémon HeartGold (USA, rev. 0) senza modifiche. Giochi già a Plus? Cerca lo SHA-256 della ROM in Optional-Updaters/{folder}/README-Updater.txt e usa solo la patch indicata. Conserva la lingua, il nome e il percorso della ROM, il file .sav in uso e le impostazioni Plus. Trovi le guide in inglese in Originals/.',
+            'FR': 'Ouvrez d’abord {guide}. Pour jouer en français, appliquez le patch de {folder}/Patch/ à votre copie de Pokémon HeartGold (USA, rév. 0) sans modification. Vous jouez déjà à Plus ? Cherchez le SHA-256 de votre ROM dans Optional-Updaters/{folder}/README-Updater.txt et appliquez uniquement le patch indiqué. Conservez la langue, le nom et l’emplacement de la ROM, le fichier .sav actif et les réglages Plus. Les guides en anglais sont dans Originals/.',
+            'ES': 'Abre primero {guide}. Para jugar en español, aplica el parche de {folder}/Patch/ a tu copia de Pokémon HeartGold (USA, rev. 0) sin modificar. ¿Ya juegas a Plus? Busca el SHA-256 de tu ROM en Optional-Updaters/{folder}/README-Updater.txt y usa solo el parche indicado. Conserva el idioma, el nombre y la ubicación de la ROM, el archivo .sav en uso y los ajustes de Plus. Las guías en inglés están en Originals/.',
+            'DE': 'Öffne zuerst {guide}. Für die deutsche Ausgabe wende den Patch aus {folder}/Patch/ auf deine unveränderte ROM von Pokémon HeartGold (USA, Rev. 0) an. Spielst du schon Plus? Suche den SHA-256-Wert deiner ROM in Optional-Updaters/{folder}/README-Updater.txt und nutze nur den angegebenen Patch. Behalte Spielsprache, Dateinamen und Pfad der ROM, aktive .sav-Datei und Plus-Einstellungen bei. Die englischen Anleitungen findest du in Originals/.',
+        }
     lines = ['Sacred Gold Plus ' + version, '', PROJECT_URL, '']
     for locale in LOCALES:
         folder = locale_folders[locale]

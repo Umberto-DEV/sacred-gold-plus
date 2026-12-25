@@ -6,7 +6,14 @@ Proprietary inputs and private validation evidence remain outside the public
 source tree.
 
 Start from the [latest published release](https://github.com/Umberto-DEV/sacred-gold-plus/releases/latest)
-and read the game and package contracts for that exact tag. The 1.3.4
+and read the game and package contracts for that exact tag.
+For 1.3.5 the [game manifest](../distribution/game-1.3.5.json),
+[package contract](../distribution/release-1.3.5.json) and
+[validation report](validation/candidate-1.3.5.md) cover five primary
+patches from HeartGold USA (Rev. 0) and 225 direct updates from earlier Plus
+images. The ZIP lists all 230 routes, including the five primaries.
+
+The historical 1.3.4
 [game identities](../distribution/game-1.3.4.json), [package contract](../distribution/release-1.3.4.json)
 and [acceptance report](../../BUG-FIXES-1.3.4.md) describe five game targets and
 225 direct updates from 45 recognized inputs. The previous
@@ -65,8 +72,8 @@ identities and document-only workflow. Preserve their frozen hashes and reports.
    owner/component regressions for migrations. A ROM-only patch never edits a
    `.sav`; every recognized source route must reconstruct the same complete
    target bytes for its chosen language.
-5. Generate translated manuals from the final target and matching clean retail
-   baseline. Verify numerical parity between languages and inspect representative
+5. Generate translated manuals from the final target and the clean baseline
+   selected by `primary_sources(version)`. From 1.3.5 every locale uses USA. Verify numerical parity between languages and inspect representative
    rendered pages. Authenticate every PDF and cheat file by size/hash in the new
    contract. Recheck installation hashes whenever a target changes.
    Current delivery has ten localized installation/news PDFs and eight shared
@@ -139,7 +146,19 @@ instructions; preparing/publishing an update does not install it.
 
 ### Build and stage 1.3.5
 
-Start with the five [published 1.3.4 images](../distribution/game-1.3.4.json)
+For a first build, set `USA` to an unmodified HeartGold USA (Rev. 0)
+backup (134,217,728 bytes, SHA-256
+`65f02a56842b75aa92d775d56d657a56fe3fa993550b04dc20704ab82d760105`).
+Set `PREVIOUS_ZIP` to the [published 1.3.4 patch ZIP](https://github.com/Umberto-DEV/sacred-gold-plus/releases/download/1.3.4/Sacred-Gold-Plus-1.3.4.zip)
+and `PREVIOUS` to a private directory. The command below checks the archive
+and restores each missing language. Existing files must match their pins.
+
+```sh
+PYTHONPATH=source:source/distribution python -m distribution.updater_history 1.3.5 \
+  --usa "$USA" --previous-package "$PREVIOUS_ZIP" --output "$PREVIOUS"
+```
+
+The build starts with the five [published 1.3.4 images](../distribution/game-1.3.4.json)
 named `EN.nds`, `IT.nds`, `FR.nds`, `ES.nds` and `DE.nds` in one private
 directory. Use the Python environment described in the [build guide](../README.md).
 The [successor](../sgp131/update.py) uses the pinned Python 3.14.7 toolchain and
@@ -214,23 +233,29 @@ Do not time two updates observed in the same frame as separate intervals.
 export PYTHONPATH=source:source/distribution
 python -m sgp131.update build "$PREVIOUS" "$CANDIDATE" --charmap "$CHARMAP"
 python -m sgp131.update verify "$PREVIOUS" "$CANDIDATE" --charmap "$CHARMAP"
-python source/run_tests.py --richiedi-compilatore --jobs 4 --json "$RESULTS"
+python source/run_tests.py --richiedi-compilatore --jobs 2 --json "$RESULTS"
 python -m distribution.prepare_release 1.3.5 --inputs "$INPUTS" \
   --references "$REFERENCES" --rompatcher "$ROMPATCHER" --charmap "$CHARMAP" \
   --guide-image images/guide-EN.png --guide-sha256 "$GUIDE_SHA256" \
   --location-notes "$LOCATION_NOTES" --output "$STAGE"
 ```
 
-`INPUTS` is a private JSON object mapping every prior source ID, the five
-`plus-1.3.4-<lowercase locale>` inputs and the five `target-<uppercase locale>`
-outputs to verified paths. `REFERENCES` holds the four pinned developer inputs.
-Use the pinned Rom Patcher JS checkout, the reviewed location notes and the
-capture hash from [the gallery](../../images/captures.json). To review English
+`INPUTS` is a private JSON object mapping `clean-us`, the five
+`plus-1.3.4-<lowercase locale>` inputs and five `target-<uppercase locale>`
+outputs to verified paths. Add the previous ZIP under `previous-package`
+to generate the other 40 sources' updates by composition. Supply any of
+those Plus images by source ID for direct validation on their complete
+bytes. Omit the previous ZIP if all 40 are supplied. For an exact replay,
+follow the [recorded source selection](../distribution/README.md#135-single-download). `REFERENCES` holds the four pinned developer inputs.
+Set `LOCATION_NOTES` to `source/distribution/documentation-1.3.2.json` and
+`GUIDE_SHA256` to the hash of `guide-EN.png` in [the gallery](../../images/captures.json).
+Use the pinned Rom Patcher JS checkout. To review English
 documents alone, replace `--inputs`, `--references` and `--rompatcher` with
 `--preview-en --candidate "$CANDIDATE/EN.nds" --retail "$USA"`.
 
 The full stage renders 18 PDFs and 15 cheat files, builds the five primary
-patches and 250 direct updates, and reopens the ZIP and developer inputs.
+patches and 230 direct routes including those primaries, then reopens the
+ZIP and developer inputs.
 Review the rendered pages and the generated `release.md`. Only a verified
 full stage can supply a new contract, delivery pin and replacement set for
 `guides/current/`. Check each release page against the matching tag. Keep
@@ -404,8 +429,9 @@ different tile allocation or text bank layout.
 ## Package and publish a stable release
 
 Run the [versioned packager](../distribution/README.md) with an **explicit**
-`--contract`. In the private input mapping retain all supported source IDs,
-add each newly supported predecessor once and supply all five target paths.
+`--contract`. Retain every supported Plus ID, add each predecessor once,
+select the version's retail baseline and supply all five target paths.
+Check complete inputs or use the pinned previous ZIP for older Plus routes.
 Derive the route count from `routes_by_target`. Public release retention and
 the number of recognized update inputs are independent.
 
@@ -417,7 +443,7 @@ the number of recognized update inputs are independent.
    full SHA-256s. Admit reviewed public PDFs in [the catalogue](../../guides/catalogue.json)
    and the public file list. Record the exact document and cheat hashes in
    the release contract before packaging.
-2. Build the single multilingual ZIP. Check the five primary locale-matched
+2. Build the single multilingual ZIP. Check the five primary USA-based
    patches, every direct route with xdelta3 and the pinned Rom Patcher JS, all
    ZIP inventories, guides, credits and four immutable developer inputs.
    Reopen the finished ZIP independently. Record final byte length and SHA-256.

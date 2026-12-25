@@ -10,14 +10,49 @@ from unittest import mock
 import zipfile
 
 if __package__:
-    from . import pack, player_package, test_multilingual_pack as fixtures
+    from . import pack, player_package, release_series, test_multilingual_pack as fixtures
 else:
     import pack
     import player_package
+    import release_series
     import test_multilingual_pack as fixtures
 
 
 class PlayerPackageTests(unittest.TestCase):
+    def test_primary_sources_and_counts_follow_the_reviewed_release(self):
+        self.assertEqual(release_series.publication_counts('1.3.3'), (40, 200))
+        self.assertEqual(release_series.publication_counts('1.3.4'), (45, 225))
+        self.assertEqual(release_series.publication_counts('1.3.5'), (46, 230))
+        for version in ('1.3.2', '1.3.3', '1.3.4'):
+            self.assertEqual(release_series.primary_sources(version), {
+                'EN': 'clean-us', 'IT': 'clean-it', 'FR': 'clean-fr', 'ES': 'clean-es', 'DE': 'clean-de'})
+        self.assertEqual(release_series.primary_sources('1.3.5'), dict.fromkeys(fixtures.LOCALES, 'clean-us'))
+        with self.assertRaises(ValueError):
+            release_series.primary_sources('9.9.9')
+
+    def test_135_requires_us_and_every_plus_source_but_rejects_regional_retail(self):
+        previous = pack.config(pack.HERE / 'release-1.3.4.json')
+        sources = {row['id']: row for row in previous['sources']}
+        regional = [sources.pop('clean-' + code) for code in ('it', 'fr', 'es', 'de')]
+        for locale, target in previous['targets'].items():
+            key = 'plus-1.3.4-' + locale.lower()
+            sources[key] = dict(id=key, label=key, sha256=target['sha256'], bytes=target['bytes'])
+
+        def validate(rows):
+            cfg = dict(version='1.3.5', package_revision='r1', sources=list(rows.values()),
+                       routes_by_target={locale: list(rows) for locale in fixtures.LOCALES})
+            player_package._validate_sources(cfg, set(fixtures.LOCALES))
+
+        with self.assertRaisesRegex(ValueError, 'pin'):
+            validate({**sources, **{row['id']: row for row in regional}})
+        validate(sources)
+        for row in regional:
+            with self.subTest(extra=row['id']), self.assertRaisesRegex(ValueError, 'pin'):
+                validate({**sources, row['id']: row})
+        for key in sources:
+            with self.subTest(missing=key), self.assertRaisesRegex(ValueError, 'source'):
+                validate({k: row for k, row in sources.items() if k != key})
+
     def test_r4_corrected_targets_include_all_five_previous_132_updaters(self):
         with tempfile.TemporaryDirectory() as td:
             root=Path(td);cfg,refs,guides,inputs,contract=self.fixtures(root)

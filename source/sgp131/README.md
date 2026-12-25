@@ -1,6 +1,13 @@
 # Build and verify the 1.3 composition line
 
-**Source status, 15 November 2026:** this directory builds the five-language
+For the current five-language 1.3.5 release use the
+[build and verification commands](../docs/update-workflow.md#build-and-stage-135)
+and [game manifest](../distribution/game-1.3.5.json). The finishing step
+starts with the five 1.3.4 outputs, all obtainable from HeartGold USA.
+
+## Historical composition line
+
+**Source status, 15 November 2026** this directory builds the five-language
 **1.3.3 development candidate**. Its two U-turn/flinch fixes preserve fallback
 arguments and distinguish snapshots from negative native damage. Five
 [candidate identities](../distribution/game-1.3.3.json) have passed scoped

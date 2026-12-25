@@ -8,6 +8,44 @@ matrix, route totals and template values. The previous contract supplies
 the immutable sources. Add an exact game manifest for the new version and
 review its messages before admitting it. A partial preview has no release ZIP.
 
+## 1.3.5 single download
+
+[The 1.3.5 contract](release-1.3.5.json) lists 46 sources. Each one can
+produce all [five targets](game-1.3.5.json). The five primary patches are
+copies of the `clean-us` routes inside `Optional-Updaters`. The remaining
+225 routes update 45 identified Plus images in one step. The four clean
+European retail inputs are confined to the older contracts.
+
+Use the [staging instructions](../docs/update-workflow.md#build-and-stage-135)
+to restore the previous targets from your own HeartGold USA (Rev. 0) backup
+and the 1.3.4 ZIP. Private inputs map source IDs and target names to paths.
+For a fresh build, you may supply all 46 complete inputs. To compose updates
+from the older release instead, include `previous-package` with that ZIP's
+path and omit only the older Plus images you do not have. The five 1.3.4
+images, USA and the new targets are always required. The driver records the
+exact choice in the new contract. To replay a particular contract, provide
+every complete source except the IDs in `composed_updaters.sources`, together
+with that exact `previous-package` when the list is present. Choosing another
+set can change the patch and ZIP hashes even with identical game targets.
+
+[Updater composition](updater_history.py) first authenticates the preceding
+ZIP by full SHA-256 and size. It matches an older Plus source and its target
+in the published language manifest, then checks the patch itself. It combines
+that patch with a verified predecessor-to-current patch using `xdelta3 merge`.
+The resulting file applies directly to the older Plus image. There is no
+intermediate installation for the player.
+
+For default-table VCDIFF, COPY addresses depend only on the instructions.
+Every external source byte copied by the published patch equals the byte at
+its known output position. The checker reads both instructions of paired
+operations and uses absolute offsets from `xdelta3 printdelta`. Two temporary
+test files reproduce those ranges and differ at every other position. The
+merged patch may read only the proven ranges. Both test files must reproduce
+the full, pinned predecessor and successor with xdelta3 and the pinned
+Rom Patcher JS. Test file hashes are separate from the real Plus identities
+in the manifests. The [validation report](../docs/validation/candidate-1.3.5.md)
+separates this evidence from complete-file checks.
+
 ## 1.3.4 single download
 
 Use the [1.3.4 release contract](release-1.3.4.json) with the packaging command
@@ -144,13 +182,15 @@ Only pinned regular members are copied, with bounded transfer, complete ZIP
 hash authentication, per-member size/hash checks and atomic publication.
 Existing different files and links are preserved and refused.
 
-Use a private existing destination and reuse the downloaded ZIP:
+For the current checkout use the ZIP named in
+[build-input-delivery.json](build-input-delivery.json). Create a private
+destination, then reuse that ZIP for either command.
 
 ```sh
 PYTHONPATH=source python source/distribution/download_inputs.py \
-  --destination /path/to/private-inputs --container /path/to/Sacred-Gold-Plus-1.3.2.zip
+  --destination /path/to/private-inputs --container /path/to/current-release.zip
 cd source && ../.venv/bin/python -m sgp12.scarica_base \
-  --destinazione "$SGP_ROM_DIR" --container /path/to/Sacred-Gold-Plus-1.3.2.zip
+  --destinazione "$SGP_ROM_DIR" --container /path/to/current-release.zip
 ```
 
 Without `--container`, either downloader obtains the pinned single ZIP on demand
@@ -423,7 +463,7 @@ release manifest.
   matching the complete contract hashes. No ROM or personal save is committed.
 - The frozen `SGP-Source-References-EN.zip` and
   `SGP-Source-References-IT.zip` from the
-  [current source-input delivery](https://github.com/Umberto-DEV/sacred-gold-plus/releases/tag/v1.3.2-r3).
+  [current source-input delivery](build-input-delivery.json).
   They preserve original manuals, licenses and reference bytes, and are not
   player game installations.
 - xdelta3, Node.js and a local

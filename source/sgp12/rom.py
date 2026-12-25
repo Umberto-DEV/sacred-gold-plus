@@ -249,12 +249,14 @@ def trova_delta(lingua: str, delta=None, pin: dict | None = None, cartella=None)
             return p
     else:
         cercati.append("$SGP_ROM_DIR non impostata")
+    riferimento = pin.get("container_delivery") or pin["basi"][lingua]["delta"]["url"]
     raise Rifiuto(
         "STADIO 0: manca il delta %s, cercato in:\n  %s\n"
-        "Scaricalo una volta sola con:\n"
-        "  python3 -m sgp12.scarica_base --destinazione \"$SGP_ROM_DIR\"\n"
-        "oppure indicalo con --delta <percorso>. E' un file di differenze, non una ROM: "
-        "vedi %s" % (nome, "\n  ".join(cercati), pin["basi"][lingua]["delta"]["url"]))
+        "Per recuperarlo esegui\n"
+        '  python3 -m sgp12.scarica_base --destinazione "$SGP_ROM_DIR"\n'
+        "oppure indica il file con --delta <percorso>. "
+        "Per la consegna verificata vedi %s." % (nome, "\n  ".join(cercati), riferimento))
+
 
 
 def prepara_base(percorso, lingua: str | None = None, delta=None,

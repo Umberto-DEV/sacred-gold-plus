@@ -10,6 +10,37 @@ except ImportError:
 
 
 class IllustratedGuideTests(unittest.TestCase):
+    def test_command_passes_the_pinned_guide_capture_for_new_editions_only(self):
+        import tempfile
+        from pathlib import Path
+        from unittest.mock import patch
+        from distribution import illustrated_guides as guides
+
+        with tempfile.TemporaryDirectory() as work, patch.object(
+                guides, 'render_current_guides', return_value=[]) as render, patch('sys.stdout'), patch('sys.stderr'):
+            notes = Path(work) / 'notes.json'
+            notes.write_text('{"location_notes":["one", "two"]}')
+            self.assertEqual(guides.read_location_notes(notes), ['one', 'two'])
+            notes.write_text('["one", "two"]')
+            self.assertEqual(guides.read_location_notes(notes), ['one', 'two'])
+            contract = Path(work) / 'release.json'
+            contract.write_text('{"version":"1.3.5"}')
+            args = ['--candidate', str(contract), '--retail', str(contract), '--charmap', 'charmap.txt',
+                    '--contract', str(contract), '--output', str(Path(work) / 'out')]
+            self.assertEqual(guides.main(args + ['--guide-image', 'guide-EN.png',
+                                                 '--guide-sha256', 'a' * 64]), 0)
+            self.assertEqual(render.call_args.kwargs['guide_image'], Path('guide-EN.png'))
+            self.assertEqual(render.call_args.kwargs['guide_sha256'], 'a' * 64)
+            render.reset_mock()
+            for incomplete in ([], ['--guide-image', 'guide-EN.png'], ['--guide-sha256', 'a' * 64]):
+                with self.subTest(incomplete=incomplete), self.assertRaises(SystemExit):
+                    guides.main(args + incomplete)
+            render.assert_not_called()
+            contract.write_text('{"version":"1.3.4"}')
+            self.assertEqual(guides.main(args), 0)
+            self.assertIsNone(render.call_args.kwargs['guide_image'])
+            self.assertIsNone(render.call_args.kwargs['guide_sha256'])
+
     def test_move_changes_keep_multiple_same_level_moves_and_removals(self):
         self.assertIsNotNone(learnset_edits, 'compact guide formatter is missing')
         edits = learnset_edits([(1, 10), (3, 20), (7, 30)],

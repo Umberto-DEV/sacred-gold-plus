@@ -1,19 +1,19 @@
 # Illustrated player guides
 
-Current 1.3.4 English gameplay guides use the original manuals' embedded lettering
+Current 1.3.5 English gameplay guides use the original manuals' embedded lettering
 and illustrations. Original files remain separately available for future edits.
 Installation and news PDFs stay inside each language folder of the player ZIP.
 
 | Current guide | Contents |
 | --- | --- |
-| [Pokemon Changes](current/Pokemon-Changes-1.3.4-EN.pdf) | Compact type, ability, stat and level-up changes |
-| [Pokemon Locations](current/Pokemon-Locations-1.3.4-EN.pdf) | Original illustrated area lists with current fishing corrections |
-| [Evolution Changes](current/Evolutions-1.3.4-EN.pdf) | Current altered evolution methods and conditions |
-| [Important Item Locations](current/Items-TMs-1.3.4-EN.pdf) | Current TMs, evolution items and other important items |
-| [Special Event Guide](current/Special-Events-1.3.4-EN.pdf) | Current instructions and the original illustrated walkthrough |
-| [Move Changes](current/Move-Changes-1.3.4-EN.pdf) | All 52 changed moves, including types, power, accuracy, PP and effects |
-| [Trainer Teams](current/Trainers-1.3.4-EN.pdf) | Base and optional Plus levels, items and moves |
-| [Game Guide](current/Game-Guide-1.3.4-EN.pdf) | Current controls, settings and training features |
+| [Pokemon Changes](current/Pokemon-Changes-1.3.5-EN.pdf) | Compact type, ability, stat and level-up changes |
+| [Pokemon Locations](current/Pokemon-Locations-1.3.5-EN.pdf) | Original illustrated area lists with current fishing corrections |
+| [Evolution Changes](current/Evolutions-1.3.5-EN.pdf) | Current altered evolution methods and conditions |
+| [Important Item Locations](current/Items-TMs-1.3.5-EN.pdf) | Current TMs, evolution items and other important items |
+| [Special Event Guide](current/Special-Events-1.3.5-EN.pdf) | Current instructions and the original illustrated walkthrough |
+| [Move Changes](current/Move-Changes-1.3.5-EN.pdf) | All 52 changed moves, including types, power, accuracy, PP and effects |
+| [Trainer Teams](current/Trainers-1.3.5-EN.pdf) | Base and optional Plus levels, items and moves |
+| [Game Guide](current/Game-Guide-1.3.5-EN.pdf) | Current controls, settings and training features |
 
 Magical Leaf is Ice-type in the actual game. The move guide explains this and
 other inherited and later changes. It reports the actual values, including
@@ -44,32 +44,32 @@ subsets in memory; no replacement font or separate font download is distributed.
 
 ## Maintain the documents
 
-[`illustrated_guides.py`](../source/distribution/illustrated_guides.py) reads
-authenticated current and retail inputs in memory. Original PDF inputs and
-current generated PDFs are versioned here for direct reading on GitHub.
-[`catalogue.json`](catalogue.json) pins each admitted PDF by size and SHA-256;
-the public-file check still refuses arbitrary binary files.
-
-After reviewing new PDFs, update the catalogue and the explicit
-[1.3.4 package contract](../source/distribution/release-1.3.4.json), then use the
-[versioned packager](../source/distribution/README.md#134-single-download) to
-compose the single ZIP. The seeded 1.3.2 workspace remains historical. Technical
-validation records exact candidate identities and coverage separately.
-
-Regenerate into a new directory from your own exact current English game and
-unmodified retail baseline:
+To reproduce the eight English guides for 1.3.5, run
+[`illustrated_guides.py`](../source/distribution/illustrated_guides.py) from the
+repository root. Supply your English 1.3.5 game, your unmodified HeartGold
+(USA, Rev. 0) ROM and the pokeheartgold character map. Choose a new output
+directory. The [English Guide screenshot](../images/guide-EN.png) and the
+[location notes](../source/distribution/documentation-1.3.2.json) are in the
+repository.
 
 ```sh
 PYTHONPATH=source .venv/bin/python source/distribution/illustrated_guides.py \
-  --candidate /path/to/current-EN.nds --retail /path/to/retail-EN.nds \
+  --candidate /path/to/1.3.5-EN.nds --retail /path/to/HeartGold-USA.nds \
   --charmap /path/to/pokeheartgold/charmap.txt \
-  --contract source/distribution/release-1.3.4.json \
+  --contract source/distribution/release-1.3.5.json \
+  --guide-image images/guide-EN.png \
+  --guide-sha256 4571dcd7f3bbadcb845ee5a6b92926c5444839204497c8e7a835e6b9234644ef \
   --location-notes source/distribution/documentation-1.3.2.json \
   --output /path/to/new-guide-candidate
 ```
 
-The command authenticates the game and all five original PDFs before writing.
-The [1.3.4 package contract](../source/distribution/release-1.3.4.json) records
-the exact game and output identities. The location notes remain the unchanged
-content from the historical illustrated-document contract. Older versioned PDFs
-retain their original catalogue pins; the links above select the current edition.
+The command verifies both ROMs, the screenshot and the five original manuals
+before writing. Compare the eight filenames, byte counts and SHA-256 values it
+prints with `shared_documents` in the
+[1.3.5 package contract](../source/distribution/release-1.3.5.json).
+For editions through 1.3.4, use the matching contract and omit both
+`--guide-image` and `--guide-sha256` to retain the historical screenshot.
+
+For a new release, review the generated files, update the
+[PDF catalogue](catalogue.json) and follow the
+[packaging procedure](../source/distribution/README.md#prepare-a-successor).

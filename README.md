@@ -2,18 +2,19 @@
 
 **Explore Johto and Kanto with new ways to train, hunt and manage your Pokémon.**
 
-**Release 1.3.4** · **English, Italian, French, Spanish and German** · [GPL-3.0-or-later](LICENSE) for this project's own tools and sources
+**Release 1.3.5** · **English, Italian, French, Spanish and German** · [GPL-3.0-or-later](LICENSE) for this project's own tools and sources
 
 An independent fan continuation of **Drayano's Sacred Gold** and **NefariousnessNo3436's Sacred Gold Plus** for Nintendo DS. Fairy typing, additional Fairy moves and the wider outdoor camera come from the original Plus project. This continuation adds native game tools, Italian/French/Spanish/German localization, adjustable settings and targeted repairs.
 
 This is a **patch** for your own HeartGold cartridge backup. No ROM, save, BIOS or emulator is included.
 
-Version 1.3.4 fixes the freeze when selecting an item to sell at a Poké Mart.
-The correction applies to all five language editions. [Market fix and validation](BUG-FIXES-1.3.4.md)
+[Version 1.3.5](CHANGELOG.md#135) speeds up menu navigation, reduces memory
+use in Options and the Guide, and fixes Bag sorting and fishing. Look for
+moving foam on Cherrygrove City's west beach.
 
 ## Download
 
-[**Download Sacred Gold Plus 1.3.4 — all five languages**](https://github.com/Umberto-DEV/sacred-gold-plus/releases/download/1.3.4/Sacred-Gold-Plus-1.3.4.zip)
+[**Download Sacred Gold Plus 1.3.5 — all five languages**](https://github.com/Umberto-DEV/sacred-gold-plus/releases/download/1.3.5/Sacred-Gold-Plus-1.3.5.zip)
 
 Extract the single ZIP and read `START-HERE.txt`. Choose your language folder:
 
@@ -25,21 +26,23 @@ Extract the single ZIP and read `START-HERE.txt`. Choose your language folder:
 | Español (España) | `ES-Espanol` |
 | Deutsch | `DE-Deutsch` |
 
-Open `Installation-1.3.4-<language>.pdf` directly inside that folder for the
-illustrated Windows/macOS walkthrough, links and file checks.
-`Whats-New-1.3.4-<language>.pdf` is beside it. Each folder contains one
-`Patch/Sacred-Gold-Plus-1.3.4-<language>.xdelta` for the supported original
-HeartGold ROM of the same language, localized `Cheats` and complete credits/licenses.
+**First installation** requires the same unmodified **HeartGold USA (Rev. 0)**
+backup for all five languages. The folder you choose sets the game language.
+Open `Installation-1.3.5-<language>.pdf` for the illustrated Windows and macOS
+instructions. Each folder includes `Patch/Sacred-Gold-Plus-1.3.5-<language>.xdelta`,
+the localized `Whats-New` PDF, optional cheats, credits and licenses.
+
 Apply the patch to a separate file with [Rom Patcher JS](https://www.marcrobledo.com/RomPatcher.js/),
 leave **Fix ROM checksum** off, and verify the full source/target SHA-256 from
 the installation PDF. `Originals` contains eight current English gameplay guides,
 including the complete move-change reference. [Read the illustrated guides on GitHub](guides/README.md).
 
-**Updating an existing Plus ROM?** The same ZIP includes `Optional-Updaters`.
-Its localized `README-Updater.txt` tables identify all 45 recognized sources,
-including original Plus 1.03, both published sets of 1.3.2 targets and all five 1.3.3 editions. Choose your current
-language and one patch matching the complete input hash. All 225 routes produce
-the same five 1.3.4 targets. Unknown or altered ROMs are not admitted.
+**Updating an existing Plus ROM?** Use your installed Plus game directly.
+The same ZIP includes `Optional-Updaters`.
+Its localized `README-Updater.txt` tables identify all 46 recognized sources,
+including original Plus 1.03, both published sets of 1.3.2 targets and all five 1.3.4 editions. Choose your current
+language and one patch matching the complete input hash. All 230 routes produce
+the same five 1.3.5 targets. Unknown or altered ROMs are not admitted.
 
 Before updating, SAVE in-game, close the emulator, locate and back up the actual
 raw `.sav` and installed ROM. Validate the successor on a separate save copy
@@ -48,7 +51,7 @@ retaining its language, filename/path and emulator association. Keep the current
 personal save in its original location. The clean-ROM patch also reconstructs
 the same successor without using an older installed ROM as input.
 
-[Release page](https://github.com/Umberto-DEV/sacred-gold-plus/releases/tag/1.3.4).
+[Release page](https://github.com/Umberto-DEV/sacred-gold-plus/releases/tag/1.3.5).
 `Developer-Inputs` preserves the source tools' four authenticated historical
 inputs inside this same ZIP. Project source is on GitHub; its automatic source
 archives are for developers. No ROM, save, BIOS or emulator is included.
@@ -112,10 +115,7 @@ Version 1.3.2 adds French, German and Spanish alongside English and Italian, wit
 
 ## Screenshots
 
-**1.3.5 development preview.** These [in-game captures](images/captures.json)
-show both screens. The candidate reduces repeated Bag reads, corrects the
-Wi-Fi display for some older saves and adds moving foam along Cherrygrove
-City's west beach. The download above remains the published 1.3.4 release.
+[In-game captures](images/captures.json) from 1.3.5.
 
 | English | Italiano |
 | --- | --- |
@@ -125,7 +125,7 @@ City's west beach. The download above remains the published 1.3.4 release.
 ## Install or update
 
 1. **Extract the multilingual ZIP**, open your language folder and read its installation PDF. Match your own supported `.nds` against the complete source SHA-256.
-2. **Choose one patch.** For a clean HeartGold copy, use the patch in the matching language folder. For an existing Plus installation, use the table in `Optional-Updaters` to match its full source hash and keep its current language.
+2. **Choose one patch.** For a first installation, choose the language you want and apply its patch to your unmodified HeartGold USA (Rev. 0) backup. For an existing Plus installation, use the table in `Optional-Updaters` to match its full source hash and keep its current language.
 3. Open [Rom Patcher JS](https://www.marcrobledo.com/RomPatcher.js/), select the checked `.nds` as **ROM file** and the matching `.xdelta` as **Patch file**. Leave **Fix ROM checksum** off, apply to a new file and verify the target SHA-256 in the installation PDF before installing it.
 
 **Updating an existing adventure:** save in-game, close the emulator completely and find its actual current save folder. Back up both the installed ROM and current raw `.sav`. Keep the same language, ROM filename/path and emulator association. First test the verified successor with a separate copy of your save: **Continue → check progress, Pokémon, Bag and Plus settings → in-game SAVE → close fully → cold start → Continue**. Then replace only the installed ROM; retain your current personal save and its original location. A temporary test save must never replace it.

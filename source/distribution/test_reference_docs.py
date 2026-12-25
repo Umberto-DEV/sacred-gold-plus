@@ -66,11 +66,14 @@ class ReferenceDocumentTests(unittest.TestCase):
             self.assertIn('225', words['d:walk:download'])
             self.assertIn('45', words['d:label:updater_intro'])
 
-    def test_135_manuals_count_five_more_bases_and_do_not_repeat_market_news(self):
-        for locale in docs.CLEAN_IDS:
+    def test_135_manuals_count_one_retail_and_all_plus_sources(self):
+        for locale in docs.LOCALES:
             words = docs.load_player_documents(locale, combined=True, version='1.3.5')
-            self.assertIn('250', words['d:walk:download'])
-            self.assertIn('50', words['d:label:updater_intro'])
+            self.assertIn('230', words['d:walk:download'])
+            self.assertIn('46', words['d:label:updater_intro'])
+            for key in ('d:walk:download', 'd:install:2', 'd:news:31', 'd:label:language_selector'):
+                self.assertIn('USA', words[key])
+            self.assertIn('README-Updater.txt', words['d:walk:select'])
             self.assertNotIn('1.3.4', ' '.join(words.values()))
             self.assertNotIn('sale prompt', words['d:news:1'])
             self.assertIn('34', words['d:news:1'])
@@ -78,6 +81,42 @@ class ReferenceDocumentTests(unittest.TestCase):
             self.assertNotIn('BUG-FIXES-1.3.5.md', ' '.join(words.values()))
             self.assertIn('/CHANGELOG.md', words['d:news:42'])
             self.assertIn('/source/docs/known-bugs-hgss.md', words['d:news:42'])
+
+    def test_135_installers_authenticate_the_us_rom_for_every_output_language(self):
+        from pypdf import PdfReader
+        clean, plus = b'us', b'plus'
+        sources = [dict(id=key, label=key, bytes=len(raw), sha256=hashlib.sha256(raw).hexdigest())
+                   for key, raw in [('clean-us', clean), ('plus-1.3.4-it', plus)]]
+        with tempfile.TemporaryDirectory() as work:
+            for locale in docs.LOCALES:
+                with self.subTest(locale=locale):
+                    game = locale.encode()
+                    target = dict(name=f'Sacred Gold Plus 1.3.5 {locale}.nds', bytes=len(game),
+                                  sha256=hashlib.sha256(game).hexdigest())
+                    cfg = dict(version='1.3.5', package_revision='r1', sources=sources,
+                               targets={locale: target}, locales={locale: dict(folder=locale+'-test')},
+                               routes_by_target={locale: [row['id'] for row in sources]})
+                    output = Path(work) / locale
+                    with self.assertRaisesRegex(ValueError, 'matching clean retail'):
+                        docs.render_player_documents(locale, game, plus, None, cfg, output)
+                    installation, news = docs.render_player_documents(locale, game, clean, None, cfg, output)
+                    pages = [''.join(page.extract_text().split()) for page in PdfReader(installation).pages]
+                    self.assertEqual(len(pages), 7)
+                    self.assertIn('USA', pages[0])
+                    self.assertIn(sources[0]['sha256'], pages[2])
+                    self.assertIn(f'Patch/Sacred-Gold-Plus-1.3.5-{locale}.xdelta', pages[2])
+                    self.assertIn(f'Optional-Updaters/{locale}-test/README-Updater.txt', pages[2])
+                    self.assertIn(target['sha256'], pages[4])
+                    self.assertIn('USA', ''.join(page.extract_text() for page in PdfReader(news).pages))
+
+    def test_134_player_pdfs_still_match_all_ten_published_digests(self):
+        cfg = json.loads(Path(__file__).with_name('release-1.3.4.json').read_text())
+        with tempfile.TemporaryDirectory() as work:
+            for locale, info in cfg['locales'].items():
+                with self.subTest(locale=locale):
+                    paths = docs.render_facts(locale, None, None, cfg, Path(work) / locale, _player_package=True)
+                    self.assertEqual({p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in paths},
+                                     {row['name']: row['sha256'] for row in info['documents']})
 
     def test_135_player_news_identifies_the_shore_and_wifi_profiles(self):
         labels = {

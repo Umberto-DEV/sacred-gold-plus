@@ -85,7 +85,8 @@ jobs:
         # SGP_CI=1 makes a missing ARM compiler a failure rather than a skip.
         env:
           SGP_CI: '1'
-        run: python source/run_tests.py --json class-a-results.json
+        # Limit concurrency to two independent host suites. Private-input checks stay serial.
+        run: python source/run_tests.py --jobs 2 --json class-a-results.json
 
       - name: Upload the test counts
         if: always()

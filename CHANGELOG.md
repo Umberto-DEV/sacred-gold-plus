@@ -1,6 +1,12 @@
 # What changed
 
-## 1.3.5 development candidate
+## 1.3.5
+
+- Start any of the five language editions from a single unmodified HeartGold
+  USA (Rev. 0) backup. The language folder determines the result.
+- Update directly from any of the 45 supported Plus images. Match your
+  installed game's SHA-256 in `Optional-Updaters`, back up your ROM and
+  save, then use one patch. The save format is unchanged.
 
 - Restyle Options and Guide with a shared blue frame, highlighted choices and
   the native font. Keep the existing controls, settings and lower-screen artwork.

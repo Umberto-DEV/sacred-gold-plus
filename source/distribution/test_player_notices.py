@@ -70,6 +70,18 @@ class PlayerNoticesTests(unittest.TestCase):
         self.assertNotIn('Documents/', text)
         self.assertNotIn('.json', text)
 
+    def test_single_us_retail_starting_point_applies_only_to_new_releases(self):
+        old = notices.start_here_combined('1.3.4', FOLDERS).decode()
+        self.assertIn('ROM italiana di HeartGold', old)
+        text = notices.start_here_combined('1.3.5', FOLDERS).decode()
+        self.assertEqual(text.count('USA'), 5)
+        self.assertEqual(text.count('.sav'), 5)
+        for locale, folder in FOLDERS.items():
+            with self.subTest(locale=locale):
+                self.assertIn(f'{folder}/Installation-1.3.5-{locale}.pdf', text)
+                self.assertIn(f'{folder}/Patch/', text)
+                self.assertIn(f'Optional-Updaters/{folder}/README-Updater.txt', text)
+
     def test_entry_point_rejects_missing_locales_and_path_or_line_injection(self):
         cases = [dict(FOLDERS), dict(FOLDERS), dict(FOLDERS)]
         cases[0].pop('DE')
