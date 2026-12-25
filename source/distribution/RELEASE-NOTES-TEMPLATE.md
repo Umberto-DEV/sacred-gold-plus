@@ -6,42 +6,55 @@ Available in **English, Italian, French, Spanish and German**.
 
 [**Download Sacred Gold Plus {{VERSION}} — all five languages**](https://github.com/Umberto-DEV/sacred-gold-plus/releases/download/{{RELEASE_TAG}}/Sacred-Gold-Plus-{{VERSION}}.zip)
 
-**Windows and Mac:** extract the single ZIP, open **Sacred Gold Plus {{VERSION}}**
-and read **START-HERE.txt**. Choose **EN-English**, **IT-Italiano**, **FR-Francais**,
-**ES-Espanol** or **DE-Deutsch**. Open the illustrated
-**Installation-{{VERSION}}-<language>.pdf** in that folder; the localized
-**Whats-New** PDF is beside it. Each language keeps one clean-ROM patch,
-localized optional cheats and complete credits/licenses. **Originals** contains
-the eight shared English gameplay guides, including one Game Guide and Move Changes.
+Extract the ZIP on Windows or Mac. Open `Sacred Gold Plus {{VERSION}}` and
+read `START-HERE.txt`. The folder you choose sets the language of the game.
+Each folder includes an illustrated installation guide and a localized
+**Whats-New** PDF.
 
-**New installation** requires your own unmodified **HeartGold USA (Rev. 0)**
-backup for every language. Choose the folder for the language you want to play.
-Check the full source SHA-256 against the PDF and apply
-**Patch/Sacred-Gold-Plus-{{VERSION}}-<language>.xdelta** to a separate file with
-[Rom Patcher JS](https://www.marcrobledo.com/RomPatcher.js/), leave **Fix ROM checksum**
-off and verify the target SHA-256.
+**First installation**
 
-**Updating Plus** only requires your existing supported Plus ROM. Open
-**Optional-Updaters** in this ZIP. Its localized
-**README-Updater.txt** tables cover all **{{ROUTES}} direct routes from {{SOURCES}} recognized
-sources**. These include HeartGold USA, original Plus 1.03, the original and corrected 1.3.2 installations, and
-all five published {{PREVIOUS_VERSION}} editions. Use one
-patch matching your full source hash and current language. Older games are
-input identities; every route produces a current {{VERSION}} target.
+Use your own unmodified **Pokémon HeartGold USA (Rev. 0)** backup for all five
+languages. Check its SHA-256 against Reference A in the guide. Open the
+`Patch` folder for the language you want and select the file in the last column.
 
-SAVE in-game, close the emulator, find the actual raw `.sav`, and back up that
-save and the installed ROM. Validate the successor on a separate save copy with
-**Continue → check progress, Pokémon, Bag and settings → in-game SAVE → close →
-cold start → Continue**. Replace only the installed ROM, keeping its language,
-filename/path and emulator association. Keep your current personal save in place.
+| Language folder | Installation guide | First installation patch |
+| --- | --- | --- |
+| EN-English | `Installation-{{VERSION}}-EN.pdf` | `Sacred-Gold-Plus-{{VERSION}}-EN.xdelta` |
+| IT-Italiano | `Installation-{{VERSION}}-IT.pdf` | `Sacred-Gold-Plus-{{VERSION}}-IT.xdelta` |
+| FR-Francais | `Installation-{{VERSION}}-FR.pdf` | `Sacred-Gold-Plus-{{VERSION}}-FR.xdelta` |
+| ES-Espanol | `Installation-{{VERSION}}-ES.pdf` | `Sacred-Gold-Plus-{{VERSION}}-ES.xdelta` |
+| DE-Deutsch | `Installation-{{VERSION}}-DE.pdf` | `Sacred-Gold-Plus-{{VERSION}}-DE.xdelta` |
 
-Cheat files are optional, localized and bound to each exact target; read their
-**README.txt** and leave them disabled unless needed. Native features need no
-cheats. The complete original English GPLv3 and localized explanations remain
-included. **Developer-Inputs** preserves the four authenticated historical
-build inputs inside the same download. [Source and build instructions](https://github.com/Umberto-DEV/sacred-gold-plus/tree/{{RELEASE_TAG}}/source)
-are on GitHub; automatic source archives are for developers. No ROM, save, BIOS
-or emulator is included.
+**Already playing Plus?**
+
+1. Save in-game and close the emulator. Find the active `.sav` and back up both the save and the installed ROM.
+2. Use your existing Plus ROM directly. You can update any of the **{{PLUS_SOURCES}} supported Plus ROMs** without a clean HeartGold backup or an intermediate installation.
+3. In `Optional-Updaters`, open the folder for your current language and read `README-Updater.txt`. For Italian, open `Optional-Updaters/IT-Italiano/README-Updater.txt`.
+4. Match the full SHA-256 of your installed ROM to one row. Use only the patch named in that row. If there is no match, stop and check the file.
+
+**Apply one patch**
+
+In [Rom Patcher JS](https://www.marcrobledo.com/RomPatcher.js/), select your
+starting `.nds` as **ROM file** and the chosen `.xdelta` as **Patch file**.
+Leave **Fix ROM checksum** off. Save the result to a separate file and
+compare its full SHA-256 with Reference B in the installation guide.
+
+**Keep your progress** when updating. Test the new game file on a copy of
+your save. Choose **Continue**, check your progress, Pokémon, Bag and Plus
+settings, then **SAVE** in-game. Close the emulator, reopen it and choose
+**Continue** again. Once that works, replace only the installed ROM.
+Keep its filename, path and emulator association. Leave your personal save
+in place.
+
+The ZIP covers **{{ROUTES}} direct routes from {{SOURCES}} recognized sources**,
+including HeartGold USA, original Plus 1.03, both 1.3.2 editions and
+all five published {{PREVIOUS_VERSION}} editions. `Originals` contains eight English
+gameplay guides. Each language includes credits, licenses and optional
+cheats with their own `README.txt`. The ZIP contains no ROM, save, BIOS or emulator.
+
+[Source and build instructions](https://github.com/Umberto-DEV/sacred-gold-plus/tree/{{RELEASE_TAG}}/source)
+cover the four files in `Developer-Inputs`. Players only need the multilingual
+ZIP linked above.
 
 ## Game features
 
@@ -51,8 +64,9 @@ or emulator is included.
 - **Grouped settings:** open Options and use L/R to jump between Game, Plus and Shiny. Press Y for help and X to apply. Manage difficulty, wild levels, Pokémon motion, NPC smoothing, Wi-Fi connection slot selection and shiny profiles. Apply confirms Plus edits; cancelling retains the previous settings.
 - **Classic HeartGold camera in 52 interiors and caves:** paths and objects are easier to see in the affected maps, while the wider Plus camera remains outdoors.
 - **Optional Pokémon motion in battle:** both sides can move while waiting for an action and during menu selection. It uses the existing sprites and yields to the game's move, entrance and fainting animations.
-- **Smoother town loading and quicker battle menus:** NPC loading is spread out when entering or leaving towns, and the Bag and party menus reuse data already loaded for the battle.
-- The field menus reuse lettering and archive data when you reopen them. On the west beach in Cherrygrove City, two trails of foam follow the waves as they break and recede.
+- **The Bag, Options and Guide respond sooner.** Field menus reuse data when you reopen them. Movement is smoother in northern Goldenrod City and at the Route 34 crossing.
+- **Sorted pockets stay in order** when you pick up TMs and Berries. Items in the extra Bag slots carry over from earlier Plus saves.
+- **Location signs slide into view** as you enter a new area. On the west beach in Cherrygrove City, two trails of foam follow the waves as they break and recede.
 - **Expanded Bag and consecutive Rare Candy use:** 252 slots in the main pocket, expanded capacity in the other pockets, and a party menu that stays open after using a Rare Candy. Evolution and move-learning prompts follow the normal game flow.
 - **Text and gameplay corrections:** over 200 English/Italian text fixes, Pokédex search repairs, corrected move names and dialogue, and fixes for item pickups, Bag handling and battle sprite copies.
 
@@ -67,7 +81,7 @@ I’m a junior developer at a software company, with a solid working knowledge o
 They assist with coding, exploratory and structural audits, debugging, testing and security work across this project and my melonDS forks.
 The ideas for my additions came from me; I guided implementation, defined most tests and measurements before, during and after changes, and retained the final say.
 
-I use melonDS to test the game. Results for each build and the limits of each test are recorded in the [changelog](https://github.com/Umberto-DEV/sacred-gold-plus/blob/{{RELEASE_TAG}}/CHANGELOG.md). Community reports are welcome, especially from original hardware.
+I use melonDS to test the game. See the [full changelog](https://github.com/Umberto-DEV/sacred-gold-plus/blob/{{RELEASE_TAG}}/CHANGELOG.md) and [performance and save compatibility results](https://github.com/Umberto-DEV/sacred-gold-plus/blob/{{RELEASE_TAG}}/source/docs/validation/candidate-{{VERSION}}.md) for this release. Community reports are welcome, especially from original hardware.
 
 ## Screenshots
 

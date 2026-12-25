@@ -35,6 +35,13 @@ class PrepareReleaseTests(unittest.TestCase):
         notes = prepare.release_notes('1.3.5')
         self.assertIn('230 direct routes from 46 recognized', notes)
         self.assertIn('HeartGold USA', notes)
+        self.assertNotIn('<language>', notes)  # GitHub strips this as an HTML tag.
+        for locale in pack.MULTILINGUAL_LOCALES:
+            self.assertIn(f'`Installation-1.3.5-{locale}.pdf`', notes)
+            self.assertIn(f'`{player_package.primary_patch_name(locale, "1.3.5")}`', notes)
+        self.assertIn('Optional-Updaters/IT-Italiano/README-Updater.txt', notes)
+        self.assertIn('45 supported Plus', notes)
+        self.assertIn('/blob/1.3.5/source/docs/validation/candidate-1.3.5.md', notes)
         self.assertNotIn('of the same language', notes.replace('\n', ' '))
         self.assertIn('all five published 1.3.4 editions', notes)
         self.assertIn('download/1.3.5/Sacred-Gold-Plus-1.3.5.zip', notes)
@@ -42,6 +49,15 @@ class PrepareReleaseTests(unittest.TestCase):
         self.assertNotIn('{{', notes)
         self.assertNotIn('press SELECT in Options', notes)
         self.assertTrue(notes.rstrip().endswith('Some bugs fixed.'))
+
+    def test_notes_refuse_hidden_or_missing_filenames(self):
+        template = (pack.HERE / 'RELEASE-NOTES-TEMPLATE.md').read_text()
+        for bad in ('<language>', 'XX'):
+            with self.subTest(bad=bad), mock.patch.object(pack, 'HERE', self.root):
+                (self.root / 'RELEASE-NOTES-TEMPLATE.md').write_text(
+                    template.replace('-FR.pdf', '-' + bad + '.pdf'))
+                with self.assertRaises(ValueError):
+                    prepare.release_notes('1.3.5')
 
     def test_derivation_preserves_old_sources_and_adds_every_134_target_once(self):
         before = pack.config(pack.HERE / 'release-1.3.4.json')

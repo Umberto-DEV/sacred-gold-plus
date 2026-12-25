@@ -47,12 +47,18 @@ def release_notes(version):
     sources, routes = publication_counts(version)
     base = 'https://github.com/Umberto-DEV/sacred-gold-plus/raw/refs/tags'
     values = dict(VERSION=version, RELEASE_TAG=version, IMAGE_BASE_URL=f'{base}/{version}/images',
-                  PREVIOUS_VERSION=R1[R1.index(version) - 1], SOURCES=sources, ROUTES=routes)
+                  PREVIOUS_VERSION=R1[R1.index(version) - 1], SOURCES=sources, ROUTES=routes,
+                  PLUS_SOURCES=sources - len(set(primary_sources(version).values())))
     text = (pack.HERE / 'RELEASE-NOTES-TEMPLATE.md').read_text(encoding='utf-8')
     for key, value in values.items():
         text = text.replace('{{' + key + '}}', str(value))
-    if '{{' in text or '}}' in text or not text.rstrip().endswith('Some bugs fixed.'):
+    if ('{{' in text or '}}' in text or '<language>' in text
+            or not text.rstrip().endswith('Some bugs fixed.')):
         raise ValueError('Release template is incomplete')
+    for locale in primary_sources(version):
+        for name in (f'Installation-{version}-{locale}.pdf', player_package.primary_patch_name(locale, version)):
+            if f'`{name}`' not in text:
+                raise ValueError('Missing literal player filename in release notes: ' + name)
     return text
 
 
