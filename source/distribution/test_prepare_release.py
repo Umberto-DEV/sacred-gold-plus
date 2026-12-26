@@ -50,6 +50,20 @@ class PrepareReleaseTests(unittest.TestCase):
         self.assertNotIn('press SELECT in Options', notes)
         self.assertTrue(notes.rstrip().endswith('Some bugs fixed.'))
 
+    def test_field_changes_belong_to_the_136_package(self):
+        notes = prepare.release_notes('1.3.6')
+        self.assertIn('255 direct routes from 51 recognized', notes)
+        self.assertIn('50 supported Plus', notes)
+        self.assertIn('all five published 1.3.5 editions', notes)
+        self.assertIn('Olivine Lighthouse', notes)
+        self.assertNotIn('Olivine Lighthouse', prepare.release_notes('1.3.5'))
+        for locale in pack.MULTILINGUAL_LOCALES:
+            with self.subTest(locale=locale):
+                words = prepare.reference_docs.load_player_documents(locale, combined=True, version='1.3.6')
+                self.assertIn('1.3.6', words['d:news:1'])
+                self.assertIn('34', words['d:news:1'])
+                self.assertIn('Surf', words['d:news:1'])
+
     def test_notes_refuse_hidden_or_missing_filenames(self):
         template = (pack.HERE / 'RELEASE-NOTES-TEMPLATE.md').read_text()
         for bad in ('<language>', 'XX'):
@@ -146,19 +160,27 @@ class PrepareReleaseTests(unittest.TestCase):
                 guides.guide_capture(*args)
 
     def test_new_zip_reopens_all_230_routes_and_detects_a_changed_asset(self):
+        self._round_trip('1.3.5', 230)
+
+    def test_self_contained_package_has_exactly_five_recovery_members(self):
+        self._round_trip('1.3.6', 255)
+
+    def _round_trip(self, version, routes_expected):
         # Keep the existing two-decoder fixtures, with additional tiny 1.3.3/4 sources.
         fixture = fixtures.PlayerPackageTests()
         cfg, refs, docs, inputs, _, previous, corrected, dev = fixture.fixture_133(self.root)
-        cfg['version'] = '1.3.5'
+        cfg['version'] = version
         paths = json.loads(inputs.read_text())
-        cfg['sources'] = [row for row in cfg['sources'] if row['id'] not in prepare.retired_sources('1.3.5')]
-        for key in prepare.retired_sources('1.3.5'):
+        cfg['sources'] = [row for row in cfg['sources'] if row['id'] not in prepare.retired_sources(version)]
+        for key in prepare.retired_sources(version):
             del paths[key]
             for routes in cfg['routes_by_target'].values():
                 routes.remove(key)
-        pins = {'1.3.5': cfg['targets'], '1.3.4': {}, '1.3.3': {}}
+        older = prepare.R1[:prepare.R1.index(version)]
+        pins = {k: {} for k in older}
+        pins[version] = cfg['targets']
         for locale, row in cfg['locales'].items():
-            for old_version in ('1.3.3', '1.3.4'):
+            for old_version in older:
                 key = f'plus-{old_version}-{locale.lower()}'
                 path = self.root / key
                 path.write_bytes(key.encode())
@@ -170,38 +192,59 @@ class PrepareReleaseTests(unittest.TestCase):
                     routes.append(key)
             for doc in row['documents'] + (cfg['shared_documents'] if locale == 'EN' else []):
                 path = docs / locale / doc['name']
-                doc['name'] = doc['name'].replace('1.3.3', '1.3.5')
+                doc['name'] = doc['name'].replace('1.3.3', version)
                 path.rename(path.with_name(doc['name']))
             row['cheats'] = []
             folder = docs / locale / 'Cheats'
             for ext in ('.xml', '.mch', '.txt'):
-                path = folder / ('README.txt' if ext == '.txt' else f'Sacred-Gold-Plus-1.3.5-{locale}{ext}')
+                path = folder / ('README.txt' if ext == '.txt' else f'Sacred-Gold-Plus-{version}-{locale}{ext}')
                 path.write_bytes(ext.encode())
                 row['cheats'].append(prepare.pin(path))
         (self.root / 'build-inputs.json').write_text(json.dumps({'files': dev}))
         inputs.write_text(json.dumps(paths))
         package = self.root / 'package'
+        real_config = pack.config
+
+        def config(path):
+            if path.name == 'release-1.3.5.json' and version == '1.3.6':
+                return dict(sources=cfg['sources'], targets=pins['1.3.5'])
+            return real_config(path)
+
+        def previous_patch(locale, primary, delta, *args):
+            self.assertEqual(delta, b'bridge')
+            return primary[:6 + primary[5]] + ('plus-1.3.5-' + locale.lower()).encode()
+
         with (contextlib.redirect_stdout(io.StringIO()), fixture.decoders(self.root, cfg),
               mock.patch.object(player_package, 'previous_game_targets', return_value=previous),
               mock.patch.object(player_package, 'corrected_game_targets', return_value=corrected),
               mock.patch.object(player_package, 'published_targets', side_effect=lambda r, v: pins[v]),
               mock.patch.object(player_package, 'developer_input_pins', return_value=dev),
+              mock.patch.object(pack, 'config', side_effect=config),
+              mock.patch.object(prepare.recovery, 'difference', return_value=b'bridge'),
+              mock.patch.object(prepare.recovery, 'recover', side_effect=previous_patch) as recovery,
               mock.patch.object(prepare.download_inputs, 'HERE', self.root)):
             asset = prepare.package(self.root, cfg, SimpleNamespace(
                 inputs=inputs, references=refs, rompatcher=self.root / 'unused'))
             delivery = prepare.download_inputs.load_delivery()
+        self.assertEqual(recovery.call_count, 5 if version == '1.3.6' else 0)
         self.assertEqual(delivery['sha256'], asset['sha256'])
         self.assertEqual(len(delivery['files']), 4)
         path = package / asset['file']
         prepare.audit_archive(path, cfg, asset)
-        self.assertEqual(asset['routes'], 230)
+        self.assertEqual(asset['routes'], routes_expected)
         with zipfile.ZipFile(path) as archive:
             primary = dict.fromkeys(pack.MULTILINGUAL_LOCALES, 'clean-us')
             self.assertEqual(json.loads((package / 'verification.json').read_text())['primary_sources'], primary)
-            manifest = json.loads(archive.read('Sacred Gold Plus 1.3.5/Optional-Updaters/manifest.json'))
+            manifest = json.loads(archive.read(f'Sacred Gold Plus {version}/Optional-Updaters/manifest.json'))
             self.assertEqual(manifest['primary_sources'], primary)
             damaged = {name: archive.read(name) for name in archive.namelist()}
-        damaged['Sacred Gold Plus 1.3.5/SHA256SUMS'] = b'wrong checksums'
+        if version == '1.3.6':
+            self.assertEqual(len(damaged), 341)
+            extra = self.root / 'extra.zip'
+            pack.write_zip(extra, {**damaged, 'Sacred Gold Plus 1.3.6/Developer-Recovery/unused.txt': b'bad'})
+            with self.assertRaisesRegex(ValueError, 'layout'):
+                prepare.audit_archive(extra, cfg, dict(asset, **prepare.pin(extra), members=len(damaged) + 1))
+        damaged[f'Sacred Gold Plus {version}/SHA256SUMS'] = b'wrong checksums'
         other = self.root / 'damaged.zip'
         pack.write_zip(other, damaged)
         with self.assertRaisesRegex(ValueError, 'checksum'):

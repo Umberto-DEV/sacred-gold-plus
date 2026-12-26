@@ -1,5 +1,39 @@
 # What changed
 
+## 1.3.6
+
+The five language editions use HeartGold USA (Rev. 0) as their common
+starting point. See the [validation report](source/docs/validation/candidate-1.3.6.md)
+for test conditions and limits.
+
+- Skip the repeated sprite-table scan for Shellder and Cloyster poses.
+  The Fuchsia City crowd keeps the same positions, art and interactions.
+  The Italian test route used about 2.8% fewer emulated ARM9 cycles
+  during movement. A timed turn can fall on a different step when a
+  brief pause disappears.
+- Recover the five build inputs from the 1.3.6 ZIP and an unmodified
+  HeartGold USA (Rev. 0) backup.
+- Start loading the next pair of terrain cells two tiles earlier when
+  heading north. On that approach, bind textures and initialize the
+  model in one update, then read the collision header and body in two
+  requests. Keep the four original cells on entry and the usual loading
+  schedule in the other three directions. In an earlier test of this
+  loader on the Android core,
+  the dark edge disappeared north of the Day Care. Two additional
+  one-frame waits remained. The southbound route kept the six dark
+  pixels at the lower edge seen in 1.3.5 for two frames.
+- Adjust the Plus camera in the Goldenrod Department Store basement,
+  the Tunnel warehouse and on floors 3 and 4 of the Olivine Lighthouse.
+- Give the following Pokémon room to approach the water during Surf. Recall
+  it when the side route is blocked. Align the trainer with the active
+  camera during field moves and the landing after Fly.
+- Preserve field graphics, animation assets, scenery, Safari Zone
+  objects and messages from 1.3.5. Recalculate the menu loader checksum
+  after the field overlay changes size.
+- Keep the existing save layout, movement speeds and button mapping.
+  A direction held for just one frame can fall between input reads
+  at different times in the two versions.
+
 ## 1.3.5
 
 - Start any of the five language editions from a single unmodified HeartGold

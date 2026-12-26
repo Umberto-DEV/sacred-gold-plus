@@ -12,11 +12,12 @@ import tempfile
 import zipfile
 
 if __package__:
-    from . import download_inputs, pack
+    from . import download_inputs, pack, recovery
     from .release_series import R1, STAGED, predecessor
 else:
     import download_inputs
     import pack
+    import recovery
     from release_series import R1, STAGED, predecessor
 
 
@@ -70,7 +71,27 @@ def archive_pin(version, previous):
     return dict(version=previous, bytes=delivery['bytes'], sha256=delivery['sha256'])
 
 
+def replay_sources(cfg):
+    """Only inputs predating 1.3.5 may come from the already published package."""
+    return {s['id'] for s in cfg['sources'] if s['id'].startswith('plus-')
+            and not s['id'].startswith('plus-1.3.5-')}
+
+
 def verification(cfg, paths):
+    if 'published-package' in paths:
+        present = {'clean-us', 'published-package'}
+        for locale in pack.MULTILINGUAL_LOCALES:
+            present.update(('target-' + locale, 'plus-1.3.5-' + locale.lower()))
+        if cfg['version'] != recovery.VERSION or set(paths) != present:
+            raise ValueError('Replay needs the published ZIP, USA and both five-language sets')
+        delivery = download_inputs.load_delivery()
+        if not delivery['url'].endswith('/1.3.6/Sacred-Gold-Plus-1.3.6.zip'):
+            raise ValueError('Missing published 1.3.6 delivery')
+        pack.verify_file(paths['published-package'], delivery)
+        released = pack.config(pack.HERE / 'release-1.3.6.json')
+        if any(cfg[key] != released[key] for key in ('version', 'targets', 'sources', 'routes_by_target')):
+            raise ValueError('Replay differs from the published update graph')
+        return released.get('composed_updaters')
     if 'previous-package' not in paths:
         return None
     if cfg['version'] not in STAGED:
@@ -145,8 +166,28 @@ def previous_delta(archive, old, source, locale):
     return raw
 
 
+def replay_routes(cfg, paths, work, snapshot, node, xdelta):
+    """Authenticate published bytes independently of each projection's known ranges."""
+    sources = {row['id']: row for row in cfg['sources']}
+    verified = {}
+    with zipfile.ZipFile(paths['published-package']) as archive, tempfile.TemporaryDirectory(dir=work) as tmp:
+        recovery.check_layout(archive, cfg)
+        patch = Path(tmp) / 'published.xdelta'
+        for key in sorted(replay_sources(cfg)):
+            for locale, target in cfg['targets'].items():
+                raw = previous_delta(archive, cfg, sources[key], locale)
+                patch.write_bytes(raw)
+                with probes(patch, paths['target-' + locale], sources[key]['bytes'], work, xdelta) as pair:
+                    for probe in pair:
+                        pack.verify_delta(patch, probe, pack.digest(probe), target, work, snapshot, node, xdelta)
+                verified[key, locale] = raw
+    return verified
+
+
 def verified_routes(cfg, paths, work, snapshot, node, xdelta):
     """Return composed patches and their already tested intermediate routes."""
+    if 'published-package' in paths:
+        return replay_routes(cfg, paths, work, snapshot, node, xdelta)
     receipt = cfg.get('composed_updaters')
     if not receipt:
         return {}
@@ -183,21 +224,38 @@ def verified_routes(cfg, paths, work, snapshot, node, xdelta):
     return verified
 
 
-def restore_targets(version, usa, package, output, xdelta='xdelta3'):
+def restore_targets(version, usa, package, output, xdelta='xdelta3', *, staged=None):
     """Build the five previous editions from one US dump, preserving existing files."""
     if version not in STAGED:
         raise ValueError('Expected a reviewed successor')
     old = pack.config(predecessor(version))
     source, = [s for s in old['sources'] if s['id'] == 'clean-us']
     pack.verify_file(usa, source)
-    pack.verify_file(package, archive_pin(version, old['version']))
+    current = None
+    if version == recovery.VERSION:
+        delivery = download_inputs.load_delivery() if staged is None else staged[0]
+        if (delivery['url'].endswith('/1.3.6/Sacred-Gold-Plus-1.3.6.zip')
+                and package.stat().st_size == delivery['bytes'] and pack.digest(package) == delivery['sha256']):
+            pack.verify_file(package, delivery)
+            current = pack.config(pack.HERE / 'release-1.3.6.json') if staged is None else staged[1]
+    if current is None:
+        if staged is not None:
+            raise ValueError('Unverified staged release')
+        pack.verify_file(package, archive_pin(version, old['version']))
     output.mkdir(parents=True, exist_ok=True)
     with zipfile.ZipFile(package) as archive, tempfile.TemporaryDirectory(dir=output) as tmp:
+        if current:
+            recovery.check_layout(archive, current)
         patch = Path(tmp) / 'base.xdelta'
         for locale, target in old['targets'].items():
             dest = output / (locale + '.nds')
             if not dest.exists() and not dest.is_symlink():
-                patch.write_bytes(previous_delta(archive, old, source, locale))
+                if current:
+                    primary = previous_delta(archive, current, source, locale)
+                    delta = archive.read(recovery.ROOT + recovery.member(locale))
+                    patch.write_bytes(recovery.recover(locale, primary, delta, output, xdelta))
+                else:
+                    patch.write_bytes(previous_delta(archive, old, source, locale))
                 candidate = Path(tmp) / dest.name
                 pack.run([xdelta, '-d', '-D', '-R', '-s', usa, patch, candidate])
                 pack.verify_file(candidate, target)

@@ -1,10 +1,36 @@
 {
-  "game_version": "1.3.5",
-  "captured_on": "2026-12-25",
+  "game_version": "1.3.6",
+  "captured_on": "2026-12-26",
   "platform": "melonDS test harness on macOS, software rendering",
   "method": "Full 256 x 384 frame after Continue, native save and a cold restart. No postprocessing.",
   "runtime_sha256": "81e58a86e3d055696d7a661eca9e91e9e23f7a06a1dcd862badd78d4c58877e1",
   "images": [
+    {
+      "file": "options-EN.png",
+      "language": "EN",
+      "sha256": "01f0f7ef414f4ac64eccaa81c33e84050dc65c8402961185d28a765162081448",
+      "game_sha256": "244e574ab26055912f020af8201e28ff3f9dc10085a9e8e0e5b5b4a8d575612d"
+    },
+    {
+      "file": "options-IT.png",
+      "language": "IT",
+      "sha256": "dd8414e926a5c69866a0c358a7604c88a1e2729b8be8e14281352bc2754b7b1d",
+      "game_sha256": "658ec6c1ce8e981e1d68b9ba8a06cf8da929b7ff6572af1e83988419701fb3f2"
+    },
+    {
+      "file": "guide-EN.png",
+      "language": "EN",
+      "sha256": "4571dcd7f3bbadcb845ee5a6b92926c5444839204497c8e7a835e6b9234644ef",
+      "game_sha256": "244e574ab26055912f020af8201e28ff3f9dc10085a9e8e0e5b5b4a8d575612d"
+    },
+    {
+      "file": "guide-body-IT.png",
+      "language": "IT",
+      "sha256": "60f908062208b6c12b398cc8fd004b17406162d85c49e5bc32e18f317b29f451",
+      "game_sha256": "658ec6c1ce8e981e1d68b9ba8a06cf8da929b7ff6572af1e83988419701fb3f2"
+    }
+  ],
+  "historical_inputs": [
     {
       "file": "options-EN.png",
       "language": "EN",
@@ -28,9 +54,7 @@
       "language": "IT",
       "sha256": "60f908062208b6c12b398cc8fd004b17406162d85c49e5bc32e18f317b29f451",
       "game_sha256": "eae0373e8848943bb36e12e1b76fbb741f0539bd20a74f45e3aa6a80c60187cf"
-    }
-  ],
-  "historical_inputs": [
+    },
     {
       "file": "options-EN.png",
       "language": "EN",

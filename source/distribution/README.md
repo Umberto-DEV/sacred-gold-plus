@@ -2,11 +2,64 @@
 
 ## Prepare a successor
 
-Use the [build and staging commands](../docs/update-workflow.md#build-and-stage-135).
+For 1.3.6, follow the
+[build and staging commands](../docs/update-workflow.md#build-and-stage-136).
+The staging matrix adds the [five 1.3.5 games](game-1.3.5.json) to
+the 46 sources below. Each can produce all [five 1.3.6 targets](game-1.3.6.json).
+The 255 routes include five primary patches and 250 direct updates.
 The [release series](release_series.py) supplies the predecessor, language
 matrix, route totals and template values. The previous contract supplies
 the immutable sources. Add an exact game manifest for the new version and
 review its messages before admitting it. A partial preview has no release ZIP.
+
+## Rebuild from the 1.3.6 download
+
+Use the source revision published with 1.3.6, the matching unmodified ZIP,
+and your own HeartGold USA (Rev. 0) dump. From the repository root, set
+`USA` and `ZIP136` to those files. Choose empty private directories for
+`PREVIOUS` and `REFERENCES`. Use the [build environment](../docs/update-workflow.md#build-and-stage-136).
+
+```sh
+export PYTHONPATH=source:source/distribution
+python -m distribution.download_inputs --container "$ZIP136" --destination "$REFERENCES"
+python -m distribution.updater_history 1.3.6 --usa "$USA" \
+  --previous-package "$ZIP136" --output "$PREVIOUS"
+```
+
+The first command authenticates the complete archive against the tracked
+[delivery](build-input-delivery.json) and extracts the same four developer
+inputs. The second uses each USA patch with its matching
+`Developer-Recovery/<locale>.vcdiff` to reproduce the **patch** for 1.3.5.
+[Recovery](recovery.py) checks its original byte count and SHA-256 before
+applying it to the US dump. It checks the resulting game against the
+[1.3.5 targets](game-1.3.5.json). An exact saved copy of the 1.3.5 ZIP
+also works as `--previous-package`. Never apply a recovery file to a game.
+
+Build and verify the five new games from `PREVIOUS` using the
+[1.3.6 procedure](../docs/update-workflow.md#build-and-stage-136).
+For a replay of the published package, the private staging input map
+has exactly twelve paths.
+
+- `clean-us` and `published-package` for the dump and the 1.3.6 ZIP.
+- `plus-1.3.5-en`, `plus-1.3.5-it`, `plus-1.3.5-fr`, `plus-1.3.5-es`,
+  `plus-1.3.5-de` for the five restored inputs.
+- `target-EN`, `target-IT`, `target-FR`, `target-ES`, `target-DE` for
+  the five rebuilt games.
+
+The builder regenerates 30 routes from complete inputs. It reuses the
+other 225 authenticated patches from the published archive. Both decoders
+must reproduce each target on two projections of the historical source.
+The original composition receipt records how those patches were first made.
+The projections exercise only the source bytes read by each patch.
+
+Initial staging needs no 1.3.6 ZIP. Supply the actual source images or
+the [previous-package inputs](#135-single-download) for the original
+composition. The packer recreates each published 1.3.5 patch from the US
+dump and its exact 1.3.5 target, checks its identity and computes the
+difference between patch files. Staging then checks the 341-member layout,
+reopens the ZIP and recreates the five 1.3.5 games in temporary storage.
+Verify the downloaded release against the independent delivery pin and
+repeat recovery before retiring the previous downloads.
 
 ## 1.3.5 single download
 

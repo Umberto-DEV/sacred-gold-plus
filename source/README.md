@@ -5,16 +5,22 @@ and [repository map](docs/architecture/README.md),
 [feature ownership index](features/README.md) and
 [documentation index](docs/README.md) to find the relevant source and checks.
 
-For **1.3.5**, one unmodified HeartGold USA (Rev. 0) backup and the
-verified 1.3.4 ZIP can restore all five build inputs. See the
+To build **1.3.6**, follow [the build procedure](docs/update-workflow.md#build-and-stage-136)
+with the [1.3.6 download](distribution/README.md#rebuild-from-the-136-download)
+and your own unmodified HeartGold USA (Rev. 0) backup.
+See the [rendering and measurement guide](docs/field-rendering.md)
+and [test coverage](docs/validation/candidate-1.3.6.md).
+
+The historical **1.3.5** build uses a saved copy of the exact 1.3.4 ZIP
+and an unmodified HeartGold USA (Rev. 0) backup. See the
 [build and staging commands](docs/update-workflow.md#build-and-stage-135)
 and [verification scope](../CHANGELOG.md#135).
 The default test run stays serial. Use `--jobs 4` for independent Class A
 suites on a multi-core host. The ROM-dependent suites still run in sequence.
 
-This tree contains the build recipes and target identities for all five **1.3.5** editions, native
-payloads, build tools, tests and technical documentation. Published 1.3.4, 1.3.3,
-1.3.2 and 1.3.1 identities remain historical contracts; reproduce those releases from their
+This tree contains the build recipes and target identities for all five **1.3.6** editions, native
+payloads, build tools, tests and technical documentation. Published 1.3.5, 1.3.4, 1.3.3,
+1.3.2 and 1.3.1 identities remain historical contracts. Reproduce those releases from their
 published source revisions.
 Start with the [localization guide](docs/localization.md) and
 [shared composition guide](sgp131/README.md). The `sgp12` commands below rebuild
@@ -26,7 +32,7 @@ inherited stages. It does not compile every original HGSS function from C.
 
 | Task | Entry point and evidence |
 | --- | --- |
-| Rebuild the five current editions | [1.3.5 build from the USA backup and previous patch ZIP](docs/update-workflow.md#build-and-stage-135) |
+| Rebuild the five current editions | [1.3.6 build from the USA backup and 1.3.6 ZIP](docs/update-workflow.md#build-and-stage-136) |
 | Rebuild the historical regional cores and 1.3.4 from owned retail inputs | [1.3.3 composition](sgp131/README.md), [1.3.4 finishing step](../BUG-FIXES-1.3.4.md#reproduce-the-build-and-verification) and [stage map](docs/test-bench.md#from-the-source-tree-to-the-complete-rom) |
 | Connect a particular source function to installed bytes and execution | [Attribution method](docs/test-bench.md#linking-source-to-an-exact-rom) and [case catalog](docs/validation/README.md); coverage is per component |
 | Rebuild the original retail game from PRET sources | [PRET scope and requirements](docs/test-bench.md#using-newer-pret-references); the inspected upstream targets are USA, and this project has not demonstrated a fresh whole-ROM PRET rebuild |

@@ -4,7 +4,7 @@ from pathlib import Path
 
 # Append a version here alongside game-<version>.json. Never infer support
 # from a filename in an output directory or an arbitrary version argument.
-R1 = ('1.3.3', '1.3.4', '1.3.5')
+R1 = ('1.3.3', '1.3.4', '1.3.5', '1.3.6')
 VERSIONS = ('1.3.2', *R1)
 STAGED = R1[2:]  # The first two r1 contracts predate the staging command.
 _REGIONAL_SOURCES = {'EN': 'clean-us', 'IT': 'clean-it', 'FR': 'clean-fr',

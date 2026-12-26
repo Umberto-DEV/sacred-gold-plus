@@ -18,9 +18,15 @@
 !/source/features/camera/sorgenti/camera.S
 !/source/features/capacita-borsa/pockets.S
 !/source/features/capacita-borsa/order.S
+!/source/features/overworld/collision.S
+!/source/features/overworld/landing.S
 !/source/features/overworld/map_name.S
 !/source/features/overworld/map_index.S
 !/source/features/overworld/menu_reads.S
+!/source/features/overworld/passage.S
+!/source/features/overworld/pose.S
+!/source/features/overworld/surf.S
+!/source/features/overworld/window.S
 !/source/features/shiny/field_step.S
 !/source/features/trainer-strategy/sorgenti/fs-init.S
 !/source/features/trainer-strategy/sorgenti/fs-open.S

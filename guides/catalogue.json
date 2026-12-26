@@ -21,37 +21,37 @@
       "bytes": 674044,
       "sha256": "b672fb8d46a4bdc92bf3fe89b6d08f4a45ba6f370b8a8bb3cd095695c8ca58fd"
     },
-    "guides/current/Special-Events-1.3.5-EN.pdf": {
-      "bytes": 761702,
-      "sha256": "a22b5cb0a193022d3aeaf26f7871e37082b2972ea8545509b2f88154eb7f02ef"
+    "guides/current/Special-Events-1.3.6-EN.pdf": {
+      "bytes": 761701,
+      "sha256": "0cfbf5c761421f739cbb83aa2f14b11039226b29baa550e9b8c3aaea7a56460e"
     },
-    "guides/current/Pokemon-Changes-1.3.5-EN.pdf": {
-      "bytes": 303853,
-      "sha256": "0bc768af716295c09b10139070a6dcdd41e36622da16936fc120d3a0ec85db21"
+    "guides/current/Pokemon-Changes-1.3.6-EN.pdf": {
+      "bytes": 303829,
+      "sha256": "65c07065443c7dd9a1389aff8a074ea3343adc6ddb5a52ae8261da611ffaf25f"
     },
-    "guides/current/Pokemon-Locations-1.3.5-EN.pdf": {
-      "bytes": 1559693,
-      "sha256": "4f5985de1bf5b76932233a2bd8373159d39a8c4d315bc447b3c60a632de4530c"
+    "guides/current/Pokemon-Locations-1.3.6-EN.pdf": {
+      "bytes": 1559691,
+      "sha256": "b12d38351eb85060905c41f83132e8dc7ab876d973c6862c4fd9fe362287b3bc"
     },
-    "guides/current/Evolutions-1.3.5-EN.pdf": {
-      "bytes": 136001,
-      "sha256": "70f680e27f6bf6b13a9ee98f5f45c83bf6212f5c276d15a7ba9bfafb49fdd17f"
+    "guides/current/Evolutions-1.3.6-EN.pdf": {
+      "bytes": 136002,
+      "sha256": "3f83128b1f1b638facbd1322e62e2784608d3e532c9358ba7925aaed7e44b91a"
     },
-    "guides/current/Items-TMs-1.3.5-EN.pdf": {
-      "bytes": 211964,
-      "sha256": "ab6b8209a039f1e4478af0b10209cc5a37f3eb7689065b6556b831c22560aac7"
+    "guides/current/Items-TMs-1.3.6-EN.pdf": {
+      "bytes": 211956,
+      "sha256": "72be91aafc9060e95a12fe037b41c1b78071060b43d21175406e27304cfc8421"
     },
-    "guides/current/Trainers-1.3.5-EN.pdf": {
-      "bytes": 332457,
-      "sha256": "b2fc0ce331be2c47f8e555ec43b0b00a0159d340026f98b80359d20200c31f25"
+    "guides/current/Trainers-1.3.6-EN.pdf": {
+      "bytes": 332436,
+      "sha256": "aafbc070f0d2719168df9c22ff20bf3ad23410d04b029f88275934446c197efb"
     },
-    "guides/current/Game-Guide-1.3.5-EN.pdf": {
-      "bytes": 220747,
-      "sha256": "7b56698bd7acbe2e745bab2465ceb01d38e7dde88fce816e103d553933ff80a9"
+    "guides/current/Game-Guide-1.3.6-EN.pdf": {
+      "bytes": 220780,
+      "sha256": "c33b0a425fe03d7a99fafa4b6a1f0da651e6c758d81899cc453e5b3d9bfcb620"
     },
-    "guides/current/Move-Changes-1.3.5-EN.pdf": {
+    "guides/current/Move-Changes-1.3.6-EN.pdf": {
       "bytes": 218786,
-      "sha256": "e90077711f1f42d88eab3d68e734e58aface91ceb230c6d213d8d7901e037d42"
+      "sha256": "5b69bb48e183d28d99f217f87fa30011bfcda15bf9bcced317dbd6008f1fd441"
     }
   }
 }

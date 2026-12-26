@@ -10,6 +10,7 @@ versioned build inputs, while persistent player data is the game's raw `.sav`.
 | --- | --- | --- |
 | Native game behavior or an event | [`source/features`](../../features/README.md) | One folder per feature, with its C/source, installer and tests where applicable. |
 | Version composition | [`source/sgp131`](../../sgp131/README.md) | Applies current stages to authenticated predecessor ROMs and reads them back. |
+| Field loading, camera and moves | [Field rendering](../field-rendering.md), [1.3.6 composition](../../sgp131/release_136.py) | Two overlays, ARM9 helpers for loading, camera and moves, and the menu loader checksum. |
 | Earlier build stages | [`source/sgp12`](../../sgp12/README.md), [`source/sgp13`](../../sgp13/README.md) | Historical inputs and native feature plumbing; exact source paths and hashes are part of the build contract. |
 | UI drawing and copy | `source/features/ui-native/`, `source/features/settings-ui/`, `source/features/guide-ui/`, `source/sgp131/data/ui-copy.json` | Native DS graphics hooks and text; no separate graphics engine. |
 | Game data and translation | `source/sgp13/data/`, `source/sgp131/data/`, `source/translation/` | Authored tables and transforms. Cartridge NARC contents are read from a private input ROM. |

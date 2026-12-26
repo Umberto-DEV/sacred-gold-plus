@@ -15,7 +15,7 @@ import zipfile
 from pypdf import PdfReader
 
 if __package__:
-    from . import download_inputs, pack, player_package, updater_history
+    from . import download_inputs, pack, player_package, recovery, updater_history
     from .release_series import R1, STAGED, predecessor, publication_counts, primary_sources, retired_sources
 else:
     # Standalone execution also needs the sibling source packages.
@@ -24,6 +24,7 @@ else:
     import download_inputs
     import pack
     import player_package
+    import recovery
     import updater_history
     from release_series import R1, STAGED, predecessor, publication_counts, primary_sources, retired_sources
 
@@ -49,6 +50,14 @@ def release_notes(version):
     values = dict(VERSION=version, RELEASE_TAG=version, IMAGE_BASE_URL=f'{base}/{version}/images',
                   PREVIOUS_VERSION=R1[R1.index(version) - 1], SOURCES=sources, ROUTES=routes,
                   PLUS_SOURCES=sources - len(set(primary_sources(version).values())))
+    values['FIELD_FEATURES'] = (
+        '- **A clearer view on the road and indoors.** The next stretch of road loads earlier as you ride '
+        'north from Route 34 into Goldenrod City. The camera also adjusts in the Department Store basement, '
+        'the Tunnel warehouse and on two floors of the Olivine Lighthouse.\n'
+        '- **Field moves.** When your following Pokémon uses Surf, it can step around you on a clear shore. '
+        'Your trainer’s feet line up with the field view as you land after Fly.\n'
+        if version == '1.3.6' else ''
+    )
     text = (pack.HERE / 'RELEASE-NOTES-TEMPLATE.md').read_text(encoding='utf-8')
     for key, value in values.items():
         text = text.replace('{{' + key + '}}', str(value))
@@ -99,7 +108,11 @@ def verify_inputs(cfg, paths, *, preview):
     if preview:
         required = {key: required[key] for key in ('clean-us', 'target-EN')}
     history = None if preview else updater_history.verification(cfg, paths)
-    if history:
+    if 'published-package' in paths:
+        for key in updater_history.replay_sources(cfg):
+            del required[key]
+        required['published-package'] = None
+    elif history:
         for key in history['sources']:
             del required[key]
         required['previous-package'] = history['archive']
@@ -108,7 +121,7 @@ def verify_inputs(cfg, paths, *, preview):
         raise ValueError('Missing inputs: ' + ', '.join(sorted(missing)) +
                          '. Unexpected inputs: ' + ', '.join(sorted(paths.keys() - required.keys())))
     for key, row in required.items():
-        if key != 'previous-package':  # verification() hashes the archive before reading it
+        if key not in ('previous-package', 'published-package'):  # verification() hashes the archive before reading it
             pack.verify_file(paths[key], row)
     return history
 
@@ -200,6 +213,8 @@ def audit_archive(path, cfg, asset):
                 raise ValueError('Wrong ZIP checksums: ' + prefix)
             return index['files']
 
+        if cfg['version'] == recovery.VERSION:
+            recovery.check_layout(archive, cfg)
         names = archive.namelist()
         pack.member_names(names)
         if (len(names) != asset['members'] or not all(name.startswith(root) for name in names)
@@ -263,7 +278,11 @@ def package(stage, cfg, args):
     delivery_path = stage / 'build-input-delivery.json'
     write_json(delivery_path, delivery)
     with tempfile.TemporaryDirectory(dir=stage) as tmp:
-        download_inputs.extract_inputs(path, Path(tmp), download_inputs.load_delivery(delivery_path))
+        trusted = download_inputs.load_delivery(delivery_path)
+        download_inputs.extract_inputs(path, Path(tmp), trusted)
+        if version == recovery.VERSION:
+            usa = Path(json.loads(args.inputs.read_text())['clean-us'])
+            updater_history.restore_targets(version, usa, path, Path(tmp) / 'previous', staged=(trusted, cfg))
     return asset
 
 

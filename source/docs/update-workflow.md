@@ -7,6 +7,10 @@ source tree.
 
 Start from the [latest published release](https://github.com/Umberto-DEV/sacred-gold-plus/releases/latest)
 and read the game and package contracts for that exact tag.
+For 1.3.6, see [Build and stage 1.3.6](#build-and-stage-136),
+the [game manifest](../distribution/game-1.3.6.json) and the
+[validation report](validation/candidate-1.3.6.md).
+
 For 1.3.5 the [game manifest](../distribution/game-1.3.5.json),
 [package contract](../distribution/release-1.3.5.json) and
 [validation report](validation/candidate-1.3.5.md) cover five primary
@@ -144,12 +148,106 @@ instructions; preparing/publishing an update does not install it.
    Preserve original hashes and identify emulator, language, missing fixtures
    and any physical-device results separately.
 
+### Build and stage 1.3.6
+
+The [1.3.6 build](validation/candidate-1.3.6.md) uses all five
+[1.3.5 inputs](../distribution/game-1.3.5.json). Set `USA` to a HeartGold
+USA (Rev. 0) backup and `ZIP136` to the complete
+[1.3.6 ZIP](https://github.com/Umberto-DEV/sacred-gold-plus/releases/download/1.3.6/Sacred-Gold-Plus-1.3.6.zip).
+Check its size and SHA-256 against the [delivery receipt](../distribution/build-input-delivery.json).
+The [recovery procedure](../distribution/README.md#rebuild-from-the-136-download)
+explains how the five 1.3.5 inputs can be restored from these two files.
+Use the [build environment](../README.md#prepare), Python 3.14.7 and Apple
+clang 21.0.0 (clang-2100.5.3.3). Set `CHARMAP` to the verified table with
+SHA-256 `58861d34f40623fd2a9b29c10a79ee2ec872182285a288381759a3b251412ded`.
+Run from the root. Set `REFERENCES`, `PREVIOUS` and `CANDIDATE` to
+separate private paths under an existing directory. The candidate path
+must be unused on the first build.
+
+```sh
+export PYTHONPATH=source:source/distribution
+python -m distribution.download_inputs --container "$ZIP136" --destination "$REFERENCES"
+python -m distribution.updater_history 1.3.6 \
+  --usa "$USA" --previous-package "$ZIP136" --output "$PREVIOUS"
+python -m sgp131.release_136 build "$PREVIOUS" "$CANDIDATE" --charmap "$CHARMAP"
+python -m sgp131.release_136 verify "$PREVIOUS" "$CANDIDATE" --charmap "$CHARMAP"
+```
+
+[The builder](../sgp131/release_136.py) authenticates every input and
+reassembles the resident hooks. It checks both field overlays,
+the three version labels and the two menu checksums. The thirteen
+allowed edits exclude field art, animation resources, text changes
+outside the labels and placement data. Keep the whole message archive
+at `a/0/2/7` unchanged, including the Safari Zone object list.
+It compares the complete games with the
+[game contract](../distribution/game-1.3.6.json). Verification repeats the
+composition and checks every output byte. The [field guide](field-rendering.md)
+explains the loading sequence, camera checks, memory reservations and
+movement tests. Include the [menu loader checks](field-rendering.md#keep-options-and-guide-working)
+whenever any compressed overlay changes size. The version label alone
+cannot show that the menus open.
+
+To reproduce the code checks, set `RESULTS` to a new
+private JSON path and run the test command below. Some historical tests
+require additional fixtures. Inspect executed methods and skip events
+separately.
+
+```sh
+python source/run_tests.py --richiedi-compilatore --jobs 2 --json "$RESULTS"
+```
+
+For each target use separate copies of old raw saves. Include an advanced
+save already written by 1.3.5. Check the three [version displays](#where-the-version-appears),
+Continue, a native save, full exit and a fresh Continue. Check the
+selected save bank, progress, team, PC, expanded Bag and Plus settings.
+Record the same save bytes after cold Continue and again after browsing
+the menus. Inspect the field and the reopened pages at native size.
+
+Use the two complete screens from that last run for Options in English
+and Italian, the English Guide list and the Italian Guide entry. Exclude
+private information. Check reopening, PNG hashes, the target digest for
+each language and the renderer identity. Preserve earlier entries under
+`historical_inputs` in the [gallery index](../../images/captures.json),
+including when a fresh capture is byte-identical.
+
+For staging, set `INPUTS` to a private JSON mapping with absolute paths.
+Include `clean-us`, `published-package` pointing to `ZIP136`, the five
+`plus-1.3.5-<lowercase locale>` inputs and the five
+`target-<uppercase locale>` outputs. This twelve-entry map reproduces
+the package with the [published-patch checks](../distribution/README.md#rebuild-from-the-136-download).
+The initial staging run instead used the complete sources available
+at the time and `previous-package` pointing to a saved 1.3.5 ZIP.
+The [composition procedure](../distribution/README.md#135-single-download)
+explains the two projections and their limits.
+
+Use the four verified developer files under `REFERENCES`, the pinned
+Rom Patcher JS checkout under `ROMPATCHER` and an unused private directory
+for `STAGE`. Set `GUIDE_SHA256` to the reviewed 1.3.6 digest of
+`images/guide-EN.png`. A stale screenshot or mismatched hash must stop
+preparation.
+
+```sh
+python -m distribution.prepare_release 1.3.6 --inputs "$INPUTS" \
+  --references "$REFERENCES" --rompatcher "$ROMPATCHER" --charmap "$CHARMAP" \
+  --guide-image images/guide-EN.png --guide-sha256 "$GUIDE_SHA256" \
+  --location-notes source/distribution/documentation-1.3.2.json --output "$STAGE"
+```
+
+The expected matrix is 51 sources × 5 targets. The 255 routes include
+the five USA primary patches and 250 direct updates from earlier Plus
+editions. Match the staging report to the game manifest and check both
+decoders, the exact list of composed inputs, 18 PDFs, 15 cheat files
+and the reopened ZIP. Review the rendered pages separately. Keep the
+stage private and preserve the original downloads, contracts and manuals.
+
 ### Build and stage 1.3.5
 
 For a first build, set `USA` to an unmodified HeartGold USA (Rev. 0)
 backup (134,217,728 bytes, SHA-256
 `65f02a56842b75aa92d775d56d657a56fe3fa993550b04dc20704ab82d760105`).
-Set `PREVIOUS_ZIP` to the [published 1.3.4 patch ZIP](https://github.com/Umberto-DEV/sacred-gold-plus/releases/download/1.3.4/Sacred-Gold-Plus-1.3.4.zip)
+This historical recipe requires a saved copy of the old package.
+Set `PREVIOUS_ZIP` to the 1.3.4 ZIP identified by its
+[original receipt](https://github.com/Umberto-DEV/sacred-gold-plus/blob/4fa4a58ce7d96c0827ba7160f8e9608b2dda04eb/source/distribution/build-input-delivery.json)
 and `PREVIOUS` to a private directory. The command below checks the archive
 and restores each missing language. Existing files must match their pins.
 

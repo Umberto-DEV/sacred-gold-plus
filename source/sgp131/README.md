@@ -1,6 +1,11 @@
 # Build and verify the 1.3 composition line
 
-For the current five-language 1.3.5 release use the
+For 1.3.6 use [release_136.py](release_136.py) on
+the five verified 1.3.5 games. See the [build and verify commands](../docs/update-workflow.md#build-and-stage-136),
+[field loading and overlay sites](../docs/field-rendering.md) and
+[validation scope](../docs/validation/candidate-1.3.6.md).
+
+For the previous five-language 1.3.5 release use the
 [build and verification commands](../docs/update-workflow.md#build-and-stage-135)
 and [game manifest](../distribution/game-1.3.5.json). The finishing step
 starts with the five 1.3.4 outputs, all obtainable from HeartGold USA.

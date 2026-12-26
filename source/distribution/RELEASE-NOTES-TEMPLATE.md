@@ -63,7 +63,7 @@ ZIP linked above.
 - **Adjustable difficulty:** optional trainer level increases and a separate setting for wild Pokémon level scaling, capped at level 100.
 - **Grouped settings:** open Options and use L/R to jump between Game, Plus and Shiny. Press Y for help and X to apply. Manage difficulty, wild levels, Pokémon motion, NPC smoothing, Wi-Fi connection slot selection and shiny profiles. Apply confirms Plus edits; cancelling retains the previous settings.
 - **Classic HeartGold camera in 52 interiors and caves:** paths and objects are easier to see in the affected maps, while the wider Plus camera remains outdoors.
-- **Optional Pokémon motion in battle:** both sides can move while waiting for an action and during menu selection. It uses the existing sprites and yields to the game's move, entrance and fainting animations.
+{{FIELD_FEATURES}}- **Optional Pokémon motion in battle:** both sides can move while waiting for an action and during menu selection. It uses the existing sprites and yields to the game's move, entrance and fainting animations.
 - **The Bag, Options and Guide respond sooner.** Field menus reuse data when you reopen them. Movement is smoother in northern Goldenrod City and at the Route 34 crossing.
 - **Sorted pockets stay in order** when you pick up TMs and Berries. Items in the extra Bag slots carry over from earlier Plus saves.
 - **Location signs slide into view** as you enter a new area. On the west beach in Cherrygrove City, two trails of foam follow the waves as they break and recede.

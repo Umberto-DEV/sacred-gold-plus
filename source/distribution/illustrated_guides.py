@@ -272,9 +272,15 @@ GAME_TEXT = [
 def game_text(version):
     if version not in STAGED:
         return GAME_TEXT
+    intro = (
+        'In 1.3.6, riding north from Route 34 into Goldenrod City loads the next stretch of road sooner. '
+        'When your follower uses Surf, it can step around you if there is room on the shore. Your settings carry over.'
+        if version == '1.3.6' else
+        f'In {version}, the Bag, Options and Guide respond sooner. Options and the Guide have new frames. Your settings carry over. Look for foamy waves on the beach west of the Pokemon Center in Cherrygrove City.'
+    )
     return [
-        ('h2', 'Options and Guide'),
-        ('p', f'In {version}, the Bag, Options and Guide respond sooner. Options and the Guide have new frames. Your settings carry over. Look for foamy waves on the beach west of the Pokemon Center in Cherrygrove City.'),
+        ('h2', 'Field, Options and Guide' if version == '1.3.6' else 'Options and Guide'),
+        ('p', intro),
         ('p', 'In Options, L/R jumps between Game, Plus and Shiny. Use Up/Down to pick a row and Left/Right to change it. A opens or confirms a choice. Y shows help. X asks to apply changes. Press B to go back, then apply, discard or keep editing. Use the physical buttons.'),
         ('p', 'Options lets you select a DS Wi-Fi profile. With profile 2 or 3 selected, Mystery Gift uses profile 1. If a requested profile is missing, the game uses the first one set up. The default leaves the choice to the game.'),
         ('p', 'Open the Guide from the field menu to browse 467 entries. A opens a link and B returns to your place. L/R or Left/Right skips five entries. In the field party menu, R opens PC storage when available.'),

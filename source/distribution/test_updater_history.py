@@ -119,3 +119,88 @@ class HistoryTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'unproved'):
                     history.check_coverage(bad, pair, 'xdelta3')
             self.assertTrue(all(not path.exists() for path in pair))
+
+    def test_published_package_rejects_an_extra_or_missing_input(self):
+        old = pack.config(pack.HERE / 'release-1.3.5.json')
+        cfg = dict(version='1.3.6', sources=old['sources'], targets=old['targets'])
+        with self.assertRaises(ValueError):
+            history.verification(cfg, {'published-package': Path('not-a-release')})
+
+    @unittest.skipUnless(shutil.which('xdelta3'), 'requires the native xdelta3 command')
+    def test_recover_exact_predecessor_patch_from_current_patch_only(self):
+        if __package__:
+            from . import recovery
+        else:
+            import recovery
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            usa, old, new = (root / name for name in ('usa', 'old', 'new'))
+            usa.write_bytes(hashlib.shake_256(b'base').digest(80000))
+            old.write_bytes(usa.read_bytes()[:50000] + hashlib.shake_256(b'new').digest(40000))
+            new.write_bytes(old.read_bytes()[:60000] + b'UPDATED' + old.read_bytes()[60007:])
+            def encode(source, target):
+                path = root / (target.name + '.xdelta')
+                pack.run(['xdelta3', '-e', '-A', '-S', 'none', '-D', '-B',
+                          str(pack.MULTILINGUAL_SOURCE_WINDOW), '-s', source, target, path])
+                return path.read_bytes()
+            primary, expected = encode(usa, new), encode(usa, old)
+            pin = (len(expected), hashlib.sha256(expected).hexdigest())
+            with mock.patch.dict(recovery.PATCHES, EN=pin):
+                delta = recovery.difference('EN', primary, usa, old, root, 'xdelta3')
+                self.assertLess(len(delta), len(expected))
+                self.assertEqual(recovery.recover('EN', primary, delta, root, 'xdelta3'), expected)
+                for bad, corrupted in ((primary, delta[:-2]), (b'wrong', delta)):
+                    with self.assertRaises(ValueError):
+                        recovery.recover('EN', bad, corrupted, root, 'xdelta3')
+                with self.assertRaises(ValueError):
+                    recovery.difference('EN', primary, usa, new, root, 'xdelta3')
+                self.assertFalse(any(p.is_dir() for p in root.iterdir()))
+
+    @unittest.skipUnless(shutil.which('xdelta3'), 'requires the native xdelta3 command')
+    def test_published_replay_uses_both_projections_and_preserves_accepted_patch(self):
+        def pin(path):
+            return dict(bytes=path.stat().st_size, sha256=pack.digest(path))
+
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            full, target, delta = (root / s for s in ('full', 'target', 'patch'))
+            full.write_bytes(hashlib.shake_256(b'input').digest(30000))
+            target.write_bytes(full.read_bytes()[:12000] + b'new')
+            pack.run(['xdelta3', '-e', '-A', '-S', 'none', '-s', full, target, delta])
+            source = dict(id='plus-1.01', **pin(full))
+            cfg = dict(version='1.3.6', targets=dict(EN=pin(target)), sources=[source],
+                       routes_by_target=dict(EN=[source['id']]), locales=dict(EN=dict(folder='EN-English')),
+                       rompatcher_commit='a' * 40)
+            manifest = dict(version=cfg['version'], language='EN', target=pin(target),
+                            rompatcher_commit=cfg['rompatcher_commit'], decoders=['xdelta3', 'RomPatcher.js'],
+                            patches=[dict(source=source, file='patch', **pin(delta))])
+            prefix = 'Sacred Gold Plus 1.3.6/Optional-Updaters/EN-English/'
+            published = root / 'published.zip'
+            pack.write_zip(published, {prefix + 'manifest.json': json.dumps(manifest).encode(),
+                                       prefix + 'patch': delta.read_bytes()})
+            delivery = dict(url='https://example.org/1.3.6/Sacred-Gold-Plus-1.3.6.zip', **pin(published))
+            paths = {'published-package': published, 'clean-us': full}
+            for locale in pack.MULTILINGUAL_LOCALES:
+                paths['target-' + locale] = target
+                paths['plus-1.3.5-' + locale.lower()] = full
+            with (mock.patch.object(history.download_inputs, 'load_delivery', return_value=delivery),
+                  mock.patch.object(pack, 'config', return_value=cfg)):
+                self.assertIsNone(history.verification(cfg, paths))
+                with self.assertRaises(ValueError):
+                    history.verification(cfg, dict(paths, **{'previous-package': published}))
+                with self.assertRaises(ValueError):
+                    history.verification(cfg, dict(paths, **{'published-package': delta}))
+            checked = []
+
+            def verify(patch, probe, digest, expected, work, snapshot, node, xdelta):
+                self.assertEqual(digest, pack.digest(probe))
+                checked.append(digest)
+                result = root / str(len(checked))
+                pack.run([xdelta, '-d', '-s', probe, patch, result])
+                pack.verify_file(result, expected)
+
+            with (mock.patch.object(history.recovery, 'check_layout'),
+                  mock.patch.object(pack, 'verify_delta', side_effect=verify)):
+                routes = history.verified_routes(cfg, paths, root, None, 'node', 'xdelta3')
+            self.assertEqual(routes, {('plus-1.01', 'EN'): delta.read_bytes()})
+            self.assertEqual(len(set(checked)), 2)

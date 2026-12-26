@@ -4,6 +4,30 @@ How to claim space in the ARM9 reserve for a new feature. The layout itself, the
 mechanism and the checking tools are described in `docs/arm9-reserve-map.md`; the register is
 `docs/arm9-reserve-map.json`.
 
+## Field code in 1.3.6
+
+The 1.2 queue below covers addresses from `0x023D8000` upward. The 1.3
+autoload area also includes a retired Guide compartment **below** that
+address. Its [historical allocation](arm9-reserve-map-1.3.json) and
+[earlier subdivision](../sgp131/reserve.py) remain inputs to the older
+builds. Only the finishing step from authenticated 1.3.5 to 1.3.6
+subdivides the zero-filled tail `[0x023D5AC0, 0x023D6000)` as follows.
+
+| Start | End, exclusive | Capacity | Installed | Owner in 1.3.6 |
+|---|---|---:|---:|---|
+| `0x023D5AC0` | `0x023D5D00` | 576 | 556 | [Surf follower path and its two tables](../features/overworld/passage.S) |
+| `0x023D5D00` | `0x023D5D64` | 100 | 100 | [Fly landing and cut-ins](../sgp131/field_landing.py) |
+| `0x023D5D64` | `0x023D5E00` | 156 | 156 | [Model and collision transfers](../features/overworld/collision.S) |
+| `0x023D5E00` | `0x023D6000` | 512 | 500 | [Surf and camera selection](../sgp131/field_transition.py) |
+
+The Surf path uses 268 bytes of instructions and literals plus two
+144-byte tables. Only 20 bytes remain before the Fly slot. Fly and the
+transfer routines fill the next 256 bytes exactly. The last slot
+has 12 bytes left. The builder
+checks each assembled length, entry point and SHA-256. Unused bytes stay
+within their owner's slot. The [field installation notes](field-rendering.md#resident-code-and-rollback)
+list the overlay branch destinations, the internal Surf branch and the rollback checks.
+
 ## The rule that makes this a queue
 
 No feature picks its own address. Addresses are handed out from one place, in one order, and

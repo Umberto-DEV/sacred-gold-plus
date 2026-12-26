@@ -141,6 +141,8 @@ def load_player_documents(locale, *, combined=False, version="1.3.2"):
     if version in STAGED:
         words['d:news:0'] = words['d:news:0'].partition(' | ')[0]
         words.update({f'd:news:{i}': text.format(version=version) for i, text in _NEWS_135[locale].items()})
+        if version == '1.3.6':
+            words['d:news:1'] = _FIELD_136[locale]
         # There is no separate per-version bug register for this successor.
         base = 'https://github.com/Umberto-DEV/sacred-gold-plus/blob/main/'
         words['d:news:42'] += f'\n{base}CHANGELOG.md\n{base}source/docs/known-bugs-hgss.md'
@@ -148,6 +150,15 @@ def load_player_documents(locale, *, combined=False, version="1.3.2"):
 
 
 # Keep the original translations intact for reproducing older packages.
+_FIELD_136 = {
+    'EN': 'In 1.3.6, the game loads the road ahead sooner as you ride north from Route 34 into Goldenrod City. When the Pokémon following you uses Surf, it can move around you if there’s room. Your save and settings carry over.',
+    'IT': 'Nella 1.3.6, pedalando dal Percorso 34 verso Fiordoropoli, vedrai comparire prima il tratto di strada davanti a te. Se il Pokémon che ti segue usa Surf, ti gira intorno quando c’è spazio. Mantieni il salvataggio e le impostazioni.',
+    'FR': 'Dans la version 1.3.6, la route se dessine plus tôt devant vous quand vous remontez la Route 34 à vélo vers Doublonville. Si le Pokémon qui vous suit utilise Surf, il vous contourne quand il a la place. Vous gardez votre sauvegarde et vos réglages.',
+    'ES': 'En la versión 1.3.6, el camino aparece antes al ir en bici hacia el norte por la Ruta 34 en dirección a Ciudad Trigal. Si el Pokémon que te sigue usa Surf y tiene espacio, te rodea para llegar al agua. Conservas tu partida y tus ajustes.',
+    'DE': 'In Version 1.3.6 wird der Weg vor dir früher geladen, wenn du auf Route 34 nach Norden auf Dukatia City zufährst. Setzt dein Begleit-Pokémon Surfer ein, geht es bei genügend Platz um dich herum. Spielstand und Einstellungen bleiben erhalten.',
+}
+
+
 _NEWS_135 = {
     'EN': {
         1: 'In {version}, the Bag, Options and Guide respond sooner. The crossing between Goldenrod City and Route 34 is smoother. Look for sea foam on the beach west of Cherrygrove City’s Pokémon Center. Your save and settings carry over.',

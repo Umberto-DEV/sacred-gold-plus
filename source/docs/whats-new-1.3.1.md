@@ -1,5 +1,17 @@
 # What is new in Sacred Gold Plus 1.3.1
 
+[Version 1.3.6](../../CHANGELOG.md#136) starts loading
+the next stretch of road sooner when riding north into Goldenrod City.
+An earlier test of this loader on the Android core showed scenery
+filling in at the edge of the screen and two brief pauses absent in 1.3.5.
+Fuchsia City spends less time selecting poses for Shellder and Cloyster.
+The camera changes in two basements and on two floors of the Olivine
+Lighthouse. The following Pokémon can move around the trainer when
+starting Surf from a clear shore. Fly and field move cut-ins account for
+the active camera. Field artwork, Safari Zone objects, messages and the
+save format remain as in 1.3.5. See the [validation notes](validation/candidate-1.3.6.md)
+for test conditions and limits.
+
 [Version 1.3.5](../../CHANGELOG.md#135) uses a single HeartGold USA (Rev. 0)
 backup for new installations in all five languages. The [update package](../distribution/README.md#135-single-download)
 also accepts 45 older Plus images directly. Your save format stays the same.

@@ -5,11 +5,12 @@ from pathlib import Path
 import tempfile
 
 if __package__:
-    from . import pack, player_notices, updater_history
+    from . import pack, player_notices, recovery, updater_history
     from .release_series import R1, STAGED, combined_layout, primary_sources, retired_sources
 else:
     import pack
     import player_notices
+    import recovery
     import updater_history
     from release_series import R1, STAGED, combined_layout, primary_sources, retired_sources
 
@@ -269,8 +270,11 @@ def build(cfg, inputs, references, guides, output, rpjs, node='node', xdelta='xd
         history = updater_history.verification(cfg, paths)
         if history != cfg.get('composed_updaters'):
             raise ValueError('Predecessor proof differs from the release contract')
-        indirect = set(history['sources']) if history else set()
-        if set(paths) != (required - indirect) | ({'previous-package'} if history else set()):
+        indirect = updater_history.replay_sources(cfg) if 'published-package' in paths else (
+            set(history['sources']) if history else set())
+        packages = {'published-package'} if 'published-package' in paths else (
+            {'previous-package'} if history else set())
+        if set(paths) != (required - indirect) | packages:
             raise ValueError('Missing or extra player source/target input')
         for source in cfg['sources']:
             if source['id'] not in indirect:
@@ -315,6 +319,10 @@ def build(cfg, inputs, references, guides, output, rpjs, node='node', xdelta='xd
                     pack.add_member(updaters, folder + '/' + relative, raw)
                     if source_id == primary_ids[locale]:
                         pack.add_member(primary, folder + '/Patch/' + primary_patch_name(locale, cfg['version']), raw)
+                        if cfg['version'] == recovery.VERSION:
+                            delta = recovery.difference(locale, raw, paths['clean-us'],
+                                                        paths['plus-1.3.5-' + locale.lower()], work, xdelta)
+                            pack.add_member(primary, recovery.member(locale), delta)
                     rows.append(dict(file=relative, source=source, bytes=len(raw),
                                      sha256=hashlib.sha256(raw).hexdigest()))
                     print(f'{locale}: {len(rows)}/{len(cfg["routes_by_target"][locale])} routes verified', flush=True)
