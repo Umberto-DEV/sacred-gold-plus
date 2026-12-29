@@ -269,6 +269,12 @@ GAME_TEXT = [
     ('caption', 'Historical public gallery: English 1.3.1 Guide presentation, captured 6 November 2026. This image illustrates the interface and is not a new 1.3.2 runtime test.'),
     ('h1', 'Training')]
 
+_TM_USE_137 = ('Teaching a move with a TM leaves the quantity in your Bag unchanged. '
+               'You can use the same TM again on any compatible Pokemon. '
+               'If you have 99 copies of TM07 in Mahogany Town, give one to a Pokemon to hold, '
+               'then talk to Pryce again.')
+
+
 def game_text(version):
     if version not in STAGED:
         return GAME_TEXT
@@ -278,8 +284,19 @@ def game_text(version):
         if version == '1.3.6' else
         f'In {version}, the Bag, Options and Guide respond sooner. Options and the Guide have new frames. Your settings carry over. Look for foamy waves on the beach west of the Pokemon Center in Cherrygrove City.'
     )
-    return [
-        ('h2', 'Field, Options and Guide' if version == '1.3.6' else 'Options and Guide'),
+    additions = []
+    if version == '1.3.7':
+        intro = ('The road ahead loads sooner as you ride north from Route 34 into Goldenrod City. '
+                 'When your follower uses Surf, it can step around you if there is room on the shore.')
+        additions = [
+            ('h2', 'Reusable TMs'),
+            ('p', _TM_USE_137),
+            ('h2', 'Optional cheats for wild Pokemon'),
+            ('p', 'Read Cheats/README.txt first. Enable just one of the 25 nature codes before the encounter. '
+                  'Leave shiny, gender and PID codes off. The code can change which Pokemon are shiny. '
+                  'Restart the game after turning it off.')]
+    return additions + [
+        ('h2', 'Field, Options and Guide' if version in ('1.3.6', '1.3.7') else 'Options and Guide'),
         ('p', intro),
         ('p', 'In Options, L/R jumps between Game, Plus and Shiny. Use Up/Down to pick a row and Left/Right to change it. A opens or confirms a choice. Y shows help. X asks to apply changes. Press B to go back, then apply, discard or keep editing. Use the physical buttons.'),
         ('p', 'Options lets you select a DS Wi-Fi profile. With profile 2 or 3 selected, Mystery Gift uses profile 1. If a requested profile is missing, the game uses the first one set up. The default leaves the choice to the game.'),
@@ -328,6 +345,8 @@ def build_guide_texts(facts, baseline, move_audit, *, location_notes, version='1
         if species in (349, 412, 415, 458):
             texts['Evolutions'].append(('p', names('pokemon', species) + ' to ' + names('pokemon', target) + ': ' + evolution_condition(method, parameter, names)))
     texts['Items-TMs'].append(('p', 'All 156 current in-game Guide entries for important items, services and TMs. These instructions replace the older locations.'))
+    if version == '1.3.7':
+        texts['Items-TMs'].append(('p', _TM_USE_137))
     texts['Items-TMs'].extend(_category_blocks(facts, 2, 156))
     texts['Special-Events'].extend([
         ('p', 'Read these current instructions first. The 38 distinct current Special Pokemon topics appear once each. Original illustrated event pages follow with their original numbering. Wherever wording differs, follow the current instructions here.'),

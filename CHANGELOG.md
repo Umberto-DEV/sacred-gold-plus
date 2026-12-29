@@ -1,5 +1,26 @@
 # What changed
 
+## 1.3.7 (unreleased)
+
+The [Italian upgrade test](source/docs/validation/candidate-1.3.7.md#italian-upgrade-from-136)
+used the updater in the ZIP and an existing save. The
+[bedroom PC report](source/docs/validation/candidate-1.3.7.md#bedroom-mailbox)
+on DSi remains open.
+
+- On Route 47, stepping onto the bridge beside Mira starts the first
+  Team Rocket battle when the encounter is pending and the two Grunts
+  are present. The old height check stopped the scene before Mira
+  could ask for help. [Test results](source/docs/validation/candidate-1.3.7.md#route-47)
+- Teaching a move keeps the TM in your Bag. You can use it again on
+  any compatible Pokémon. The Bag still shows how many copies you own.
+  At 99 copies of TM07, give one to a Pokémon to hold, then talk to
+  Pryce again in Mahogany Town to collect his reward.
+- The optional XML and MCH lists include 25 wild Pokémon natures. Use
+  one nature at a time and leave gender, shiny and other PID codes off.
+  Check the full ROM hash in the matching `Cheats/README.txt` before
+  importing a list. A global XML import in melonDS Android replaces
+  imported lists and resets their active codes, including other games.
+
 ## 1.3.6
 
 The five language editions use HeartGold USA (Rev. 0) as their common

@@ -71,24 +71,44 @@ def archive_pin(version, previous):
     return dict(version=previous, bytes=delivery['bytes'], sha256=delivery['sha256'])
 
 
+def published_pin(version):
+    """After rotation the successor contract pins this exact ZIP."""
+    index = R1.index(version)
+    delivery = download_inputs.load_delivery()
+    if delivery['url'].endswith(f'/{version}/Sacred-Gold-Plus-{version}.zip'):
+        return delivery
+    if index + 1 < len(R1):
+        successor = R1[index + 1]
+        if (pack.HERE / f'release-{successor}.json').exists():
+            return archive_pin(successor, version)
+    return None
+
+
 def replay_sources(cfg):
-    """Only inputs predating 1.3.5 may come from the already published package."""
+    """Rebuild USA and the immediate predecessor routes from complete inputs."""
+    base = recovery.base_version(cfg['version'])
+    if not base:
+        raise ValueError('Release does not support replay')
     return {s['id'] for s in cfg['sources'] if s['id'].startswith('plus-')
-            and not s['id'].startswith('plus-1.3.5-')}
+            and not s['id'].startswith(f'plus-{base}-')}
 
 
 def verification(cfg, paths):
     if 'published-package' in paths:
+        version = cfg['version']
+        base = recovery.base_version(version)
+        if not base:
+            raise ValueError('Release does not support replay')
         present = {'clean-us', 'published-package'}
         for locale in pack.MULTILINGUAL_LOCALES:
-            present.update(('target-' + locale, 'plus-1.3.5-' + locale.lower()))
-        if cfg['version'] != recovery.VERSION or set(paths) != present:
+            present.update(('target-' + locale, f'plus-{base}-{locale.lower()}'))
+        if set(paths) != present:
             raise ValueError('Replay needs the published ZIP, USA and both five-language sets')
-        delivery = download_inputs.load_delivery()
-        if not delivery['url'].endswith('/1.3.6/Sacred-Gold-Plus-1.3.6.zip'):
-            raise ValueError('Missing published 1.3.6 delivery')
-        pack.verify_file(paths['published-package'], delivery)
-        released = pack.config(pack.HERE / 'release-1.3.6.json')
+        pin = published_pin(version)
+        if not pin:
+            raise ValueError('Missing published delivery for ' + version)
+        pack.verify_file(paths['published-package'], pin)
+        released = pack.config(pack.HERE / f'release-{version}.json')
         if any(cfg[key] != released[key] for key in ('version', 'targets', 'sources', 'routes_by_target')):
             raise ValueError('Replay differs from the published update graph')
         return released.get('composed_updaters')
@@ -232,12 +252,21 @@ def restore_targets(version, usa, package, output, xdelta='xdelta3', *, staged=N
     source, = [s for s in old['sources'] if s['id'] == 'clean-us']
     pack.verify_file(usa, source)
     current = None
-    if version == recovery.VERSION:
-        delivery = download_inputs.load_delivery() if staged is None else staged[0]
-        if (delivery['url'].endswith('/1.3.6/Sacred-Gold-Plus-1.3.6.zip')
-                and package.stat().st_size == delivery['bytes'] and pack.digest(package) == delivery['sha256']):
-            pack.verify_file(package, delivery)
-            current = pack.config(pack.HERE / 'release-1.3.6.json') if staged is None else staged[1]
+    base = recovery.base_version(version)
+    if base:
+        if staged is not None:
+            pin, current = staged
+            if (current['version'] != version
+                    or not pin['url'].endswith(f'/{version}/Sacred-Gold-Plus-{version}.zip')):
+                raise ValueError('Inconsistent staged release')
+            pack.verify_file(package, pin)
+        else:
+            pin = published_pin(version)
+            if pin and package.stat().st_size == pin['bytes'] and pack.digest(package) == pin['sha256']:
+                pack.verify_file(package, pin)
+                current = pack.config(pack.HERE / f'release-{version}.json')
+                if current['version'] != version:
+                    raise ValueError('Inconsistent published release')
     if current is None:
         if staged is not None:
             raise ValueError('Unverified staged release')
@@ -252,8 +281,8 @@ def restore_targets(version, usa, package, output, xdelta='xdelta3', *, staged=N
             if not dest.exists() and not dest.is_symlink():
                 if current:
                     primary = previous_delta(archive, current, source, locale)
-                    delta = archive.read(recovery.ROOT + recovery.member(locale))
-                    patch.write_bytes(recovery.recover(locale, primary, delta, output, xdelta))
+                    delta = archive.read(f'Sacred Gold Plus {version}/' + recovery.member(locale))
+                    patch.write_bytes(recovery.recover(base, locale, primary, delta, output, xdelta))
                 else:
                     patch.write_bytes(previous_delta(archive, old, source, locale))
                 candidate = Path(tmp) / dest.name

@@ -65,6 +65,47 @@ class HistoryTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 history.archive_pin('1.3.5', '1.3.3')
 
+    def test_published_pin_survives_delivery_rotation_and_rejects_a_wrong_version(self):
+        newest = history.R1[-1]
+        previous = history.R1[-2]
+        pin = dict(version=previous, bytes=12345, sha256='1' * 64)
+        delivery = dict(url=f'https://example.org/{newest}/Sacred-Gold-Plus-{newest}.zip',
+                        bytes=45678, sha256='2' * 64)
+        with (tempfile.TemporaryDirectory() as d, mock.patch.object(pack, 'HERE', Path(d)),
+              mock.patch.object(history.download_inputs, 'load_delivery', return_value=delivery)):
+            self.assertEqual(history.published_pin(newest), delivery)
+            self.assertIsNone(history.published_pin(previous))
+            contract = Path(d) / f'release-{newest}.json'
+            contract.write_text(json.dumps(dict(version=newest, predecessor_archive=pin)))
+            self.assertEqual(history.published_pin(previous), pin)
+            contract.write_text(json.dumps(dict(version=newest, predecessor_archive=dict(pin, version=newest))))
+            with self.assertRaises(ValueError):
+                history.published_pin(previous)
+
+    def test_replay_never_imports_the_five_immediate_predecessors(self):
+        for version in history.STAGED[history.STAGED.index('1.3.6'):]:
+            old = pack.config(history.predecessor(version))
+            expected = {s['id'] for s in old['sources'] if s['id'].startswith('plus-')}
+            inputs = old['sources'] + [dict(id=f"plus-{old['version']}-{lang.lower()}")
+                                       for lang in old['targets']]
+            self.assertEqual(history.replay_sources(dict(version=version, sources=inputs)), expected)
+
+    def test_staged_recovery_checks_contract_and_delivery_versions_before_reading(self):
+        version = '1.3.6'
+        url = f'https://example.org/{version}/Sacred-Gold-Plus-{version}.zip'
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            usa = root / 'usa'
+            usa.write_bytes(b'base')
+            source = dict(id='clean-us', bytes=4, sha256=pack.digest(usa))
+            output = root / 'output'
+            for contract, location in (('1.3.5', url), (version, url.replace(version, '1.3.5'))):
+                staged = (dict(url=location), dict(version=contract))
+                with (mock.patch.object(pack, 'config', return_value=dict(sources=[source])),
+                      self.assertRaisesRegex(ValueError, 'Inconsistent staged release')):
+                    history.restore_targets(version, usa, root / 'missing', output, staged=staged)
+                self.assertFalse(output.exists())
+
     def test_previous_manifest_and_patch_must_match(self):
         old = pack.config(pack.HERE / 'release-1.3.4.json')
         source = next(s for s in old['sources'] if s['id'] == 'plus-1.01')
@@ -145,16 +186,19 @@ class HistoryTests(unittest.TestCase):
                 return path.read_bytes()
             primary, expected = encode(usa, new), encode(usa, old)
             pin = (len(expected), hashlib.sha256(expected).hexdigest())
-            with mock.patch.dict(recovery.PATCHES, EN=pin):
-                delta = recovery.difference('EN', primary, usa, old, root, 'xdelta3')
-                self.assertLess(len(delta), len(expected))
-                self.assertEqual(recovery.recover('EN', primary, delta, root, 'xdelta3'), expected)
-                for bad, corrupted in ((primary, delta[:-2]), (b'wrong', delta)):
+            for previous, other in (('1.3.5', '1.3.6'), ('1.3.6', '1.3.5')):
+                with self.subTest(previous=previous), mock.patch.dict(recovery.PATCHES[previous], EN=pin):
+                    delta = recovery.difference(previous, 'EN', primary, usa, old, root, 'xdelta3')
+                    self.assertLess(len(delta), len(expected))
+                    self.assertEqual(recovery.recover(previous, 'EN', primary, delta, root, 'xdelta3'), expected)
                     with self.assertRaises(ValueError):
-                        recovery.recover('EN', bad, corrupted, root, 'xdelta3')
-                with self.assertRaises(ValueError):
-                    recovery.difference('EN', primary, usa, new, root, 'xdelta3')
-                self.assertFalse(any(p.is_dir() for p in root.iterdir()))
+                        recovery.recover(other, 'EN', primary, delta, root, 'xdelta3')
+                    for bad, corrupted in ((primary, delta[:-2]), (b'wrong', delta)):
+                        with self.assertRaises(ValueError):
+                            recovery.recover(previous, 'EN', bad, corrupted, root, 'xdelta3')
+                    with self.assertRaises(ValueError):
+                        recovery.difference(previous, 'EN', primary, usa, new, root, 'xdelta3')
+                    self.assertFalse(any(p.is_dir() for p in root.iterdir()))
 
     @unittest.skipUnless(shutil.which('xdelta3'), 'requires the native xdelta3 command')
     def test_published_replay_uses_both_projections_and_preserves_accepted_patch(self):

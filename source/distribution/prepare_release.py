@@ -56,8 +56,15 @@ def release_notes(version):
         'the Tunnel warehouse and on two floors of the Olivine Lighthouse.\n'
         '- **Field moves.** When your following Pokémon uses Surf, it can step around you on a clear shore. '
         'Your trainer’s feet line up with the field view as you land after Fly.\n'
-        if version == '1.3.6' else ''
+        if version in ('1.3.6', '1.3.7') else ''
     )
+    if version == '1.3.7':
+        values['FIELD_FEATURES'] += (
+            '- **Reusable TMs.** After teaching a move, you keep the TM in your Bag. '
+            'Use it again on any compatible Pokémon.\n'
+            '- **Optional cheats for wild Pokémon.** Read `Cheats/README.txt` before using the '
+            '25 nature codes. Enable just one before the encounter and leave shiny, gender and PID codes off.\n'
+        )
     text = (pack.HERE / 'RELEASE-NOTES-TEMPLATE.md').read_text(encoding='utf-8')
     for key, value in values.items():
         text = text.replace('{{' + key + '}}', str(value))
@@ -213,7 +220,7 @@ def audit_archive(path, cfg, asset):
                 raise ValueError('Wrong ZIP checksums: ' + prefix)
             return index['files']
 
-        if cfg['version'] == recovery.VERSION:
+        if recovery.base_version(cfg['version']):
             recovery.check_layout(archive, cfg)
         names = archive.namelist()
         pack.member_names(names)
@@ -280,7 +287,7 @@ def package(stage, cfg, args):
     with tempfile.TemporaryDirectory(dir=stage) as tmp:
         trusted = download_inputs.load_delivery(delivery_path)
         download_inputs.extract_inputs(path, Path(tmp), trusted)
-        if version == recovery.VERSION:
+        if recovery.base_version(version):
             usa = Path(json.loads(args.inputs.read_text())['clean-us'])
             updater_history.restore_targets(version, usa, path, Path(tmp) / 'previous', staged=(trusted, cfg))
     return asset

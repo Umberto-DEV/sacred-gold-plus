@@ -64,6 +64,78 @@ class PrepareReleaseTests(unittest.TestCase):
                 self.assertIn('34', words['d:news:1'])
                 self.assertIn('Surf', words['d:news:1'])
 
+    def test_137_notes_and_guides_distinguish_tms_from_optional_codes(self):
+        notes = prepare.release_notes('1.3.7')
+        for phrase in ('280 direct routes from 56 recognized', '55 supported Plus',
+                       'all five published 1.3.6 editions', 'Olivine Lighthouse', 'Reusable TMs',
+                       '25 nature codes', 'Cheats/README.txt'):
+            self.assertIn(phrase, notes)
+        self.assertTrue(notes.rstrip().endswith('Some bugs fixed.'))
+        guide = str(guides.game_text('1.3.7'))
+        for phrase in ('Surf', 'compatible', '25 nature codes', 'PID', 'Cheats/README.txt'):
+            self.assertIn(phrase, guide)
+        for version in ('1.3.5', '1.3.6'):
+            self.assertNotIn(version, guide)
+            self.assertNotIn('Reusable TMs', prepare.release_notes(version))
+            self.assertNotIn('25 nature codes', str(guides.game_text(version)))
+
+    def test_137_tm07_retry_at_the_bag_limit(self):
+        terms = {
+            'EN': ('TM07', 'Mahogany Town', 'give one', 'talk to Pryce again'),
+            'IT': ('MT07', 'Mogania', 'DAI', 'riparla con Alfredo'),
+            'FR': ('CT07', 'Acajou', 'donnez-en un', 'reparlez à Frédo'),
+            'ES': ('MT07', 'Pueblo Caoba', 'dale una', 'vuelve a hablar con Fredo'),
+            'DE': ('TM07', 'Mahagonia City', 'gib einem Pokémon', 'sprich erneut mit Norbert'),
+        }
+        for locale, details in terms.items():
+            with self.subTest(locale=locale):
+                news = prepare.reference_docs.load_player_documents(locale, combined=True, version='1.3.7')
+                for term in ('99', *details):
+                    self.assertIn(term, news['d:news:1'])
+                    if locale == 'EN':
+                        self.assertIn(term, str(guides.game_text('1.3.7')))
+                old = prepare.reference_docs.load_player_documents(locale, combined=True, version='1.3.6')
+                self.assertNotIn(details[0], old['d:news:1'])
+        self.assertNotIn('TM07', str(guides.game_text('1.3.6')))
+
+    def test_137_route_47_step_order_in_localized_news(self):
+        directions = {'EN': ('Route 47', 'Mira', 'right', 'left'),
+                      'IT': ('Percorso 47', 'Matilde', 'destra', 'sinistra'),
+                      'FR': ('Route 47', 'Mira', 'droite', 'gauche'),
+                      'ES': ('Ruta 47', 'Maiza', 'derecha', 'izquierda'),
+                      'DE': ('Route 47', 'Orisa', 'rechts', 'links')}
+        for locale, (route, partner, right, left) in directions.items():
+            with self.subTest(locale=locale):
+                news = prepare.reference_docs.load_player_documents(locale, combined=True, version='1.3.7')
+                matches = [line for line in news['d:news:1'].splitlines() if route in line]
+                self.assertEqual(len(matches), 1)
+                hint = matches[0]
+                self.assertIn(partner, hint)
+                self.assertIn('Rocket', hint)
+                self.assertIn(right, hint)
+                self.assertIn(left, hint)
+                self.assertLess(hint.index(right), hint.index(left))
+                old = prepare.reference_docs.load_player_documents(locale, combined=True, version='1.3.6')
+                self.assertNotIn(route, old['d:news:1'])
+
+    def test_137_news_and_import_warning_in_each_language(self):
+        terms = {'EN': ('TM', 'nature'), 'IT': ('MT', 'nature'), 'FR': ('CT', 'natures'),
+                 'ES': ('MT', 'naturalezas'), 'DE': ('TM', 'Wesen')}
+        for locale, (disc, nature) in terms.items():
+            with self.subTest(locale=locale):
+                words = prepare.reference_docs.load_player_documents(locale, combined=True, version='1.3.7')
+                for term in ('1.3.7', disc, '25', nature, 'PID', 'Cheats/README.txt'):
+                    self.assertIn(term, words['d:news:1'])
+                self.assertEqual(words['d:news:33'], words['d:install:9'])
+                for key in ('d:news:1', 'd:walk:firstplay'):
+                    for term in ('XML', 'Android', 'SHA-256'):
+                        self.assertIn(term, words[key])
+                self.assertIn('280', words['d:walk:download'])
+                self.assertNotIn('1.3.6', ' '.join(words.values()))
+                historical = prepare.reference_docs.load_player_documents(locale, combined=True, version='1.3.6')
+                self.assertNotIn('PID', historical['d:news:1'])
+                self.assertNotIn('XML', historical['d:walk:firstplay'])
+
     def test_notes_refuse_hidden_or_missing_filenames(self):
         template = (pack.HERE / 'RELEASE-NOTES-TEMPLATE.md').read_text()
         for bad in ('<language>', 'XX'):
@@ -163,7 +235,11 @@ class PrepareReleaseTests(unittest.TestCase):
         self._round_trip('1.3.5', 230)
 
     def test_self_contained_package_has_exactly_five_recovery_members(self):
-        self._round_trip('1.3.6', 255)
+        expected = {'1.3.6': 255, '1.3.7': 280}
+        for version in prepare.STAGED[prepare.STAGED.index('1.3.6'):]:
+            with self.subTest(version=version), mock.patch.object(self, 'root', self.root / version):
+                self.root.mkdir()
+                self._round_trip(version, expected[version])
 
     def _round_trip(self, version, routes_expected):
         # Keep the existing two-decoder fixtures, with additional tiny 1.3.3/4 sources.
@@ -196,23 +272,38 @@ class PrepareReleaseTests(unittest.TestCase):
                 path.rename(path.with_name(doc['name']))
             row['cheats'] = []
             folder = docs / locale / 'Cheats'
+            classic = f'Sacred-Gold-Plus-{version}-{locale}'
+            stable = f'Sacred-Gold-Plus-{locale}'
+            stem = stable if version == '1.3.7' else classic
             for ext in ('.xml', '.mch', '.txt'):
-                path = folder / ('README.txt' if ext == '.txt' else f'Sacred-Gold-Plus-{version}-{locale}{ext}')
+                path = folder / ('README.txt' if ext == '.txt' else stem + ext)
                 path.write_bytes(ext.encode())
                 row['cheats'].append(prepare.pin(path))
+        player_package._validate_documents(cfg, set(cfg['locales']))
+        for locale, row in cfg['locales'].items():
+            wrong = (f'Sacred-Gold-Plus-{version}-{locale}' if version == '1.3.7'
+                     else f'Sacred-Gold-Plus-{locale}')
+            for pin, ext in zip(row['cheats'], ('.xml', '.mch')):
+                with mock.patch.dict(pin, name=wrong + ext), self.assertRaisesRegex(
+                        ValueError, 'outdated localized Cheats: ' + locale):
+                    player_package._validate_documents(cfg, set(cfg['locales']))
         (self.root / 'build-inputs.json').write_text(json.dumps({'files': dev}))
         inputs.write_text(json.dumps(paths))
         package = self.root / 'package'
         real_config = pack.config
 
+        previous_version = older[-1]
+        has_recovery = version in ('1.3.6', '1.3.7')
+
         def config(path):
-            if path.name == 'release-1.3.5.json' and version == '1.3.6':
-                return dict(sources=cfg['sources'], targets=pins['1.3.5'])
+            if has_recovery and path.name == f'release-{previous_version}.json':
+                return dict(sources=cfg['sources'], targets=pins[previous_version])
             return real_config(path)
 
-        def previous_patch(locale, primary, delta, *args):
+        def previous_patch(base, locale, primary, delta, *args):
+            self.assertEqual(base, previous_version)
             self.assertEqual(delta, b'bridge')
-            return primary[:6 + primary[5]] + ('plus-1.3.5-' + locale.lower()).encode()
+            return primary[:6 + primary[5]] + (f'plus-{base}-' + locale.lower()).encode()
 
         with (contextlib.redirect_stdout(io.StringIO()), fixture.decoders(self.root, cfg),
               mock.patch.object(player_package, 'previous_game_targets', return_value=previous),
@@ -220,13 +311,17 @@ class PrepareReleaseTests(unittest.TestCase):
               mock.patch.object(player_package, 'published_targets', side_effect=lambda r, v: pins[v]),
               mock.patch.object(player_package, 'developer_input_pins', return_value=dev),
               mock.patch.object(pack, 'config', side_effect=config),
-              mock.patch.object(prepare.recovery, 'difference', return_value=b'bridge'),
+              mock.patch.object(prepare.recovery, 'difference', return_value=b'bridge') as difference,
               mock.patch.object(prepare.recovery, 'recover', side_effect=previous_patch) as recovery,
               mock.patch.object(prepare.download_inputs, 'HERE', self.root)):
             asset = prepare.package(self.root, cfg, SimpleNamespace(
                 inputs=inputs, references=refs, rompatcher=self.root / 'unused'))
             delivery = prepare.download_inputs.load_delivery()
-        self.assertEqual(recovery.call_count, 5 if version == '1.3.6' else 0)
+        self.assertEqual(recovery.call_count, 5 if has_recovery else 0)
+        self.assertEqual(difference.call_count, recovery.call_count)
+        for call in difference.call_args_list:
+            base, language, _, _, path, *_ = call.args
+            self.assertEqual((base, path.name), (previous_version, f'plus-{previous_version}-{language.lower()}'))
         self.assertEqual(delivery['sha256'], asset['sha256'])
         self.assertEqual(len(delivery['files']), 4)
         path = package / asset['file']
@@ -238,10 +333,10 @@ class PrepareReleaseTests(unittest.TestCase):
             manifest = json.loads(archive.read(f'Sacred Gold Plus {version}/Optional-Updaters/manifest.json'))
             self.assertEqual(manifest['primary_sources'], primary)
             damaged = {name: archive.read(name) for name in archive.namelist()}
-        if version == '1.3.6':
-            self.assertEqual(len(damaged), 341)
+        if has_recovery:
+            self.assertEqual(len(damaged), {'1.3.6': 341, '1.3.7': 366}[version])
             extra = self.root / 'extra.zip'
-            pack.write_zip(extra, {**damaged, 'Sacred Gold Plus 1.3.6/Developer-Recovery/unused.txt': b'bad'})
+            pack.write_zip(extra, {**damaged, f'Sacred Gold Plus {version}/Developer-Recovery/unused.txt': b'bad'})
             with self.assertRaisesRegex(ValueError, 'layout'):
                 prepare.audit_archive(extra, cfg, dict(asset, **prepare.pin(extra), members=len(damaged) + 1))
         damaged[f'Sacred Gold Plus {version}/SHA256SUMS'] = b'wrong checksums'

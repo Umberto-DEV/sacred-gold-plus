@@ -1,5 +1,14 @@
 # What is new in Sacred Gold Plus 1.3.1
 
+The [1.3.7 candidate](../../CHANGELOG.md#137-unreleased) restores the
+first battle with Mira on Route 47. Approach her from the east and step
+onto the tile below her to face the two Team Rocket Grunts.
+TMs stay in the Bag after use. The optional cheat lists add one code for each of the
+25 wild Pokémon natures. Leave those codes off for normal encounters.
+See the [upgrade and save tests](validation/candidate-1.3.7.md#italian-upgrade-from-136)
+for the Italian patch and the [console test procedure](native-hardware-validation.md#bedroom-pc-comparison)
+for the open DSi report.
+
 [Version 1.3.6](../../CHANGELOG.md#136) starts loading
 the next stretch of road sooner when riding north into Goldenrod City.
 An earlier test of this loader on the Android core showed scenery

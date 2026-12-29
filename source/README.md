@@ -5,6 +5,11 @@ and [repository map](docs/architecture/README.md),
 [feature ownership index](features/README.md) and
 [documentation index](docs/README.md) to find the relevant source and checks.
 
+For the **1.3.7 candidate**, use the [1.3.7 build procedure](docs/update-workflow.md#build-and-stage-137).
+The [test report](docs/validation/candidate-1.3.7.md) covers ARM tests on
+the five 1.3.6 ROM images and the Route 47 battle, TM teaching and save
+checks in melonDS.
+
 To build **1.3.6**, follow [the build procedure](docs/update-workflow.md#build-and-stage-136)
 with the [1.3.6 download](distribution/README.md#rebuild-from-the-136-download)
 and your own unmodified HeartGold USA (Rev. 0) backup.
@@ -18,8 +23,8 @@ and [verification scope](../CHANGELOG.md#135).
 The default test run stays serial. Use `--jobs 4` for independent Class A
 suites on a multi-core host. The ROM-dependent suites still run in sequence.
 
-This tree contains the build recipes and target identities for all five **1.3.6** editions, native
-payloads, build tools, tests and technical documentation. Published 1.3.5, 1.3.4, 1.3.3,
+This tree contains the build recipes and target identities for all five **1.3.7** editions, native
+payloads, build tools, tests and technical documentation. Published 1.3.6, 1.3.5, 1.3.4, 1.3.3,
 1.3.2 and 1.3.1 identities remain historical contracts. Reproduce those releases from their
 published source revisions.
 Start with the [localization guide](docs/localization.md) and
@@ -32,7 +37,7 @@ inherited stages. It does not compile every original HGSS function from C.
 
 | Task | Entry point and evidence |
 | --- | --- |
-| Rebuild the five current editions | [1.3.6 build from the USA backup and 1.3.6 ZIP](docs/update-workflow.md#build-and-stage-136) |
+| Rebuild the five current editions | [Build from the USA backup and 1.3.7 ZIP](distribution/README.md#rebuild-from-the-137-download) |
 | Rebuild the historical regional cores and 1.3.4 from owned retail inputs | [1.3.3 composition](sgp131/README.md), [1.3.4 finishing step](../BUG-FIXES-1.3.4.md#reproduce-the-build-and-verification) and [stage map](docs/test-bench.md#from-the-source-tree-to-the-complete-rom) |
 | Connect a particular source function to installed bytes and execution | [Attribution method](docs/test-bench.md#linking-source-to-an-exact-rom) and [case catalog](docs/validation/README.md); coverage is per component |
 | Rebuild the original retail game from PRET sources | [PRET scope and requirements](docs/test-bench.md#using-newer-pret-references); the inspected upstream targets are USA, and this project has not demonstrated a fresh whole-ROM PRET rebuild |
@@ -232,7 +237,7 @@ five successor identities and their separate tests. See [package validation](doc
 | --- | --- |
 | `sgp12/` | The library. One command builds 1.2.5 from an unmodified HeartGold ROM, one command checks the result. `base11.json` pins stage 0 (the public xdelta that turns that ROM into the 1.1 base) and `scarica_base.py` fetches it. `blocchi/` has one module per feature, each with an `applica()` and a read-back written independently of it. `build/` holds the validated payloads each block writes — code we compiled from the C sources in `native-*/` and `features/*/sorgenti*/`. |
 | `sgp13/` | Earlier 1.3 feature builder from exact 1.2.5. Current HF02 sources are distinct from the historical HF01 V4 input required by 1.3.1. |
-| `sgp131/` | Version-composition code, independent readbacks, owner activation, workbench and regressions, including the battle type-loop fix. Development sources now select V1.3.3 candidate identity. See its [build guide](sgp131/README.md). |
+| `sgp131/` | Version-composition code, independent readbacks, owner activation, workbench and regressions, including the battle type-loop fix. See the [build guide](sgp131/README.md) for each version's entry point. |
 | `features/<name>/` | One self-contained folder per feature: `sorgenti/` (our C), `tools/` (the applier, the read-back, the compiler, the mutants) and `test/`. The folders are deliberately self-contained, including their copy of the shared ARM9 helper: an applier and its read-back must not be able to share a wrong constant. |
 | `verifiche/` | The ARM9 reserve checks T1–T5 and the automatic runtime gates (`rileva_crash.py`, `collauda_repellente.py`, `riserva_arm9.py`). |
 | `native-guide/`, `native-eviv/` | The in-game EV/IV guide and reader, from 1.1. |
@@ -403,7 +408,12 @@ required to compose the repair or run the synthetic codec tests.
 
 Class B — with your own game file (same venv-from-root convention as above: `cd source &&`, then `../.venv/bin/python3`).
 
-What `$SGP_ROM_DIR` has to hold depends on which Class B suites you want:
+The reusable TM suite reads the five 1.3.6 games from a separate directory.
+Set `SGP_TM_136_ROM_DIR` to its absolute path. Name the files `EN.nds`,
+`IT.nds`, `FR.nds`, `ES.nds` and `DE.nds`. The suite checks their hashes
+against the [1.3.6 game manifest](distribution/game-1.3.6.json).
+
+What `$SGP_ROM_DIR` has to hold depends on which other Class B suites you want:
 
 | Suite | Wants |
 | --- | --- |

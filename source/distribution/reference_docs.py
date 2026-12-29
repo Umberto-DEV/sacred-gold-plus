@@ -143,6 +143,12 @@ def load_player_documents(locale, *, combined=False, version="1.3.2"):
         words.update({f'd:news:{i}': text.format(version=version) for i, text in _NEWS_135[locale].items()})
         if version == '1.3.6':
             words['d:news:1'] = _FIELD_136[locale]
+        elif version == '1.3.7':
+            intro, warning = _NEWS_137[locale]
+            words['d:news:1'] = intro + '\n' + warning
+            words['d:label:cheats_note'] = warning
+            words['d:news:33'] = words['d:install:9']
+            words['d:walk:firstplay'] += '\n' + warning
         # There is no separate per-version bug register for this successor.
         base = 'https://github.com/Umberto-DEV/sacred-gold-plus/blob/main/'
         words['d:news:42'] += f'\n{base}CHANGELOG.md\n{base}source/docs/known-bugs-hgss.md'
@@ -150,6 +156,59 @@ def load_player_documents(locale, *, combined=False, version="1.3.2"):
 
 
 # Keep the original translations intact for reproducing older packages.
+_NEWS_137 = {
+    'EN': (
+        'In 1.3.7, teaching a move leaves the TM in your Bag. Use it again on any compatible Pokémon.\n'
+        'If you have 99 copies of TM07 in Mahogany Town, give one to a Pokémon to hold, then talk to Pryce again.\n'
+        'Did you save on Route 47 just below Mira before fighting the two Team Rocket Grunts? '
+        'If they’re still there after updating, take one step right, then one left.\n'
+        'To choose a wild Pokémon’s nature, read Cheats/README.txt and enable just one of the 25 optional nature codes '
+        'before the encounter. Leave shiny, gender and PID codes off.',
+        'Check the full SHA-256 of your ROM before using cheats. In melonDS Android, a global XML import replaces '
+        'all imported catalogs and turns off their cheats, including those for other games.'),
+    'IT': (
+        'Nella 1.3.7 la MT resta nella Borsa dopo l’uso. Puoi riutilizzarla con altri Pokémon compatibili.\n'
+        'A Mogania, se hai 99 copie di MT07, scegli DAI per affidarne una a un Pokémon. Poi riparla con Alfredo.\n'
+        'Hai salvato sul Percorso 47 subito sotto Matilde prima della lotta con le due Reclute Rocket? '
+        'Se dopo l’aggiornamento sono ancora lì, fai un passo a destra e uno a sinistra.\n'
+        'Per scegliere tra le 25 nature dei Pokémon selvatici, leggi Cheats/README.txt e attiva un solo codice facoltativo '
+        'prima dell’incontro. Lascia disattivati i trucchi per cromatici, sesso e PID.',
+        'Prima di usare i trucchi controlla lo SHA-256 completo della ROM. In melonDS Android l’importazione globale '
+        'di un file XML sostituisce tutti i cataloghi importati e ne disattiva i trucchi, anche per gli altri giochi.'),
+    'FR': (
+        'Dans la version 1.3.7, quand vous enseignez une capacité à un Pokémon, la CT reste dans le Sac. '
+        'Vous pouvez la réutiliser sur un autre Pokémon compatible.\n'
+        'À Acajou, si vous avez 99 exemplaires de la CT07, donnez-en un à un Pokémon, puis reparlez à Frédo.\n'
+        'Vous avez sauvegardé sur la Route 47 juste sous Mira avant le combat contre les deux Sbires Rocket ? '
+        'S’ils sont encore là après la mise à jour, faites un pas à droite, puis un à gauche.\n'
+        'Pour choisir parmi les 25 natures des Pokémon sauvages, lisez Cheats/README.txt et activez un seul code '
+        'facultatif avant la rencontre. Laissez les codes de Pokémon chromatiques, de sexe et de PID désactivés.',
+        'Vérifiez le SHA-256 complet de la ROM avant d’utiliser des codes. Dans melonDS Android, un import global '
+        'au format XML remplace tous les catalogues importés et désactive leurs codes, y compris ceux des autres jeux.'),
+    'ES': (
+        'En la versión 1.3.7, la MT se queda en la Bolsa después de enseñar un movimiento. '
+        'Puedes volver a usarla con otro Pokémon compatible.\n'
+        'En Pueblo Caoba, si tienes 99 copias de la MT07, dale una a un Pokémon y vuelve a hablar con Fredo.\n'
+        '¿Guardaste en la Ruta 47 justo debajo de Maiza antes de luchar contra los dos Reclutas del Team Rocket? '
+        'Si siguen ahí tras actualizar, da un paso a la derecha y otro a la izquierda.\n'
+        'Para elegir entre las 25 naturalezas de los Pokémon salvajes, lee Cheats/README.txt y activa un solo código '
+        'opcional antes del encuentro. Deja desactivados los trucos de Pokémon variocolor, sexo y PID.',
+        'Comprueba el SHA-256 completo de la ROM antes de usar trucos. En melonDS Android, la importación global '
+        'de un archivo XML sustituye todos los catálogos importados y desactiva sus trucos, incluidos los de otros juegos.'),
+    'DE': (
+        'In Version 1.3.7 bleibt die TM im Beutel, wenn du einem Pokémon eine Attacke beibringst. '
+        'Du kannst sie für weitere geeignete Pokémon verwenden.\n'
+        'Wenn du in Mahagonia City schon 99 Exemplare der TM07 hast, gib einem Pokémon eines zum Tragen '
+        'und sprich erneut mit Norbert.\n'
+        'Hast du auf Route 47 direkt unter Orisa vor dem Kampf gegen die beiden Rocket-Rüpel gespeichert? '
+        'Sind sie nach dem Update noch da, geh einen Schritt nach rechts und einen nach links.\n'
+        'Für wilde Pokémon gibt es 25 optionale Codes, einen pro Wesen. Lies Cheats/README.txt und aktiviere vor '
+        'der Begegnung nur einen davon. Lass Codes für Schillernde Pokémon, Geschlecht und PID ausgeschaltet.',
+        'Prüfe vor dem Einsatz von Cheats den vollständigen SHA-256-Wert der ROM. In melonDS Android ersetzt der '
+        'globale XML-Import alle importierten Kataloge und deaktiviert deren Cheats, auch für andere Spiele.'),
+}
+
+
 _FIELD_136 = {
     'EN': 'In 1.3.6, the game loads the road ahead sooner as you ride north from Route 34 into Goldenrod City. When the Pokémon following you uses Surf, it can move around you if there’s room. Your save and settings carry over.',
     'IT': 'Nella 1.3.6, pedalando dal Percorso 34 verso Fiordoropoli, vedrai comparire prima il tratto di strada davanti a te. Se il Pokémon che ti segue usa Surf, ti gira intorno quando c’è spazio. Mantieni il salvataggio e le impostazioni.',

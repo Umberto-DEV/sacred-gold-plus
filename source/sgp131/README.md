@@ -1,5 +1,12 @@
 # Build and verify the 1.3 composition line
 
+For 1.3.7 use [release_137.py](release_137.py) on the five 1.3.6 games.
+[Reusable TMs](reusable_tm.py) change the party menu's consumption
+branch. The Route 47 script checks the measured bridge height and the
+two Grunts' shared visibility flag before starting Mira's battle.
+See the [build commands](../docs/update-workflow.md#build-and-stage-137)
+and [test coverage](../docs/validation/candidate-1.3.7.md).
+
 For 1.3.6 use [release_136.py](release_136.py) on
 the five verified 1.3.5 games. See the [build and verify commands](../docs/update-workflow.md#build-and-stage-136),
 [field loading and overlay sites](../docs/field-rendering.md) and

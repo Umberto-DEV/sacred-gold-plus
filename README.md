@@ -2,21 +2,20 @@
 
 **Explore Johto and Kanto with new ways to train, hunt and manage your Pokémon.**
 
-**Release 1.3.6** · **English, Italian, French, Spanish and German** · [GPL-3.0-or-later](LICENSE) for this project's own tools and sources
+**Release 1.3.7** · **English, Italian, French, Spanish and German** · [GPL-3.0-or-later](LICENSE) for this project's own tools and sources
 
 An independent fan continuation of **Drayano's Sacred Gold** and **NefariousnessNo3436's Sacred Gold Plus** for Nintendo DS. Fairy typing, additional Fairy moves and the wider outdoor camera come from the original Plus project. This continuation adds native game tools, Italian/French/Spanish/German localization, adjustable settings and targeted repairs.
 
 This is a **patch** for your own HeartGold cartridge backup. No ROM, save, BIOS or emulator is included.
 
-[Version 1.3.6](CHANGELOG.md#136) loads the road ahead sooner as you ride
-north from Route 34 into Goldenrod City. The camera adjusts in four more
-interiors. When your following Pokémon uses Surf, it can step around you
-if there's room on the shore. In Fuchsia City, the game spends less time
-looking up how to draw the crowd of Shellder and Cloyster.
+[Version 1.3.7](CHANGELOG.md#137-unreleased) lets you use the same TM
+on more than one Pokémon. It also restores the first Team Rocket battle
+on Route 47. If you saved just below Mira with both Grunts in the way
+before that battle, step right and then left after updating.
 
 ## Download
 
-[**Download Sacred Gold Plus 1.3.6 — all five languages**](https://github.com/Umberto-DEV/sacred-gold-plus/releases/download/1.3.6/Sacred-Gold-Plus-1.3.6.zip)
+[**Download Sacred Gold Plus 1.3.7 — all five languages**](https://github.com/Umberto-DEV/sacred-gold-plus/releases/download/1.3.7/Sacred-Gold-Plus-1.3.7.zip)
 
 Extract the single ZIP and read `START-HERE.txt`. Choose your language folder:
 
@@ -30,8 +29,8 @@ Extract the single ZIP and read `START-HERE.txt`. Choose your language folder:
 
 **First installation** requires the same unmodified **HeartGold USA (Rev. 0)**
 backup for all five languages. The folder you choose sets the game language.
-Open `Installation-1.3.6-<language>.pdf` for the illustrated Windows and macOS
-instructions. Each folder includes `Patch/Sacred-Gold-Plus-1.3.6-<language>.xdelta`,
+Open `Installation-1.3.7-<language>.pdf` for the illustrated Windows and macOS
+instructions. Each folder includes `Patch/Sacred-Gold-Plus-1.3.7-<language>.xdelta`,
 the localized `Whats-New` PDF, optional cheats, credits and licenses.
 
 Apply the patch to a separate file with [Rom Patcher JS](https://www.marcrobledo.com/RomPatcher.js/),
@@ -41,10 +40,10 @@ including the complete move-change reference. [Read the illustrated guides on Gi
 
 **Updating an existing Plus ROM?** Use your installed Plus game directly.
 The same ZIP includes `Optional-Updaters`.
-Its localized `README-Updater.txt` tables identify all 51 recognized sources,
-including original Plus 1.03, both published sets of 1.3.2 targets and all five 1.3.5 editions. Choose your current
-language and one patch matching the complete input hash. All 255 routes produce
-the same five 1.3.6 targets. Unknown or altered ROMs are not admitted.
+Its localized `README-Updater.txt` tables identify all 56 recognized sources,
+including original Plus 1.03, both published sets of 1.3.2 targets and all five 1.3.6 editions. Choose your current
+language and one patch matching the complete input hash. All 280 routes produce
+the same five 1.3.7 targets. Unknown or altered ROMs are not admitted.
 
 Before updating, SAVE in-game, close the emulator, locate and back up the actual
 raw `.sav` and installed ROM. Validate the successor on a separate save copy
@@ -53,9 +52,9 @@ retaining its language, filename/path and emulator association. Keep the current
 personal save in its original location. The clean-ROM patch also reconstructs
 the same successor without using an older installed ROM as input.
 
-[Release page](https://github.com/Umberto-DEV/sacred-gold-plus/releases/tag/1.3.6).
+[Release page](https://github.com/Umberto-DEV/sacred-gold-plus/releases/tag/1.3.7).
 Players can skip `Developer-Inputs` and `Developer-Recovery`. These folders
-let developers [restore build inputs](source/distribution/README.md#rebuild-from-the-136-download)
+let developers [restore build inputs](source/distribution/README.md#rebuild-from-the-137-download)
 from the same ZIP and a USA backup. The automatic source archives are for
 developers. No ROM, save, BIOS or emulator is included.
 
@@ -70,6 +69,8 @@ input identities and validation. README and technical source docs stay English.
 
 The current game includes:
 
+- **Reusable TMs.** Teaching a move leaves the TM in your Bag.
+- **Optional wild Pokémon natures.** Choose one of 25 codes from the matching language folder. Read `Cheats/README.txt` before importing.
 - **A field Guide with 467 entries:** evolutions, items and TMs, special events and training. Browse categories and linked detail pages with the buttons; L/R moves through lists in groups of five.
 - **Reorganized Plus settings:** grouped game, Plus and shiny settings, contextual help and species search. Trainer difficulty and wild level scaling remain separate choices, capped at level 100.
 - **IV consultants and Caps:** the Violet and Blackthorn PokéMarts offer Silver Caps for one IV and Gold Caps for all six. Choose 31 or an exact single-IV value from 0 to 31. Purchases and milestone rewards also support existing adventures.
@@ -102,7 +103,12 @@ Further repairs address Sacred Gold/Plus behaviour and this continuation's own r
 - **Items, saves and interface:** the Goldenrod Underground pickup quantity, full-Bag gift handling, Plus-settings recovery, extra Bag data protection, story flags that overlapped Friend Roster/Chatot data, and Guide/Options navigation, transitions and native button-repeat timing.
 - **1.3.2 startup and localized menus:** the New Game reset after Mom's first conversation, native field-dialogue layout, and translated footer/confirmation controls that exceeded their actual button-layout bounds.
 
-Earlier fixes such as Garchomp's Rough Skin, Claydol's Fly and Scizor's Night Slash remain included. Current scope is in the [1.3.2 bug list](BUG-FIXES-1.3.2.md) and [validation report](source/docs/validation/localization-1.3.2.md). The [1.3.1 bug list](BUG-FIXES-1.3.1.md), [hack research](source/docs/legacy-bugs-1.3.1.md) and [earlier validation](source/docs/ui-1.3.1-validation.md) preserve historical evidence; the [changelog](CHANGELOG.md) separates the versions.
+The [Route 47 report](source/docs/validation/candidate-1.3.7.md#route-47) covers the Team Rocket encounter, including a save made on the bridge before the battle.
+Earlier fixes such as Garchomp's Rough Skin, Claydol's Fly and Scizor's Night Slash remain included.
+See the [changelog](CHANGELOG.md) for each version, the [1.3.2 bug list](BUG-FIXES-1.3.2.md)
+and [validation report](source/docs/validation/localization-1.3.2.md), or the
+[1.3.1 bug list](BUG-FIXES-1.3.1.md), [hack research](source/docs/legacy-bugs-1.3.1.md)
+and [earlier validation](source/docs/ui-1.3.1-validation.md).
 
 ## Development and testing
 
@@ -110,15 +116,16 @@ I’m a junior developer at a software company, with a solid working knowledge o
 They assist with coding, exploratory and structural audits, debugging, testing and security work across this project and my melonDS forks.
 The ideas for my additions came from me; I guided implementation, defined most tests and measurements before, during and after changes, and retained the final say.
 
-Testing has used native melonDS and Mac-hosted melonDS Android environments, plus my AYN Thor (12 GB RAM, 256 GB storage). The final 1.3.2 checks ran on Mac; Thor results cover earlier builds.
-My current Android fork is [UD Nightly 2.1, versionCode 53](https://github.com/Umberto-DEV/melonDS-android/releases/tag/ud-nightly-2.1).
+The [1.3.7 checks](source/docs/validation/candidate-1.3.7.md) ran on a Mac with melonDS.
+Earlier tests also used Mac-hosted melonDS Android environments and my AYN Thor (12 GB RAM, 256 GB storage).
+See the [Android fork releases](https://github.com/Umberto-DEV/melonDS-android/releases).
 I have not tested this project on MSI Claw, Steam Deck, other devices or original Nintendo DS hardware. Community reports are welcome, especially from original hardware.
 
 Version 1.3.2 adds French, German and Spanish alongside English and Italian, with localized patches, installation instructions and guides.
 
 ## Screenshots
 
-[In-game captures](images/captures.json) from 1.3.6.
+[In-game captures](images/captures.json) from 1.3.7.
 
 | English | Italiano |
 | --- | --- |

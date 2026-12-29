@@ -1,7 +1,11 @@
 # Technical documentation
 
 Start from the [latest published release](https://github.com/Umberto-DEV/sacred-gold-plus/releases/latest)
-and the [update procedure](update-workflow.md). For 1.3.6, see the
+and the [update procedure](update-workflow.md). For 1.3.7, see the
+[build steps](update-workflow.md#build-and-stage-137),
+[package contract](../distribution/release-1.3.7.json) and
+[test results and limits](validation/candidate-1.3.7.md).
+For 1.3.6, see the
 [build steps](update-workflow.md#build-and-stage-136),
 [field renderer](field-rendering.md) and
 [test coverage](validation/candidate-1.3.6.md). For 1.3.5, see the

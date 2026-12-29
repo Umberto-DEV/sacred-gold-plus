@@ -5,7 +5,13 @@ and the [public report catalog](../../attribution_cases.py). Its JSON describes
 navigation and commands without importing producers or requiring ROMs; game
 acceptance and execution scope remain in the individual reports below.
 
-Current accepted game identities are in the
+The [1.3.7 report](candidate-1.3.7.md) covers Route 47, reusable TMs,
+the bedroom mailbox, new games and existing saves, optional codes,
+regression tests and the local package. See the [five candidate
+identities](../../distribution/game-1.3.7.json) and the
+[1.3.6 results](candidate-1.3.6.md) for the previous release.
+
+The 1.3.2 game identities are in the
 [game contract](../../distribution/game-1.3.2-r4.json). The
 [Guide opening correction](guide-opening-1.3.2.md) records those successor
 identities, bounded font/game/save results and the separate Android UI check.

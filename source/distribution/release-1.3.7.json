@@ -1,0 +1,934 @@
+{
+  "schema": 3,
+  "version": "1.3.7",
+  "sources": [
+    {
+      "id": "clean-us",
+      "label": "Pokemon HeartGold (USA)",
+      "sha256": "65f02a56842b75aa92d775d56d657a56fe3fa993550b04dc20704ab82d760105",
+      "bytes": 134217728
+    },
+    {
+      "id": "plus-1.01",
+      "label": "Sacred Gold Plus 1.01 English",
+      "sha256": "f19b87321dbe8c8013894afe155d01b8e0cf0cf0951a9ed08cc323373015e4a6",
+      "bytes": 126978016
+    },
+    {
+      "id": "plus-1.02",
+      "label": "Sacred Gold Plus 1.02 English",
+      "sha256": "020791e06c87cfd7aee9d2d24c2b2d460ac1aea9545f8540375d6c875499a66b",
+      "bytes": 126976992
+    },
+    {
+      "id": "plus-1.03",
+      "label": "Sacred Gold Plus 1.03 English",
+      "sha256": "78b198fbad961970ef8563587fb2278ee957e6297589a847dbe78f73d12cc0c1",
+      "bytes": 126979552
+    },
+    {
+      "id": "plus-1.04-en-plus",
+      "label": "Sacred Gold Plus 1.04 US New Angle",
+      "sha256": "3ed4ea0291092d46def2f71454821bbde7832014ec020680468af7bfca686248",
+      "bytes": 127038608
+    },
+    {
+      "id": "plus-1.04-en-classic",
+      "label": "Sacred Gold Plus 1.04 US Normal Angle",
+      "sha256": "ef0e61bbcad07d732054a19a0b4ee64563bb2d7503ee9fd62348643fcb630760",
+      "bytes": 127038608
+    },
+    {
+      "id": "plus-1.04-it-plus",
+      "label": "Sacred Gold Plus 1.04 IT New Angle",
+      "sha256": "217daa45f4945abd3feda6f583f5163db029d1aa361c33c18f12b32ad4eca4a4",
+      "bytes": 131840584
+    },
+    {
+      "id": "plus-1.04-it-classic",
+      "label": "Sacred Gold Plus 1.04 IT Normal Angle",
+      "sha256": "9dd0c98eb96b91037592bc30574210b191e9f2c2fca45f466733eeb5b9a12d0a",
+      "bytes": 131840584
+    },
+    {
+      "id": "plus-1.1-en",
+      "label": "Sacred Gold Plus 1.1 English",
+      "sha256": "281c2d68e442479e679d8b7e36566ade614d236151c65c9684bad6985461827d",
+      "bytes": 127104144
+    },
+    {
+      "id": "plus-1.1-it",
+      "label": "Sacred Gold Plus 1.1 Italian",
+      "sha256": "7b61646c627eb67cd991dbc33d68519edd69395468ea8b326e867fe98e62d077",
+      "bytes": 131906120
+    },
+    {
+      "id": "plus-1.2.1-en",
+      "label": "Sacred Gold Plus 1.2.1 English",
+      "sha256": "09528bd920609b14484bdf6d12fc9fe1c3239934dfdb92a3816a38fac6579d0b",
+      "bytes": 127104144
+    },
+    {
+      "id": "plus-1.2.1-it",
+      "label": "Sacred Gold Plus 1.2.1 Italian",
+      "sha256": "8a28781bcd8debab4a0bfe8c7f8c6b50361733f5a6cce2ffdf8835ab7d8ebe9a",
+      "bytes": 131906120
+    },
+    {
+      "id": "plus-1.2.2-en-prima",
+      "label": "Sacred Gold Plus 1.2.2 English (19 September build)",
+      "sha256": "03e32bc9aed7aa53188145ab802c0ab0567abc8e3d97f8607464aacc21146762",
+      "bytes": 127104144
+    },
+    {
+      "id": "plus-1.2.2-it-prima",
+      "label": "Sacred Gold Plus 1.2.2 Italian (19 September build)",
+      "sha256": "d862fe4d7b6cb8aea027fa5c700aa7146ce9b361488a310df25db5c00b812122",
+      "bytes": 131906120
+    },
+    {
+      "id": "plus-1.2.2-en",
+      "label": "Sacred Gold Plus 1.2.2 English (second edition)",
+      "sha256": "37f061de4110514bafae94957d88299fe098726aba4146756d54af1ce5c40150",
+      "bytes": 127104144
+    },
+    {
+      "id": "plus-1.2.2-it",
+      "label": "Sacred Gold Plus 1.2.2 Italian (second edition)",
+      "sha256": "c135add29ef463cc13ff2ca84ef6529e9b3e119ff54cd707fbe00554b1201d0a",
+      "bytes": 131906120
+    },
+    {
+      "id": "plus-1.2.3-en",
+      "label": "Sacred Gold Plus 1.2.3 EN",
+      "sha256": "05518fbab1d27b87a6ef7081b3d16661e4e163e44eca1546a632370b21f1d4b9",
+      "bytes": 127104144
+    },
+    {
+      "id": "plus-1.2.3-it",
+      "label": "Sacred Gold Plus 1.2.3 IT",
+      "sha256": "12112fdbdbaa4a9686bdc66f89eec6d49755973a607547d8a48d02d98ae14be0",
+      "bytes": 131906120
+    },
+    {
+      "id": "plus-1.2.4-en",
+      "label": "Sacred Gold Plus 1.2.4 EN",
+      "sha256": "d5b20e8f3e4c273a529533a327ada7d5ac4c7847328af3bd5f4db8f95de7d548",
+      "bytes": 127104144
+    },
+    {
+      "id": "plus-1.2.4-it",
+      "label": "Sacred Gold Plus 1.2.4 IT",
+      "sha256": "d76b7afe6c0f515c96492bd0cffbb3e88e5d8a827b7abc32dc510be5161c0cd0",
+      "bytes": 131906120
+    },
+    {
+      "id": "plus-1.2.5-en",
+      "label": "Sacred Gold Plus 1.2.5 EN",
+      "sha256": "a821961fc1a90e4adaa118c4a09fce5445d25d567130d0c9edb20dfb0520050e",
+      "bytes": 127104144
+    },
+    {
+      "id": "plus-1.2.5-it",
+      "label": "Sacred Gold Plus 1.2.5 IT",
+      "sha256": "bdf50a4f327f8ea0d8a2ef312e1491d78460d34e978d9b15d160eaf140b313d4",
+      "bytes": 131906120
+    },
+    {
+      "id": "plus-1.3-en",
+      "label": "Sacred Gold Plus V1.3 EN (device v4)",
+      "sha256": "179edfb1ca331503f438e98f3afccfb0ab85759bf9ab88fb86c735f5fcefbf90",
+      "bytes": 147345256
+    },
+    {
+      "id": "plus-1.3-it",
+      "label": "Sacred Gold Plus V1.3 IT (device v4)",
+      "sha256": "2a2f0b437fca524c18b71b20feb01a1f51351e61c7c897ce73d9b3be1ee3a156",
+      "bytes": 153228136
+    },
+    {
+      "id": "plus-1.3.1-en",
+      "label": "Sacred Gold Plus 1.3.1 English",
+      "sha256": "185dc5c53a75652c021ced65157e1c3388cd661ebe90775e5b49314aee753b08",
+      "bytes": 152786376
+    },
+    {
+      "id": "plus-1.3.1-it",
+      "label": "Sacred Gold Plus 1.3.1 Italiano",
+      "sha256": "b68ddd5691538c3895b75f3f20db5a163b2bd8376629f59d2a9d55dc05935bce",
+      "bytes": 159029292
+    },
+    {
+      "id": "plus-1.3.2-en",
+      "label": "Sacred Gold Plus 1.3.2 original EN",
+      "sha256": "65d6d42a59543a499858ce43c5c4652ab5323fe290124daddfaf842ead1034f3",
+      "bytes": 152786800
+    },
+    {
+      "id": "plus-1.3.2-it",
+      "label": "Sacred Gold Plus 1.3.2 original IT",
+      "sha256": "e884761c8141042bc64eff62564c3e2a0c707379851eb0790e70f09bd4f4019e",
+      "bytes": 159029716
+    },
+    {
+      "id": "plus-1.3.2-fr",
+      "label": "Sacred Gold Plus 1.3.2 original FR",
+      "sha256": "0366cc3d7909cc0e5996a78486a547dced3d7809a2243627828f74877ccaefa9",
+      "bytes": 162560728
+    },
+    {
+      "id": "plus-1.3.2-es",
+      "label": "Sacred Gold Plus 1.3.2 original ES",
+      "sha256": "ae593192321095f936b10e0ad444e238b2fcc12d471ee7b0f05896fde8e0745f",
+      "bytes": 162490072
+    },
+    {
+      "id": "plus-1.3.2-de",
+      "label": "Sacred Gold Plus 1.3.2 original DE",
+      "sha256": "225f21a9752a2e2388980f98186de6aa89aabcd68c0ef8c76d3fd99f4539fa25",
+      "bytes": 162932492
+    },
+    {
+      "id": "plus-1.3.2-r4-en",
+      "label": "Sacred Gold Plus 1.3.2 corrected EN",
+      "sha256": "2e30d6960bb059615fca7527700d86f8282e82ccbe99bf62e22f027453dc3d3d",
+      "bytes": 152786844
+    },
+    {
+      "id": "plus-1.3.2-r4-it",
+      "label": "Sacred Gold Plus 1.3.2 corrected IT",
+      "sha256": "13ebac02bdea3036511773587e6603ce6834e25f4b13d1a4662c3e954bfd5d4a",
+      "bytes": 159029760
+    },
+    {
+      "id": "plus-1.3.2-r4-fr",
+      "label": "Sacred Gold Plus 1.3.2 corrected FR",
+      "sha256": "e5e0b9cfe2596aa26e9043160d7b73b95d1346803c32c53411a86670a8709a0a",
+      "bytes": 162560728
+    },
+    {
+      "id": "plus-1.3.2-r4-es",
+      "label": "Sacred Gold Plus 1.3.2 corrected ES",
+      "sha256": "015f137cff348d5028fdee91b7f640ffd36215ef836fb8dfa9d0b7db6d82b32c",
+      "bytes": 162490072
+    },
+    {
+      "id": "plus-1.3.2-r4-de",
+      "label": "Sacred Gold Plus 1.3.2 corrected DE",
+      "sha256": "cc64522cf898965a6c677e1dd2e99f876cc9af0f1fd88b7073c8e55259058183",
+      "bytes": 162932492
+    },
+    {
+      "id": "plus-1.3.3-en",
+      "label": "Sacred Gold Plus 1.3.3 EN",
+      "sha256": "d6fbdf8bd0aec528a336713b497847da36b467001b2f550c9cc583679c3e5c7d",
+      "bytes": 152786844
+    },
+    {
+      "id": "plus-1.3.3-it",
+      "label": "Sacred Gold Plus 1.3.3 IT",
+      "sha256": "1a889803ff3598c3bab89f036c007cd4c0163a1b2f80377794c9e46baccd34cd",
+      "bytes": 159029760
+    },
+    {
+      "id": "plus-1.3.3-fr",
+      "label": "Sacred Gold Plus 1.3.3 FR",
+      "sha256": "df8b6aad56a3422fef5597f9d8e4123b58e9f60d62e5510b5a319009bf1069b8",
+      "bytes": 162560728
+    },
+    {
+      "id": "plus-1.3.3-es",
+      "label": "Sacred Gold Plus 1.3.3 ES",
+      "sha256": "0642b270a151aeedb202fc9d3b578a54158817c98ebd06c58d7c3564cb0b1b40",
+      "bytes": 162490072
+    },
+    {
+      "id": "plus-1.3.3-de",
+      "label": "Sacred Gold Plus 1.3.3 DE",
+      "sha256": "26d2a09913a52fc1728dbf682dc94ec49ac6fb8d2817cde4debde7159e42ae2a",
+      "bytes": 162932492
+    },
+    {
+      "id": "plus-1.3.4-en",
+      "label": "Sacred Gold Plus 1.3.4 EN",
+      "sha256": "6ad1071050c24e414624b7956c07fcf1ccd23f628ef129c23814c6b50be203fa",
+      "bytes": 152786844
+    },
+    {
+      "id": "plus-1.3.4-it",
+      "label": "Sacred Gold Plus 1.3.4 IT",
+      "sha256": "4bcc4332fd9e5fd94f1d96279d555b37a931c4da956e0394700a48e6de850236",
+      "bytes": 159029760
+    },
+    {
+      "id": "plus-1.3.4-fr",
+      "label": "Sacred Gold Plus 1.3.4 FR",
+      "sha256": "6ef2f0ba215461d20c2cae6407df62819d769a4bffb4e1da00babb385606b376",
+      "bytes": 162560728
+    },
+    {
+      "id": "plus-1.3.4-es",
+      "label": "Sacred Gold Plus 1.3.4 ES",
+      "sha256": "cd14c2729b809abd7bae094bbdef609cc8490128af7d64360c09bf27fc6a8ff1",
+      "bytes": 162490072
+    },
+    {
+      "id": "plus-1.3.4-de",
+      "label": "Sacred Gold Plus 1.3.4 DE",
+      "sha256": "b4385241973d57afe71dbd88a0bd0f7858402b653307bcb23aac72224cf36227",
+      "bytes": 162932492
+    },
+    {
+      "id": "plus-1.3.5-en",
+      "label": "Sacred Gold Plus 1.3.5 EN",
+      "sha256": "924c42ab712dec9f80dc283356a44c7f09151f3e5b8aff5ee15faaccb0f6de84",
+      "bytes": 152786844
+    },
+    {
+      "id": "plus-1.3.5-it",
+      "label": "Sacred Gold Plus 1.3.5 IT",
+      "sha256": "eae0373e8848943bb36e12e1b76fbb741f0539bd20a74f45e3aa6a80c60187cf",
+      "bytes": 159029760
+    },
+    {
+      "id": "plus-1.3.5-fr",
+      "label": "Sacred Gold Plus 1.3.5 FR",
+      "sha256": "b6e093e8249c720e3b42e42475e8100d87d3c03b1acc708c8bbc5c90796db704",
+      "bytes": 162560728
+    },
+    {
+      "id": "plus-1.3.5-es",
+      "label": "Sacred Gold Plus 1.3.5 ES",
+      "sha256": "829e213463f31d5aad80c0ba56917c6c59e60e624426ad0f590638355d6cd19c",
+      "bytes": 162490072
+    },
+    {
+      "id": "plus-1.3.5-de",
+      "label": "Sacred Gold Plus 1.3.5 DE",
+      "sha256": "464e7ddfb43829a730554cfabf5643f3f5248ef0f6230e7121631d83bca81523",
+      "bytes": 162932492
+    },
+    {
+      "id": "plus-1.3.6-en",
+      "label": "Sacred Gold Plus 1.3.6 EN",
+      "sha256": "244e574ab26055912f020af8201e28ff3f9dc10085a9e8e0e5b5b4a8d575612d",
+      "bytes": 152786844
+    },
+    {
+      "id": "plus-1.3.6-it",
+      "label": "Sacred Gold Plus 1.3.6 IT",
+      "sha256": "658ec6c1ce8e981e1d68b9ba8a06cf8da929b7ff6572af1e83988419701fb3f2",
+      "bytes": 159029760
+    },
+    {
+      "id": "plus-1.3.6-fr",
+      "label": "Sacred Gold Plus 1.3.6 FR",
+      "sha256": "264afe016097ba7171293e55e2b19341e1ad78a74891a1c5ec2f47e773165e13",
+      "bytes": 162560728
+    },
+    {
+      "id": "plus-1.3.6-es",
+      "label": "Sacred Gold Plus 1.3.6 ES",
+      "sha256": "f5cb9a4e626f48bc37e02cec7b926cce1b8055f27aca842de5274efc7263a1ab",
+      "bytes": 162490072
+    },
+    {
+      "id": "plus-1.3.6-de",
+      "label": "Sacred Gold Plus 1.3.6 DE",
+      "sha256": "fd18fa681502dfc94bab7fd45b0ee7f48de2e1b57aea06ad3d124cf4519510b5",
+      "bytes": 162932492
+    }
+  ],
+  "targets": {
+    "EN": {
+      "name": "Sacred Gold Plus 1.3.7 EN.nds",
+      "sha256": "b06763ad25fa980a1a75e281b80015e6c89485cef60f910806390ad19895d9ef",
+      "bytes": 152786844
+    },
+    "IT": {
+      "name": "Sacred Gold Plus 1.3.7 IT.nds",
+      "sha256": "a782729f11d223c159bf025315ea15f4a3d868b5c9dd86f2cf14315ae7f18922",
+      "bytes": 159029760
+    },
+    "FR": {
+      "name": "Sacred Gold Plus 1.3.7 FR.nds",
+      "sha256": "8ff4fda7c0098aec2a9c9a257afb0d959f907cfa833f8e2ea59ea228c63419a5",
+      "bytes": 162560728
+    },
+    "ES": {
+      "name": "Sacred Gold Plus 1.3.7 ES.nds",
+      "sha256": "3479c13fca288a98ce53b50ba6ffd6710bff7c84d1eb9aa6be28a29120f5fd87",
+      "bytes": 162490072
+    },
+    "DE": {
+      "name": "Sacred Gold Plus 1.3.7 DE.nds",
+      "sha256": "6cc4943ece34b2742e0fe37664f7442ba01a5bdcedfdd8f7de81381649a9afe5",
+      "bytes": 162932492
+    }
+  },
+  "routes_by_target": {
+    "EN": [
+      "clean-us",
+      "plus-1.01",
+      "plus-1.02",
+      "plus-1.03",
+      "plus-1.04-en-plus",
+      "plus-1.04-en-classic",
+      "plus-1.04-it-plus",
+      "plus-1.04-it-classic",
+      "plus-1.1-en",
+      "plus-1.1-it",
+      "plus-1.2.1-en",
+      "plus-1.2.1-it",
+      "plus-1.2.2-en-prima",
+      "plus-1.2.2-it-prima",
+      "plus-1.2.2-en",
+      "plus-1.2.2-it",
+      "plus-1.2.3-en",
+      "plus-1.2.3-it",
+      "plus-1.2.4-en",
+      "plus-1.2.4-it",
+      "plus-1.2.5-en",
+      "plus-1.2.5-it",
+      "plus-1.3-en",
+      "plus-1.3-it",
+      "plus-1.3.1-en",
+      "plus-1.3.1-it",
+      "plus-1.3.2-en",
+      "plus-1.3.2-it",
+      "plus-1.3.2-fr",
+      "plus-1.3.2-es",
+      "plus-1.3.2-de",
+      "plus-1.3.2-r4-en",
+      "plus-1.3.2-r4-it",
+      "plus-1.3.2-r4-fr",
+      "plus-1.3.2-r4-es",
+      "plus-1.3.2-r4-de",
+      "plus-1.3.3-en",
+      "plus-1.3.3-it",
+      "plus-1.3.3-fr",
+      "plus-1.3.3-es",
+      "plus-1.3.3-de",
+      "plus-1.3.4-en",
+      "plus-1.3.4-it",
+      "plus-1.3.4-fr",
+      "plus-1.3.4-es",
+      "plus-1.3.4-de",
+      "plus-1.3.5-en",
+      "plus-1.3.5-it",
+      "plus-1.3.5-fr",
+      "plus-1.3.5-es",
+      "plus-1.3.5-de",
+      "plus-1.3.6-en",
+      "plus-1.3.6-it",
+      "plus-1.3.6-fr",
+      "plus-1.3.6-es",
+      "plus-1.3.6-de"
+    ],
+    "IT": [
+      "clean-us",
+      "plus-1.01",
+      "plus-1.02",
+      "plus-1.03",
+      "plus-1.04-en-plus",
+      "plus-1.04-en-classic",
+      "plus-1.04-it-plus",
+      "plus-1.04-it-classic",
+      "plus-1.1-en",
+      "plus-1.1-it",
+      "plus-1.2.1-en",
+      "plus-1.2.1-it",
+      "plus-1.2.2-en-prima",
+      "plus-1.2.2-it-prima",
+      "plus-1.2.2-en",
+      "plus-1.2.2-it",
+      "plus-1.2.3-en",
+      "plus-1.2.3-it",
+      "plus-1.2.4-en",
+      "plus-1.2.4-it",
+      "plus-1.2.5-en",
+      "plus-1.2.5-it",
+      "plus-1.3-en",
+      "plus-1.3-it",
+      "plus-1.3.1-en",
+      "plus-1.3.1-it",
+      "plus-1.3.2-en",
+      "plus-1.3.2-it",
+      "plus-1.3.2-fr",
+      "plus-1.3.2-es",
+      "plus-1.3.2-de",
+      "plus-1.3.2-r4-en",
+      "plus-1.3.2-r4-it",
+      "plus-1.3.2-r4-fr",
+      "plus-1.3.2-r4-es",
+      "plus-1.3.2-r4-de",
+      "plus-1.3.3-en",
+      "plus-1.3.3-it",
+      "plus-1.3.3-fr",
+      "plus-1.3.3-es",
+      "plus-1.3.3-de",
+      "plus-1.3.4-en",
+      "plus-1.3.4-it",
+      "plus-1.3.4-fr",
+      "plus-1.3.4-es",
+      "plus-1.3.4-de",
+      "plus-1.3.5-en",
+      "plus-1.3.5-it",
+      "plus-1.3.5-fr",
+      "plus-1.3.5-es",
+      "plus-1.3.5-de",
+      "plus-1.3.6-en",
+      "plus-1.3.6-it",
+      "plus-1.3.6-fr",
+      "plus-1.3.6-es",
+      "plus-1.3.6-de"
+    ],
+    "FR": [
+      "clean-us",
+      "plus-1.01",
+      "plus-1.02",
+      "plus-1.03",
+      "plus-1.04-en-plus",
+      "plus-1.04-en-classic",
+      "plus-1.04-it-plus",
+      "plus-1.04-it-classic",
+      "plus-1.1-en",
+      "plus-1.1-it",
+      "plus-1.2.1-en",
+      "plus-1.2.1-it",
+      "plus-1.2.2-en-prima",
+      "plus-1.2.2-it-prima",
+      "plus-1.2.2-en",
+      "plus-1.2.2-it",
+      "plus-1.2.3-en",
+      "plus-1.2.3-it",
+      "plus-1.2.4-en",
+      "plus-1.2.4-it",
+      "plus-1.2.5-en",
+      "plus-1.2.5-it",
+      "plus-1.3-en",
+      "plus-1.3-it",
+      "plus-1.3.1-en",
+      "plus-1.3.1-it",
+      "plus-1.3.2-en",
+      "plus-1.3.2-it",
+      "plus-1.3.2-fr",
+      "plus-1.3.2-es",
+      "plus-1.3.2-de",
+      "plus-1.3.2-r4-en",
+      "plus-1.3.2-r4-it",
+      "plus-1.3.2-r4-fr",
+      "plus-1.3.2-r4-es",
+      "plus-1.3.2-r4-de",
+      "plus-1.3.3-en",
+      "plus-1.3.3-it",
+      "plus-1.3.3-fr",
+      "plus-1.3.3-es",
+      "plus-1.3.3-de",
+      "plus-1.3.4-en",
+      "plus-1.3.4-it",
+      "plus-1.3.4-fr",
+      "plus-1.3.4-es",
+      "plus-1.3.4-de",
+      "plus-1.3.5-en",
+      "plus-1.3.5-it",
+      "plus-1.3.5-fr",
+      "plus-1.3.5-es",
+      "plus-1.3.5-de",
+      "plus-1.3.6-en",
+      "plus-1.3.6-it",
+      "plus-1.3.6-fr",
+      "plus-1.3.6-es",
+      "plus-1.3.6-de"
+    ],
+    "ES": [
+      "clean-us",
+      "plus-1.01",
+      "plus-1.02",
+      "plus-1.03",
+      "plus-1.04-en-plus",
+      "plus-1.04-en-classic",
+      "plus-1.04-it-plus",
+      "plus-1.04-it-classic",
+      "plus-1.1-en",
+      "plus-1.1-it",
+      "plus-1.2.1-en",
+      "plus-1.2.1-it",
+      "plus-1.2.2-en-prima",
+      "plus-1.2.2-it-prima",
+      "plus-1.2.2-en",
+      "plus-1.2.2-it",
+      "plus-1.2.3-en",
+      "plus-1.2.3-it",
+      "plus-1.2.4-en",
+      "plus-1.2.4-it",
+      "plus-1.2.5-en",
+      "plus-1.2.5-it",
+      "plus-1.3-en",
+      "plus-1.3-it",
+      "plus-1.3.1-en",
+      "plus-1.3.1-it",
+      "plus-1.3.2-en",
+      "plus-1.3.2-it",
+      "plus-1.3.2-fr",
+      "plus-1.3.2-es",
+      "plus-1.3.2-de",
+      "plus-1.3.2-r4-en",
+      "plus-1.3.2-r4-it",
+      "plus-1.3.2-r4-fr",
+      "plus-1.3.2-r4-es",
+      "plus-1.3.2-r4-de",
+      "plus-1.3.3-en",
+      "plus-1.3.3-it",
+      "plus-1.3.3-fr",
+      "plus-1.3.3-es",
+      "plus-1.3.3-de",
+      "plus-1.3.4-en",
+      "plus-1.3.4-it",
+      "plus-1.3.4-fr",
+      "plus-1.3.4-es",
+      "plus-1.3.4-de",
+      "plus-1.3.5-en",
+      "plus-1.3.5-it",
+      "plus-1.3.5-fr",
+      "plus-1.3.5-es",
+      "plus-1.3.5-de",
+      "plus-1.3.6-en",
+      "plus-1.3.6-it",
+      "plus-1.3.6-fr",
+      "plus-1.3.6-es",
+      "plus-1.3.6-de"
+    ],
+    "DE": [
+      "clean-us",
+      "plus-1.01",
+      "plus-1.02",
+      "plus-1.03",
+      "plus-1.04-en-plus",
+      "plus-1.04-en-classic",
+      "plus-1.04-it-plus",
+      "plus-1.04-it-classic",
+      "plus-1.1-en",
+      "plus-1.1-it",
+      "plus-1.2.1-en",
+      "plus-1.2.1-it",
+      "plus-1.2.2-en-prima",
+      "plus-1.2.2-it-prima",
+      "plus-1.2.2-en",
+      "plus-1.2.2-it",
+      "plus-1.2.3-en",
+      "plus-1.2.3-it",
+      "plus-1.2.4-en",
+      "plus-1.2.4-it",
+      "plus-1.2.5-en",
+      "plus-1.2.5-it",
+      "plus-1.3-en",
+      "plus-1.3-it",
+      "plus-1.3.1-en",
+      "plus-1.3.1-it",
+      "plus-1.3.2-en",
+      "plus-1.3.2-it",
+      "plus-1.3.2-fr",
+      "plus-1.3.2-es",
+      "plus-1.3.2-de",
+      "plus-1.3.2-r4-en",
+      "plus-1.3.2-r4-it",
+      "plus-1.3.2-r4-fr",
+      "plus-1.3.2-r4-es",
+      "plus-1.3.2-r4-de",
+      "plus-1.3.3-en",
+      "plus-1.3.3-it",
+      "plus-1.3.3-fr",
+      "plus-1.3.3-es",
+      "plus-1.3.3-de",
+      "plus-1.3.4-en",
+      "plus-1.3.4-it",
+      "plus-1.3.4-fr",
+      "plus-1.3.4-es",
+      "plus-1.3.4-de",
+      "plus-1.3.5-en",
+      "plus-1.3.5-it",
+      "plus-1.3.5-fr",
+      "plus-1.3.5-es",
+      "plus-1.3.5-de",
+      "plus-1.3.6-en",
+      "plus-1.3.6-it",
+      "plus-1.3.6-fr",
+      "plus-1.3.6-es",
+      "plus-1.3.6-de"
+    ]
+  },
+  "locales": {
+    "EN": {
+      "folder": "EN-English",
+      "documents": [
+        {
+          "name": "Installation-1.3.7-EN.pdf",
+          "bytes": 80445,
+          "sha256": "661b470c63b740667ad8c58c2875b130b4e39987c7bdc5353bc40910fd2d9af7"
+        },
+        {
+          "name": "Whats-New-1.3.7-EN.pdf",
+          "bytes": 50831,
+          "sha256": "26d7ff8370e1129ab5c9b1055959667b8b7c0ac8f114502fa4a9239d772e5a43"
+        }
+      ],
+      "cheats": [
+        {
+          "name": "Sacred-Gold-Plus-EN.xml",
+          "bytes": 12399,
+          "sha256": "8115d558319e8845a2ee4ca6a6d454b5be83ffcf599076d809a2a6dfb6a095fe"
+        },
+        {
+          "name": "Sacred-Gold-Plus-EN.mch",
+          "bytes": 9621,
+          "sha256": "c6c7e25cd8686c7203fe38a9c2fc1be5fb4ee0805d6c0c28b248399370a3e556"
+        },
+        {
+          "name": "README.txt",
+          "bytes": 2227,
+          "sha256": "4d0de240d4bb270bf2426f6e4f53069c7dba4372038cd112773d0c459a1d44ea"
+        }
+      ]
+    },
+    "IT": {
+      "folder": "IT-Italiano",
+      "documents": [
+        {
+          "name": "Installation-1.3.7-IT.pdf",
+          "bytes": 81104,
+          "sha256": "7f0349c55b8be3f695b070f23e40203ff1af9f323a97030ee2b05c333e3272e4"
+        },
+        {
+          "name": "Whats-New-1.3.7-IT.pdf",
+          "bytes": 51575,
+          "sha256": "2e9df4dc432cb7b8eb112d6e43d2f68f559952bf294dd9371b513b90619dd751"
+        }
+      ],
+      "cheats": [
+        {
+          "name": "Sacred-Gold-Plus-IT.xml",
+          "bytes": 13217,
+          "sha256": "94c019803a1509a0fb2d317856d8b4809bd013038c5123065f738aa4008562c2"
+        },
+        {
+          "name": "Sacred-Gold-Plus-IT.mch",
+          "bytes": 10439,
+          "sha256": "c6e66d403f26aee9183c2ad26026a706ea0a533c932918033cd981cda784588c"
+        },
+        {
+          "name": "README.txt",
+          "bytes": 2627,
+          "sha256": "7853292b37451b76fc99042086c988cafc73b9aff25920a520b8e28c6727b6e1"
+        }
+      ]
+    },
+    "FR": {
+      "folder": "FR-Francais",
+      "documents": [
+        {
+          "name": "Installation-1.3.7-FR.pdf",
+          "bytes": 82178,
+          "sha256": "d617577d74c89a2a7fb246724e52afe1179556b0e482f08d0f6ad5a164e51ada"
+        },
+        {
+          "name": "Whats-New-1.3.7-FR.pdf",
+          "bytes": 52893,
+          "sha256": "8462913dad7248288ee308a54d0a0a64b97941bae475e563022ed5cf4d909396"
+        }
+      ],
+      "cheats": [
+        {
+          "name": "Sacred-Gold-Plus-FR.xml",
+          "bytes": 13680,
+          "sha256": "ca1aa1ea6f22b5c1ef69420141d27f7783109416e7245013123ce82989fdaf30"
+        },
+        {
+          "name": "Sacred-Gold-Plus-FR.mch",
+          "bytes": 10902,
+          "sha256": "7addc838e6694914bc3b650cb0b7303e567fa9fab04e76c6892f8863249620e5"
+        },
+        {
+          "name": "README.txt",
+          "bytes": 2816,
+          "sha256": "f3549438fa2d128c231d402176a603bbea9a0534a0c6defa1bb156d10be6a54c"
+        }
+      ]
+    },
+    "ES": {
+      "folder": "ES-Espanol",
+      "documents": [
+        {
+          "name": "Installation-1.3.7-ES.pdf",
+          "bytes": 81740,
+          "sha256": "05c1af8b20273471767fafb54e7f81bee8c35186a8f4125eae40852356842686"
+        },
+        {
+          "name": "Whats-New-1.3.7-ES.pdf",
+          "bytes": 52198,
+          "sha256": "2466ad18f5de67c9b43401a0fea3961e8bf4237776608d37dec6ddb0a280b91b"
+        }
+      ],
+      "cheats": [
+        {
+          "name": "Sacred-Gold-Plus-ES.xml",
+          "bytes": 13703,
+          "sha256": "1be3e6ad7f2fe2b3414cae95cb0d78c682a8bc127af917e2da78f4df7407bb6e"
+        },
+        {
+          "name": "Sacred-Gold-Plus-ES.mch",
+          "bytes": 10925,
+          "sha256": "70d69cf42d96c3c241b31acf0aa7f2878e1ebbc36a32baefb6f356b9a28b3ed5"
+        },
+        {
+          "name": "README.txt",
+          "bytes": 2712,
+          "sha256": "545b94d43465fe4f94768d4e02bea5b97adcfe0c9038a4433b4249ada6b9540b"
+        }
+      ]
+    },
+    "DE": {
+      "folder": "DE-Deutsch",
+      "documents": [
+        {
+          "name": "Installation-1.3.7-DE.pdf",
+          "bytes": 81881,
+          "sha256": "65a473b2c8463e2158e4ea6298ce7d4eeebd0456b3ff16af89e01cebfb11b413"
+        },
+        {
+          "name": "Whats-New-1.3.7-DE.pdf",
+          "bytes": 52234,
+          "sha256": "ec2cf5d3ea428167c2a6756275bd304345a6a6771167e0d6a0c8caa48c8c2477"
+        }
+      ],
+      "cheats": [
+        {
+          "name": "Sacred-Gold-Plus-DE.xml",
+          "bytes": 13824,
+          "sha256": "bae9deddd76d7ff16d6e42f3c46b0332188e09a6b2738bbbc0719815c3063443"
+        },
+        {
+          "name": "Sacred-Gold-Plus-DE.mch",
+          "bytes": 11046,
+          "sha256": "660e4adf10413b6c22cbf414537ce1c1a242da04e7dc8f62c0fe642235213a61"
+        },
+        {
+          "name": "README.txt",
+          "bytes": 2712,
+          "sha256": "00959e2c3c10f02eb9942255bdae9169b5f131c4f7742b26f83b2c72875a82ec"
+        }
+      ]
+    }
+  },
+  "rompatcher_commit": "3183884086825c3a57c72026234debcef1e2240c",
+  "cheats_policy": "verified-localized",
+  "package_revision": "r1",
+  "shared_documents": [
+    {
+      "name": "Special-Events-1.3.7-EN.pdf",
+      "bytes": 761704,
+      "sha256": "f3944372dba478e55f7152c0841674ea0006fcf83a59389bbb1ca4dd4351dac2"
+    },
+    {
+      "name": "Pokemon-Changes-1.3.7-EN.pdf",
+      "bytes": 303855,
+      "sha256": "eaab7f0d6a6c3f0b34558511007e844c7d5b6ade133043c88dd7b2c1e191ba05"
+    },
+    {
+      "name": "Pokemon-Locations-1.3.7-EN.pdf",
+      "bytes": 1559694,
+      "sha256": "1a219852648c8746151954b63ccffcc573320db696ace9597c1b3815815c63e2"
+    },
+    {
+      "name": "Evolutions-1.3.7-EN.pdf",
+      "bytes": 136003,
+      "sha256": "8af3c4360d5e70e58f70c44b5b7d11bd9a55ff48fde3ff2f71dd0394088de1b8"
+    },
+    {
+      "name": "Items-TMs-1.3.7-EN.pdf",
+      "bytes": 212200,
+      "sha256": "da0b0db0daf927e32c049c597137b554c52b5c11f88463bb031a2cb0ff5df18c"
+    },
+    {
+      "name": "Trainers-1.3.7-EN.pdf",
+      "bytes": 332477,
+      "sha256": "75cd4bb3b5544679f77478815b68baaa1f82b7ca25b5f1e2e0351d49e962bf3d"
+    },
+    {
+      "name": "Game-Guide-1.3.7-EN.pdf",
+      "bytes": 221105,
+      "sha256": "8fb5ea206afc15c54826607fe7580ce6e80ef75b2acb83316e55a6f1fbed1019"
+    },
+    {
+      "name": "Move-Changes-1.3.7-EN.pdf",
+      "bytes": 218787,
+      "sha256": "463cc207ee1f53e0690e680358eca4cf086180c01653758f6c83f0a97a1f9d57"
+    }
+  ],
+  "license": {
+    "name": "LICENSE.txt",
+    "sha256": "8ceb4b9ee5adedde47b31e975c1d90c73ad27b6b165a1dcd80c7c545eb65b903",
+    "bytes": 35147
+  },
+  "developer_inputs": [
+    {
+      "name": "base-1.1-EN.xdelta",
+      "sha256": "0bd20d17c8b18ee0a369d812b01facd83b00b3179d5fdca2ab149274b8248fc0",
+      "bytes": 5747714
+    },
+    {
+      "name": "base-1.1-IT.xdelta",
+      "sha256": "818bba0618da350440c6516a56ddc557c445cdbc79699835361866b3152c2014",
+      "bytes": 16183741
+    },
+    {
+      "name": "SGP-Source-References-EN.zip",
+      "sha256": "dae462265bd0bd6f0cb7e703cd5029fe25e78c35115f6939bf61841c449e9053",
+      "bytes": 2482924
+    },
+    {
+      "name": "SGP-Source-References-IT.zip",
+      "sha256": "4ef686035cd65b89db79dd8738743f4c4bf305b90d8c267eaffc7f6779f96674",
+      "bytes": 2483578
+    }
+  ],
+  "status": "prepared-locally",
+  "open_gates": [
+    "Runtime, save compatibility and device acceptance are separate checks."
+  ],
+  "composed_updaters": {
+    "archive": {
+      "version": "1.3.6",
+      "bytes": 1100827317,
+      "sha256": "8170755f77cc3a16373fdc61055c711d2e444c569a6ed097c83027dce21a81ef"
+    },
+    "sources": [
+      "plus-1.04-it-classic",
+      "plus-1.04-it-plus",
+      "plus-1.1-it",
+      "plus-1.2.1-it",
+      "plus-1.2.2-it",
+      "plus-1.2.2-it-prima",
+      "plus-1.2.3-it",
+      "plus-1.2.4-it",
+      "plus-1.2.5-it",
+      "plus-1.3-it",
+      "plus-1.3.1-it",
+      "plus-1.3.2-de",
+      "plus-1.3.2-es",
+      "plus-1.3.2-fr",
+      "plus-1.3.2-it",
+      "plus-1.3.4-de",
+      "plus-1.3.4-en",
+      "plus-1.3.4-es",
+      "plus-1.3.4-fr",
+      "plus-1.3.4-it",
+      "plus-1.3.5-de",
+      "plus-1.3.5-en",
+      "plus-1.3.5-es",
+      "plus-1.3.5-fr",
+      "plus-1.3.5-it"
+    ],
+    "method": "xdelta3-merge-two-projections"
+  }
+}

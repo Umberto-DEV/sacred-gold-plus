@@ -162,7 +162,8 @@ def _validate_documents(cfg, locales):
             names.append(pin['name'])
         pack.member_names(names)
         if cfg['version'] in STAGED:
-            stem = f'Sacred-Gold-Plus-{cfg["version"]}-{locale}'
+            stem = (f'Sacred-Gold-Plus-{locale}' if cfg['version'] == '1.3.7'
+                    else f'Sacred-Gold-Plus-{cfg["version"]}-{locale}')
             if set(names) != {stem + '.xml', stem + '.mch', 'README.txt'}:
                 raise ValueError('Missing or outdated localized Cheats: ' + locale)
     _document_pins(cfg.get('shared_documents'), [f'{name}-{cfg["version"]}-EN.pdf'
@@ -292,6 +293,7 @@ def build(cfg, inputs, references, guides, output, rpjs, node='node', xdelta='xd
         pack.add_member(primary, name, raw)
     sources = {row['id']: row for row in cfg['sources']}
     primary_ids = primary_sources(cfg['version'])
+    base = recovery.base_version(cfg['version'])
     updaters = {name: raw for name, raw in notices.items() if name != 'START-HERE.txt'}
     manifests = {}
     for locale in pack.MULTILINGUAL_LOCALES:
@@ -319,9 +321,9 @@ def build(cfg, inputs, references, guides, output, rpjs, node='node', xdelta='xd
                     pack.add_member(updaters, folder + '/' + relative, raw)
                     if source_id == primary_ids[locale]:
                         pack.add_member(primary, folder + '/Patch/' + primary_patch_name(locale, cfg['version']), raw)
-                        if cfg['version'] == recovery.VERSION:
-                            delta = recovery.difference(locale, raw, paths['clean-us'],
-                                                        paths['plus-1.3.5-' + locale.lower()], work, xdelta)
+                        if base:
+                            previous = paths[f'plus-{base}-{locale.lower()}']
+                            delta = recovery.difference(base, locale, raw, paths['clean-us'], previous, work, xdelta)
                             pack.add_member(primary, recovery.member(locale), delta)
                     rows.append(dict(file=relative, source=source, bytes=len(raw),
                                      sha256=hashlib.sha256(raw).hexdigest()))

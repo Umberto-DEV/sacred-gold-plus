@@ -2,6 +2,12 @@
 
 ## Prepare a successor
 
+The [1.3.7 candidate procedure](../docs/update-workflow.md#build-and-stage-137)
+uses the original USA dump and the complete 1.3.6 download. The
+[five candidate games](game-1.3.7.json) have 56 recognized inputs each.
+The staged package has five primary routes and 275 direct upgrades.
+Keep the 1.3.6 receipt with its original ZIP when the delivery pin changes.
+
 For 1.3.6, follow the
 [build and staging commands](../docs/update-workflow.md#build-and-stage-136).
 The staging matrix adds the [five 1.3.5 games](game-1.3.5.json) to
@@ -11,6 +17,39 @@ The [release series](release_series.py) supplies the predecessor, language
 matrix, route totals and template values. The previous contract supplies
 the immutable sources. Add an exact game manifest for the new version and
 review its messages before admitting it. A partial preview has no release ZIP.
+
+## Rebuild from the 1.3.7 download
+
+Use the matching source revision, your unmodified HeartGold USA (Rev. 0)
+dump and the exact ZIP identified in the [delivery receipt](build-input-delivery.json).
+Set `USA` and `ZIP137` to the input paths. Set `REFERENCES` to an existing,
+empty private directory you own. Set `PREVIOUS` and `CANDIDATE` to new
+paths inside an existing private directory. Use the
+[build environment](../docs/update-workflow.md#build-and-stage-137)
+and set `CHARMAP` to the matching pokeheartgold character map.
+
+```sh
+export PYTHONPATH=source:source/distribution
+python -m distribution.download_inputs --container "$ZIP137" --destination "$REFERENCES"
+python -m distribution.updater_history 1.3.7 --usa "$USA" --previous-package "$ZIP137" --output "$PREVIOUS"
+python -m sgp131.release_137 build "$PREVIOUS" "$CANDIDATE" --charmap "$CHARMAP"
+python -m sgp131.release_137 verify "$PREVIOUS" "$CANDIDATE" --charmap "$CHARMAP"
+```
+
+The archive supplies four developer inputs and five recovery deltas.
+Each recovery delta acts on the corresponding new patch to reconstruct
+the 1.3.6 patch. Apply only the reconstructed patch to the USA backup.
+The second command automates this process and checks each restored game
+against [the five 1.3.6 targets](game-1.3.6.json).
+
+The [package contract](release-1.3.7.json) lists 56 recognized sources.
+For an exact replay, supply the dump as `clean-us`, the ZIP as
+`published-package`, the five restored games as `plus-1.3.6-<language>`
+(lowercase language code), and five new images as `target-<LANGUAGE>`
+(uppercase). The packer rebuilds 30 routes from the full inputs. It checks
+the remaining 250 patches from the ZIP on two projections each with both
+decoders. Projections exercise the bytes a patch reads. Keep the original
+composition receipt for the provenance of those historical routes.
 
 ## Rebuild from the 1.3.6 download
 
@@ -27,7 +66,7 @@ python -m distribution.updater_history 1.3.6 --usa "$USA" \
 ```
 
 The first command authenticates the complete archive against the tracked
-[delivery](build-input-delivery.json) and extracts the same four developer
+[1.3.6 delivery](https://github.com/Umberto-DEV/sacred-gold-plus/blob/8c6e52514bf80a0b61b8b62a35a089e5ff53c387/source/distribution/build-input-delivery.json) and extracts the same four developer
 inputs. The second uses each USA patch with its matching
 `Developer-Recovery/<locale>.vcdiff` to reproduce the **patch** for 1.3.5.
 [Recovery](recovery.py) checks its original byte count and SHA-256 before

@@ -1,12 +1,14 @@
 # Native-hardware candidate validation
 
 Use this procedure with the existing [candidate validation report format](validation/README.md).
-It describes how to qualify an exact ROM on an identified Nintendo configuration;
-it does not establish new hardware support or transfer an emulator result to a
-physical console. Current game identities are in the
-[game contract](../distribution/game-1.3.2-r4.json); the
-[Guide correction report](validation/guide-opening-1.3.2.md) retains its own
-bounded host/save and Android evidence.
+Record results for the exact ROM and Nintendo hardware configuration tested.
+Emulator results alone cannot establish console compatibility.
+For the bedroom PC comparison, use the
+[1.3.6 identities](../distribution/game-1.3.6.json) and
+[1.3.7 candidate identities](../distribution/game-1.3.7.json).
+The [1.3.2 contract](../distribution/game-1.3.2-r4.json) and
+[Guide correction report](validation/guide-opening-1.3.2.md) describe earlier
+host, save and Android tests.
 
 ## Identify the test cell before launch
 
@@ -51,6 +53,53 @@ settings or ROM creates a different comparison cell.
    time, recheck the active mapping and verify the personal save hash is unchanged
    by ROM replacement, before gameplay. Keep the previous verified ROM available
    for rollback. Preparing a candidate is separate from installing it.
+
+## Bedroom PC comparison
+
+The DSi report concerns Plus 1.3.6 from Hackdex, TWiLight Menu++ 27.25.1
+and nds-bootstrap 2.17.0, with default settings and cheats off. The player's
+ROM hash, language, character and mailbox actions remain unknown. Record
+the installed versions and settings before testing. Keep a different loader
+or a 3DS result in a separate row. Leave the existing setup intact.
+
+Use your own HeartGold USA Rev. 0 backup and the English 1.3.6 patch from
+the [release ZIP](https://github.com/Umberto-DEV/sacred-gold-plus/releases/tag/1.3.6).
+Keep the two inputs separate. Verify all three SHA-256 values on the computer
+and read back both game files after copying to the card.
+
+| File | SHA-256 |
+| --- | --- |
+| HeartGold USA, IPKE revision 0 | `65f02a56842b75aa92d775d56d657a56fe3fa993550b04dc20704ab82d760105` |
+| Sacred-Gold-Plus-1.3.6-EN.xdelta | `2c1139bfbec5417c2cf728f1ee515efeb25663bdc03902ee0982577c4ab36346` |
+| Patched game | `244e574ab26055912f020af8201e28ff3f9dc10085a9e8e0e5b5b4a8d575612d` |
+
+Use two isolated names with unused save destinations. Stop if a personal
+save, alternate slot, per-game override or active code could affect a test.
+Start each run with the console fully off. Choose New Game, the girl,
+the name TEST and the default settings. Do not save during this experiment.
+The loader may create a blank file. Wait for writes to finish before shutdown.
+
+1. In the bedroom, walk one step up to the PC. On route A, go straight to
+   the stairs. On route B, open the PC, reach MAILBOX, record the sender
+   and press B to leave without reading the letter. Watch the character
+   as the room reappears.
+2. From the same tile, walk three steps left, one up and one left onto the
+   stairs. Finish Mom's dialogue and try to walk downstairs.
+3. Run Plus A, Plus B, HeartGold A, HeartGold B, then Plus B again. If
+   the loader records only the last launch, check its paths after the
+   fourth and fifth boots to verify both titles.
+4. Record the flash separately from the freeze. Note its color and timing,
+   the stair sound, both screens, audio, input response and first free step.
+   If movement stops, observe for at least 30 seconds and record any recovery.
+   Keep video of both screens when possible. Share observations and hashes
+   only. Keep the game and raw save private.
+
+If a run fails, repeat the affected pair in reverse order. Keep the failing
+case and the passing control before changing one variable at a time. If
+the player identifies Lyra as the sender, choose the boy and compare closing
+the mailbox with reading the letter.
+The [Mac results](validation/candidate-1.3.7.md#bedroom-mailbox)
+provide a comparison for the same actions. Run save compatibility separately.
 
 ## Functional and raw-save sequence
 

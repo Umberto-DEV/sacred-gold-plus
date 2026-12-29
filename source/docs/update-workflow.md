@@ -7,6 +7,10 @@ source tree.
 
 Start from the [latest published release](https://github.com/Umberto-DEV/sacred-gold-plus/releases/latest)
 and read the game and package contracts for that exact tag.
+For 1.3.7, see [Build and stage 1.3.7](#build-and-stage-137),
+the [game manifest](../distribution/game-1.3.7.json),
+the [package contract](../distribution/release-1.3.7.json) and the
+[validation report](validation/candidate-1.3.7.md).
 For 1.3.6, see [Build and stage 1.3.6](#build-and-stage-136),
 the [game manifest](../distribution/game-1.3.6.json) and the
 [validation report](validation/candidate-1.3.6.md).
@@ -148,13 +152,53 @@ instructions; preparing/publishing an update does not install it.
    Preserve original hashes and identify emulator, language, missing fixtures
    and any physical-device results separately.
 
+### Build and stage 1.3.7
+
+The [1.3.7 candidate](validation/candidate-1.3.7.md) starts from the five
+[published 1.3.6 games](../distribution/game-1.3.6.json). Use the
+[build environment](../README.md#prepare) and the original HeartGold USA
+(Rev. 0) dump. Set `USA` and `ZIP136` to the dump and complete 1.3.6 ZIP.
+Set `PREVIOUS` and `CANDIDATE` to unused private paths under an existing
+directory. Set `CHARMAP` to the same table as in the 1.3.6 procedure.
+
+```sh
+export PYTHONPATH=source:source/distribution
+python -m distribution.updater_history 1.3.7 \
+  --usa "$USA" --previous-package "$ZIP136" --output "$PREVIOUS"
+python -m sgp131.release_137 build "$PREVIOUS" "$CANDIDATE" --charmap "$CHARMAP"
+python -m sgp131.release_137 verify "$PREVIOUS" "$CANDIDATE" --charmap "$CHARMAP"
+export SGP_TM_136_ROM_DIR="$PREVIOUS"
+python -m unittest sgp131.test_release_137 sgp131.test_reusable_tm
+```
+
+The [builder](../sgp131/release_137.py) verifies the five inputs first.
+It changes the title, Continue screen, Plus settings label and its checksum,
+then verifies the entire TM teaching routine and the adjacent literal.
+It also checks the Route 47 encounter and dialogue in script member 260
+before and after the edit. Keep the 1.3.1 builder unchanged when reproducing
+older versions. The [encounter tests](validation/candidate-1.3.7.md#route-47)
+cover the bridge height, the two Grunts and Alakazam's interaction.
+The [new game manifest](../distribution/game-1.3.7.json) pins all five outputs.
+Use absolute paths when running the full suite. Without
+`SGP_TM_136_ROM_DIR`, five ARM tests that require the 1.3.6 images skip.
+
+For staging, keep all 51 previous sources and add the five published
+1.3.6 games. The 280 routes include five primary patches from the USA
+dump and 275 direct updates. Verify the four developer inputs and five
+recovery deltas against the 1.3.6 download. Capture the Guide again on
+the new game. Check all 18 PDFs and 15 cheat files against the target
+hashes. The XML and MCH names omit the version. Each README identifies
+the exact game and explains how to select a single nature.
+
 ### Build and stage 1.3.6
 
 The [1.3.6 build](validation/candidate-1.3.6.md) uses all five
 [1.3.5 inputs](../distribution/game-1.3.5.json). Set `USA` to a HeartGold
 USA (Rev. 0) backup and `ZIP136` to the complete
 [1.3.6 ZIP](https://github.com/Umberto-DEV/sacred-gold-plus/releases/download/1.3.6/Sacred-Gold-Plus-1.3.6.zip).
-Check its size and SHA-256 against the [delivery receipt](../distribution/build-input-delivery.json).
+Check its size and SHA-256 against the
+[1.3.6 delivery receipt](https://github.com/Umberto-DEV/sacred-gold-plus/blob/1.3.6/source/distribution/build-input-delivery.json).
+Set `DELIVERY136` to a private copy of that JSON from the 1.3.6 tag.
 The [recovery procedure](../distribution/README.md#rebuild-from-the-136-download)
 explains how the five 1.3.5 inputs can be restored from these two files.
 Use the [build environment](../README.md#prepare), Python 3.14.7 and Apple
@@ -166,7 +210,8 @@ must be unused on the first build.
 
 ```sh
 export PYTHONPATH=source:source/distribution
-python -m distribution.download_inputs --container "$ZIP136" --destination "$REFERENCES"
+python -m distribution.download_inputs --delivery "$DELIVERY136" \
+  --container "$ZIP136" --destination "$REFERENCES"
 python -m distribution.updater_history 1.3.6 \
   --usa "$USA" --previous-package "$ZIP136" --output "$PREVIOUS"
 python -m sgp131.release_136 build "$PREVIOUS" "$CANDIDATE" --charmap "$CHARMAP"
