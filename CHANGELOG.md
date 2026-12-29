@@ -11,8 +11,31 @@ on DSi remains open.
   Team Rocket battle when the encounter is pending and the two Grunts
   are present. The old height check stopped the scene before Mira
   could ask for help. [Test results](source/docs/validation/candidate-1.3.7.md#route-47)
-- Teaching a move keeps the TM in your Bag. You can use it again on
-  any compatible Pokémon. The Bag still shows how many copies you own.
+- The two sets of rules are independent. Both start with the 1.3.6 behavior.
+  Press X after Professor Oak’s introduction or open Options during play.
+  Press A to open a rule. Use Up or Down to select a row and Left or Right
+  to change it. Press A to accept or B to cancel.
+  - In a new game, select Confirm in the Rules list, press A, then press A
+    again on the main setup screen. B in the list discards your changes.
+  - On the main Options screen, press X. Cancel is selected first.
+    Press Left to select Apply, then press A and save your game.
+- Under **EVs and IVs**, choose Custom to set all six IVs to 31 for your
+  starter, future regular catches or both. The starter choice locks when
+  you receive it. Gifts, Eggs, trades and Pokémon you already own keep
+  their IVs. Turn off EV gains to keep the EVs you have without earning
+  more. First, pick up any Pokémon enrolled in an EV course at Day Care,
+  even if the course has finished. Cancel any pending request to raise EVs.
+  You can still reduce EVs and continue level-only courses. For opposing
+  story Trainers, select perfect IVs, zero EVs or both. Allies keep their
+  usual stats.
+- Under **TMs and HMs**, Original uses up one TM when you teach a move.
+  Custom keeps the TM in your Bag. You still need a compatible Pokémon
+  to learn the move. With Custom, helpers can perform all eight HM moves
+  without joining your party. You need the HM, the Badge and a valid
+  location. Select HM02 in the Bag and choose Fly. You can still teach HM
+  moves. Before switching back to Original, check that your party knows
+  the moves you need for the return trip. If you get stuck, switch back
+  to Custom.
   At 99 copies of TM07, give one to a Pokémon to hold, then talk to
   Pryce again in Mahogany Town to collect his reward.
 - The optional XML and MCH lists include 25 wild Pokémon natures. Use

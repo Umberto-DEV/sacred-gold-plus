@@ -7,7 +7,7 @@ and [repository map](docs/architecture/README.md),
 
 For the **1.3.7 candidate**, use the [1.3.7 build procedure](docs/update-workflow.md#build-and-stage-137).
 The [test report](docs/validation/candidate-1.3.7.md) covers ARM tests on
-the five 1.3.6 ROM images and the Route 47 battle, TM teaching and save
+the five 1.3.6 and 1.3.7 editions, the two rule editors, Route 47 and save
 checks in melonDS.
 
 To build **1.3.6**, follow [the build procedure](docs/update-workflow.md#build-and-stage-136)
@@ -408,10 +408,12 @@ required to compose the repair or run the synthetic codec tests.
 
 Class B — with your own game file (same venv-from-root convention as above: `cd source &&`, then `../.venv/bin/python3`).
 
-The reusable TM suite reads the five 1.3.6 games from a separate directory.
-Set `SGP_TM_136_ROM_DIR` to its absolute path. Name the files `EN.nds`,
-`IT.nds`, `FR.nds`, `ES.nds` and `DE.nds`. The suite checks their hashes
-against the [1.3.6 game manifest](distribution/game-1.3.6.json).
+The TM suite takes two absolute paths. Point `SGP_TM_136_ROM_DIR` at the
+published inputs and `SGP_TM_137_ROM_DIR` at the compiled targets. Name
+the files `EN.nds`, `IT.nds`, `FR.nds`, `ES.nds` and `DE.nds` in each
+directory. The tests check both the [inputs](distribution/game-1.3.6.json)
+and the [outputs](distribution/game-1.3.7.json). Check for skips when
+either directory is absent.
 
 What `$SGP_ROM_DIR` has to hold depends on which other Class B suites you want:
 

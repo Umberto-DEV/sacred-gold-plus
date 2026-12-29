@@ -1,6 +1,270 @@
 # Sacred Gold Plus 1.3.7 candidate checks
 
-The [game manifest](../../distribution/game-1.3.7.json) has SHA-256
+## Build with selectable rules
+
+Two builds from the five authenticated [1.3.6 images](../../distribution/game-1.3.6.json)
+produced identical bytes in every language. Each output has the same
+size as its 1.3.6 input. The [game manifest](../../distribution/game-1.3.7.json)
+has SHA-256 `83de4f55423fe522d5d7e3e7f9679d417710428d44248db6dd4e84afa095b5fc`.
+
+| Game | Bytes | SHA-256 |
+| --- | ---: | --- |
+| EN | 152786844 | `1a6d8b2db926c8b546bc4b1b3f8d3ddc273edd541f0ce1f8c2097637901b3609` |
+| IT | 159029760 | `25c89cd2aaf838d3fb6de177bb82bfb15e57e3530c35c69c6a56bae1eacf89ec` |
+| FR | 162560728 | `1f322c5fcbf5da2372d5610f37b070e8e9520e1c3db36f7ee40551c6b5d9ad2a` |
+| ES | 162490072 | `27831e39ccd5e70def5d273eb5c69732b535c573f1877a5466ceeb103a01c965` |
+| DE | 162932492 | `a02d17cfeb9f129d8b1c3002a3a1e614771e5743b306b863f0439278fd8a869f` |
+
+### Save data and rule selection
+
+The rules use two adjacent variables in the general save block,
+`0x415C` and `0x415D`. The 36-byte Plus event record (HF02)
+starts immediately after the pair at offset 0x2BC. Native flags still
+start at offset 0x2E0 in the same array.
+The script audit included direct accesses and both indexed commands.
+In these five games neither command reaches the pair. The layout,
+bank selection and checksums remain native.
+
+A zero word selects the 1.3.6 defaults. The other 127 valid values
+range from `0x32564701` to `0x3256477F`. The TM and HM setting is
+independent of the EV and IV preset. Switching back to Default keeps
+the custom stat choices for later. The panels reject other nonzero
+values and preserve the original word. An unrelated tool that wrote
+an exact valid value would be indistinguishable from the game.
+
+### Teaching moves
+
+The ARM tests loaded the installed routines from all five outputs.
+They ran with simulated party records and text and heap services.
+They exercised the 92 TMs and eight HMs, quantities 1, 2, 98 and 99,
+a quantity lookup for a missing item, a sparse pocket with its last slot occupied and the
+neighboring pockets. With two TM01s, successful lessons in Custom,
+Original and Custom left two, one and one respectively. Switching
+modes cannot recover a TM that was already used up.
+
+### Playing with both settings
+
+We ran 52 scenarios in 86 melonDS processes on macOS, with 30 cold
+restarts. The tests used copies of saves. Several put the player
+directly into a specific situation. These are targeted checks. We did not play through
+the whole story. We compared the commands,
+observations and 662 screenshots to the preceding build with selectable
+rules, before the menu timing change. All matched. Four rejection tests
+used an updated test driver with the same input sequences.
+
+* All five languages reached the new rules after Professor Oak's
+  introduction. We changed both panels, confirmed the list, started
+  the game, saved and continued in a new process. In the Italian Options tests,
+  X opened the confirmation with Cancel selected. Left and then A applied the
+  edits. They persisted after an in-game save and a cold restart.
+* Copies with `0xffffffff` and `0x32564700` kept those exact values
+  through a change to Battle Effects, SAVE and Continue. A separate
+  test changed only the latest bank's checksum on a disposable copy.
+  With both banks valid, the game selected generation 113 and Original
+  for TMs and HMs. With the latest bank invalid, the game displayed
+  its warning and selected generation 112 and Custom.
+* The English starter test gave the same Chikorita six IVs of 31 in
+  Custom. In Italian, a wild Camerupt fought with identical stats in
+  both trials. With the catch rule enabled, it received six IVs of 31
+  on capture. With EV gains off, the test Pokémon kept its 500 EVs
+  and earned 733 experience points. The control reached 504 EVs.
+  An opposing Rattata had IVs of 6 in the control and 31 with the
+  Trainer rule enabled. Both started with zero EVs, so this battle
+  alone cannot show whether nonzero Trainer EVs would be cleared.
+* Switching the machine rules in both directions preserved the count
+  of TM01 across saves and restarts. A separate test used an older
+  Italian code for 99 TMs on a prepared Bag. At 99 copies of TM07,
+  Pryce could not give his reward. Giving one to a Pokémon to hold
+  made room. The next conversation set the reward flag and registered
+  his number. This remains a Bag limit.
+* All eight field actions ran in Italian with the helpers. We tested
+  Cut with and without its Badge or HM, selected Fly on HM02, cancelled
+  the map and opened it again, and returned to land after Surf.
+  The game refused to teach a move to a test Egg and refused to
+  replace Surf in both modes. The separate ARM tests checked all
+  eight HMs against replacement.
+
+### Options timing
+
+On the Italian build we used the same save, interpreter, software
+renderer and inputs for all three tests. Values count DS refreshes.
+The first command was rejected one refresh before the reported
+threshold and accepted at that threshold.
+
+| Measurement | 1.3.6 | Earlier 1.3.7 with automatic TM reuse | Selectable rules |
+| --- | ---: | ---: | ---: |
+| First Down accepted from entry | 76 | 76 | 75 |
+| First touch to reopen after closing | 66 | 66 | 65 |
+| Both screens black during entry | 57 | 57 | 56 |
+| From both screens visible to accepted input | 1 | 1 | 1 |
+| Upper screen settles after Down or Up | 7 | 7 | 6 |
+
+The last comparison triggered a review of the animation. In the two
+1.3.7 builds each press changed the upper screen exactly once and
+left the lower screen unchanged. The eight sampled selection frames
+matched outside the item counter, which now has 14 entries instead
+of 12. At a fixed start time, one 19-refresh hold moved twice instead
+of once. Starting on four consecutive refreshes showed the same
+two repeat thresholds in both builds, 19 or 20 for the second
+selection and 30 or 31 for the third. The phase shifted by one
+refresh. None of the other five tested pages took longer to accept
+the first command or the touch to reopen. These measurements exclude
+display latency and the physical controller.
+
+## Route 47
+
+We reproduced a missed encounter on a French 1.3.6 test save **before
+the battle**. On the tile below Mira the script compared the player's
+height to zero. The game returns 10 there. The encounter now checks
+for 10 and requires the Grunts' shared visibility flag to be clear. The map and the
+event coordinates are unchanged. A comparison of all five languages
+confirmed the same script change. The earlier investigation below
+describes the failing controls, including why changing the height
+alone could trigger a battle against invisible opponents.
+
+On the French build with selectable rules we ran seven controls for
+the encounter and its characters. We also loaded the native 1.3.6
+save made on the blocked tile. **Step right once and back left** to
+trigger the invitation. After the victory the Grunts left, the player
+could move west and the path remained clear after a trip through the
+cave. The game saved to generation 117. After a cold restart the next
+encounter with Buck started normally. On a separate copy we lost
+the battle, flew back and reached the battle menu again.
+
+The first replay stopped one input sample earlier on the way back.
+A second run repeated the exact button sequence of the earlier
+candidate. All 44 changes of position followed the same path. Four
+were observed one three-refresh sample earlier or later. All 13
+checkpoints matched. Four of 26 screenshots differed at the animated
+water along the screen edges. The native save matched byte for byte.
+On the defeat route, recording the return walk again confirmed all
+132 changes of position and all 54 screenshots. These tests cover
+the reconstructed case. The reporter's game version, save and exact
+sequence are still unknown. An already inconsistent set of event
+flags can require separate diagnosis.
+
+## Bedroom mailbox
+
+The reported DSi setup was 1.3.6 from Hackdex, TWiLight Menu++ 27.25.1
+and nds-bootstrap 2.17.0 with defaults and no cheats. The report
+describes a purple and white flash after closing the PC, followed by
+a freeze when leaving the room. We lack the language and ROM digest.
+
+We repeated both routes once on the English build with selectable
+rules, in separate melonDS processes on macOS, with empty saves and
+cheats off. The girl walked directly to the stairs in one run and
+closed the mailbox with B before leaving in the other. The first
+downstairs position appeared 58 refreshes after the map change in
+each case. Both runs continued through the conversation and a walk
+downstairs. The 310 sampled pairs of screens around the mailbox
+transition matched the earlier candidate exactly. No flash or freeze
+was detected. We have no physical result from the maintainer's 3DS
+or an independent DSi run. The [hardware procedure](../native-hardware-validation.md#bedroom-pc-comparison)
+keeps the symptoms and platforms separate. No PC fix was applied.
+
+## Existing saves and new games
+
+In each language we checked the title, initial Plus setup and Options
+for V1.3.7 and the first conversation and movement downstairs. Twelve
+tests on ten different input saves passed 300 checks. Each used
+Continue, the game's SAVE command, full process exit and Continue from
+the raw save in a new process. The game wrote the alternate bank and
+kept the previous bank. We checked party and box data, story progress,
+Day Care, Pokédex, normal and expanded Bag storage and Plus settings
+on the sampled files. The inputs included English and Italian saves
+without settings, configured saves with expanded storage, two direct
+1.3.6 outputs, an archived Italian save and examples in French,
+Spanish and German. The original files remained unchanged.
+
+## Additional field and storage checks
+
+On an Italian test save on the island off Cherrygrove City, nobody
+in the party knew Surf or Fly. We switched from Custom to Original,
+saved and started the game again. Surf no longer worked. Turning
+Custom back on let the player cross the water, land and take another
+step. The team, Bag contents, storage and Plus settings survived the
+save. This test began on the island. A separate approach from the
+mainland ran into a wild Pokémon before landing.
+
+For each language, ARM tests ran 197 combinations of field conditions
+on 1.3.6 and 394 on the new build. Original matched the old behavior
+in the paired checks. They covered access from the field, party
+menu and the availability of Fly on HM02 in the Bag.
+These tests simulated the service calls and
+stopped at the confirmation prompt when an action was offered.
+
+Separate tests called the compiled Bag check and PC delivery routines.
+Across the five languages, 15 cases deposited a Pokémon, ten refused
+a capture with both party and PC full, and five allowed a catch with
+one open party slot and no room in the PC. These use synthetic data.
+They do not measure Ball consumption or saving after a full-PC warning.
+
+## Package and patch checks
+
+The candidate ZIP contains 366 entries. Its SHA-256 is
+`877078e695ac4bb2e4bc0334224a9657b1ccbc891c6056454c5e48942aa79512`.
+The contract SHA-256 is
+`f1490a83cd21fe0c75d6bb677df79300d431cee097131ae8c8e7b1828aebf81d`.
+
+All 56 input images have a route to each of five outputs. The checks
+covered 280 routes, including 25 older sources per language verified
+through two projections. We reopened the ZIP and checked the five
+updater manifests, checksums, 18 PDF guides, 15 cheat files and the
+recovery of all five 1.3.6 outputs.
+
+We extracted the five primary patches and applied each to a separate
+HeartGold USA Rev. 0 input with SHA-256
+`65f02a56842b75aa92d775d56d657a56fe3fa993550b04dc20704ab82d760105`.
+We also checked the Italian updater from 1.3.6. For each of the six
+routes the rebuilt delta matched the archived one. xdelta3 3.1.0 and
+Rom Patcher JS at `3183884086825c3a57c72026234debcef1e2240c` produced
+the expected ROM. Each decoded image matched the corresponding build
+byte for byte. The decoded French game reached the first conversation
+downstairs and accepted a movement command.
+
+### Italian upgrade from 1.3.6
+
+We applied the Italian updater from the ZIP to the 1.3.6 Italian
+image with SHA-256
+`658ec6c1ce8e981e1d68b9ba8a06cf8da929b7ff6572af1e83988419701fb3f2`.
+On the resulting game, a new game reached the first downstairs walk.
+Two melonDS builds on macOS ran copies of the same archived save
+through Continue, SAVE, a full restart and Continue again. Each
+passed all 25 checks. The save advanced from generation 212 to 213
+and kept the three occupied extension slots. Both runs produced
+identical save bytes and the same 24 screen captures. This check
+did not use a connected handheld or its current save.
+
+## Optional codes on the selectable build
+
+All five XML and MCH pairs passed the local Android XML and desktop
+MCH reader checks. Each listed six existing codes and 25 nature
+choices, with all 31 off. Choose only one nature. Leave shiny,
+gender and other PID codes off during that test.
+
+We tested the nature routines in ARM in all five languages. On
+Italian melonDS a level 47 Camerupt had a different nature in the
+control. Selecting Adamant produced an Adamant Camerupt that kept
+all 236 bytes through SAVE and Continue in a new process. We also
+ran each of the six earlier codes separately. The camera, outlines
+and name checks sampled memory. They do not prove a visual effect
+or a completed rename. Restart after turning off a code.
+
+This does not qualify every third-party code or preserve activation
+choices during a global import. On an older Italian catalog, ten of
+519 entries referred to addresses also used by the changed Options
+overlay. Their conditions did not match that overlay in the samples
+we checked. We did not run those codes during overlay changes.
+
+## Earlier candidate with automatic TM reuse
+
+The following measurements and hashes belong to the earlier build.
+It used the same version label and always kept TMs after a successful
+lesson. Its package and ROMs differ from the build with selectable rules.
+The Route 47 investigation and the original bedroom controls are retained
+here so the failure and the scope of each repeat can be checked.
+
+The earlier game manifest has SHA-256
 `8b949e4a194a94e9a917e381e3a665210deee7ee5a708a0ce28b91ff8bcc54a0`.
 Each [1.3.6 input](../../distribution/game-1.3.6.json) passed its size and
 SHA-256 checks before the build. A second build in verification mode
@@ -14,7 +278,7 @@ matched all five images and both copies of the manifest.
 | ES | 162490072 | `3479c13fca288a98ce53b50ba6ffd6710bff7c84d1eb9aa6be28a29120f5fd87` |
 | DE | 162932492 | `6cc4943ece34b2742e0fe37664f7442ba01a5bdcedfdd8f7de81381649a9afe5` |
 
-## Route 47
+### Route 47
 
 On a French 1.3.6 test save prepared inside the cliff cave with the
 first encounter pending, the player walked out and onto the tile
@@ -65,7 +329,7 @@ present started the encounter despite her missing field sprite.
 The patch preserves story data. The original reporter's save, emulator
 and exact version were unavailable for comparison.
 
-### Playing through the encounter
+#### Playing through the encounter
 
 The French candidate matched the second trial byte for byte. After
 the missed trigger on 1.3.6 the player made an in-game save directly
@@ -87,9 +351,9 @@ present and the Multi Battle opened again in the same process, without
 reloading or editing the party during play. These are melonDS tests
 on prepared copies. They cover this section of the route.
 
-## Reusable TMs
+### Reusable TMs
 
-The [recipe](../../sgp131/release_137.py) admits nine disjoint edits.
+The earlier recipe admitted nine disjoint edits.
 Four cover the title, Continue screen, Plus settings version and settings
 checksum. Four repair the Route 47 script. The TM edit changes
 the branch at 0x020825A6 so the
@@ -109,7 +373,7 @@ advanced from generation 113 to 114. The extended Bag and existing Plus
 settings survived. An earlier experimental fixture with inconsistent
 box checksums failed a save even on 1.3.6. It is excluded from this result.
 
-## Bedroom mailbox
+### Bedroom mailbox
 
 A player reported a purple and white flash followed by a freeze on
 leaving the bedroom on DSi with TWiLight Menu++ 27.25.1 and
@@ -157,7 +421,7 @@ between the two Plus versions for each of the three additional paired
 mailbox sequences. The experiment did not identify which interaction
 the player used on DSi.
 
-## New games and existing saves
+### New games and existing saves
 
 Each language reached the downstairs conversation and accepted
 movement after it on a fresh boot. The title, initial Plus setup and
@@ -180,7 +444,7 @@ Two cases started from the exact English and Italian outputs of
 1.3.6 saves regenerated from earlier copies. The tests used no emulator
 savestates. They cover the sampled progress and inventories only.
 
-## Optional codes
+### Optional codes
 
 The five XML and MCH pairs each contain six general options and 25
 wild Pokémon natures. The desktop MCH reader and the Android XML
@@ -203,7 +467,7 @@ door trials and duplicated or missed steps in other scenes. Those
 trials account for the timing sweep's incomplete status. That experiment
 is excluded from the game and from both code lists.
 
-## Regression checks
+### Regression checks
 
 The local Python 3.14.7 test runner completed all 177 Class A suites
 and 76 Class B suites. The two classes executed 4,053 and 179 test
@@ -232,12 +496,12 @@ walking and cycling. The city comparison covered 37 locations with
 continuous approaches. The movement, object and timing results matched
 the previous build throughout this sample.
 
-## Package and patch checks
+### Package and patch checks
 
-The local [package contract](../../distribution/release-1.3.7.json)
+The local package contract
 has SHA-256
 `203566aa161325e11ad8c4873fd1cccf7f40c30a4286773c445d6a94ca60ac9e`.
-The [delivery receipt](../../distribution/build-input-delivery.json)
+The delivery receipt
 identifies `Sacred-Gold-Plus-1.3.7.zip`, 1,186,835,634 bytes, SHA-256
 `daaa6382ebafce9f2358aeed61f60fba61da621cd426a2014637d92c36837bd5`.
 
@@ -261,7 +525,7 @@ After applying it to the USA backup with xdelta3, a cold boot from the
 same cave save reached the Multi Battle menu. All six checkpoints from
 the cave exit through that menu matched the successful test build.
 
-### Italian upgrade from 1.3.6
+#### Italian upgrade from 1.3.6
 
 We rebuilt both Italian patches and compared them byte for byte with the
 ZIP. The 15,260,170-byte US primary patch and the 684-byte Italian updater
@@ -283,7 +547,7 @@ raw saves and all 24 corresponding screen captures matched. This adds
 one distinct save to the original matrix. It tests the update on macOS
 and leaves installation and on-device behavior unverified.
 
-### Recovery
+#### Recovery
 
 The new ZIP supplied all four developer inputs. Its recovery deltas
 and the USA backup restored all five 1.3.6 games byte for byte. After
@@ -291,7 +555,7 @@ updating the local delivery receipt, the documented command line
 restored those same games separately from each ZIP. Verification using
 the inputs recovered from 1.3.7 reproduced all five candidate images.
 
-## Coverage limits
+### Coverage limits
 
 No physical DSi or 3DS result is available for this build. These checks
 do not establish full playthrough or hardware compatibility.

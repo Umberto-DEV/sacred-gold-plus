@@ -269,8 +269,12 @@ GAME_TEXT = [
     ('caption', 'Historical public gallery: English 1.3.1 Guide presentation, captured 6 November 2026. This image illustrates the interface and is not a new 1.3.2 runtime test.'),
     ('h1', 'Training')]
 
-_TM_USE_137 = ('Teaching a move with a TM leaves the quantity in your Bag unchanged. '
-               'You can use the same TM again on any compatible Pokemon. '
+_TM_USE_137 = ('In Options, the initial setting for TMs and HMs is Original. Teaching a move uses up one TM. '
+               'In Custom you can reuse the same TM on any compatible Pokemon. You can also call '
+               'a helper for field moves without teaching them to your party. You still need the HM, '
+               'the Badge and a valid location. Select HM02 in the Bag and choose Fly. '
+               'Before switching back to Original, check that your party knows the moves you need '
+               'for the return trip. If you get stuck, switch back to Custom. '
                'If you have 99 copies of TM07 in Mahogany Town, give one to a Pokemon to hold, '
                'then talk to Pryce again.')
 
@@ -289,7 +293,22 @@ def game_text(version):
         intro = ('The road ahead loads sooner as you ride north from Route 34 into Goldenrod City. '
                  'When your follower uses Surf, it can step around you if there is room on the shore.')
         additions = [
-            ('h2', 'Reusable TMs'),
+            ('h2', 'Game rules'),
+            ('p', 'In a new game, press X after Professor Oak’s introduction. During play, open Options. '
+                  'You can change the two rules independently. Press A to open a rule. Use Up or Down '
+                  'to select a row and Left or Right to change it. A accepts your edits and B cancels them.'),
+            ('p', 'In a new game, select Confirm in the Rules list, press A, then press A again on the '
+                  'main setup screen. Pressing B in the list discards your changes.'),
+            ('p', 'On the main Options screen, press X. Cancel is selected first. Press Left to select '
+                  'Apply, then press A. Save your game to keep the changes.'),
+            ('p', 'Under EVs and IVs, the initial setting is Default. Choose Custom to set all six IVs '
+                  'to 31 for your starter before you receive it, for future regular catches, or for both. '
+                  'Other gifts, trades, Eggs and Pokemon you already own keep their IVs. For opposing '
+                  'story Trainers, you can select perfect IVs, zero EVs or both. Allies keep their usual stats.'),
+            ('p', 'Turning off EV gains preserves the EVs you already earned. First, pick up any Pokemon '
+                  'enrolled in an EV course at Day Care, even if the course has finished. Cancel any '
+                  'pending request to raise EVs. You can still lower EVs and continue level-only courses.'),
+            ('h2', 'TMs and HMs'),
             ('p', _TM_USE_137),
             ('h2', 'Optional cheats for wild Pokemon'),
             ('p', 'Read Cheats/README.txt first. Enable just one of the 25 nature codes before the encounter. '

@@ -67,7 +67,7 @@ class PrepareReleaseTests(unittest.TestCase):
     def test_137_notes_and_guides_distinguish_tms_from_optional_codes(self):
         notes = prepare.release_notes('1.3.7')
         for phrase in ('280 direct routes from 56 recognized', '55 supported Plus',
-                       'all five published 1.3.6 editions', 'Olivine Lighthouse', 'Reusable TMs',
+                       'all five published 1.3.6 editions', 'Olivine Lighthouse', 'reusable TMs',
                        '25 nature codes', 'Cheats/README.txt'):
             self.assertIn(phrase, notes)
         self.assertTrue(notes.rstrip().endswith('Some bugs fixed.'))
@@ -76,8 +76,72 @@ class PrepareReleaseTests(unittest.TestCase):
             self.assertIn(phrase, guide)
         for version in ('1.3.5', '1.3.6'):
             self.assertNotIn(version, guide)
-            self.assertNotIn('Reusable TMs', prepare.release_notes(version))
+            self.assertNotIn('reusable TMs', prepare.release_notes(version))
             self.assertNotIn('25 nature codes', str(guides.game_text(version)))
+
+    def test_137_two_independent_rules_are_opt_in(self):
+        for locale, terms in {
+            'EN': ('EVs and IVs', 'TMs and HMs', 'Custom', 'Original', 'HM02', 'Badge'),
+            'IT': ('EV e IV', 'MT e MN', 'Custom', 'Originale', 'MN02', 'medaglia'),
+            'FR': ('EV et IV', 'CT et CS', 'Perso', 'Original', 'CS02', 'Badge'),
+            'ES': ('EV e IV', 'MT y MO', 'A medida', 'Original', 'MO02', 'medalla'),
+            'DE': ('FP und DV', 'TM und VM', 'Eigene', 'Original', 'VM02', 'Orden'),
+        }.items():
+            with self.subTest(locale=locale):
+                text = prepare.reference_docs.load_player_documents(locale, combined=True, version='1.3.7')['d:news:1']
+                for term in ('X', *terms):
+                    self.assertIn(term, text)
+        for text in (prepare.release_notes('1.3.7'), str(guides.game_text('1.3.7'))):
+            for term in ('EVs and IVs', 'TMs and HMs', 'Custom', 'Original'):
+                self.assertIn(term, text)
+
+    def test_137_new_game_and_options_have_distinct_confirmation_steps(self):
+        labels = {
+            'EN': ('Confirm', 'Left', 'Apply', 'save'),
+            'IT': ('Conferma', 'Sinistra', 'Applica', 'salva'),
+            'FR': ('Confirmer', 'Gauche', 'Appliquer', 'sauvegardez'),
+            'ES': ('Confirmar', 'Izquierda', 'Aplicar', 'guarda'),
+            'DE': ('Bestätigen', 'Links', 'Übernehmen', 'speichere'),
+        }
+        for locale, (confirm, left, apply, save) in labels.items():
+            words = prepare.reference_docs.load_player_documents(locale, combined=True, version='1.3.7')
+            with self.subTest(locale=locale, menu='New Game'):
+                self.assertRegex(words['d:news:1'], rf'\b{confirm}\b.*?\bA\b.*?\bA\b')
+            with self.subTest(locale=locale, menu='Options'):
+                self.assertRegex(words['d:news:8'], rf'\bX\b.*?\b{left}\b.*?\b{apply}\b.*?\bA\b.*?(?i:\b{save}\b)')
+        guide = str(guides.game_text('1.3.7'))
+        self.assertRegex(guide, r'\bConfirm\b.*?\bA\b.*?\bA\b')
+        self.assertRegex(guide, r'\bX\b.*?\bLeft\b.*?\bApply\b.*?\bA\b.*?\b[Ss]ave\b')
+
+    def test_137_return_trip_after_disabling_helpers(self):
+        labels = {
+            'EN': ('HM02', 'Fly', 'Original', 'Custom'),
+            'IT': ('MN02', 'Vola', 'Originale', 'Custom'),
+            'FR': ('CS02', 'Vol', 'Original', 'Perso'),
+            'ES': ('MO02', 'Vuelo', 'Original', 'A medida'),
+            'DE': ('VM02', 'Fliegen', 'Original', 'Eigene'),
+        }
+        for locale, (disc, fly, original, custom) in labels.items():
+            with self.subTest(locale=locale):
+                words = prepare.reference_docs.load_player_documents(locale, combined=True, version='1.3.7')
+                self.assertRegex(words['d:news:1'], rf'{disc}.*?\b{fly}\b.*?\b{original}\b.*?\b{custom}\b')
+                previous = prepare.reference_docs.load_player_documents(locale, combined=True, version='1.3.6')
+                self.assertNotIn(disc, previous['d:news:1'])
+        guide = str(guides.game_text('1.3.7'))
+        self.assertRegex(guide, r'HM02.*?\bFly\b.*?\bOriginal\b.*?\bCustom\b')
+
+    def test_137_ev_courses_and_level_only_courses(self):
+        terms = {'EN': ('EV course', 'level-only'), 'IT': ('corso EV', 'solo il livello'),
+                 'FR': ('entraînement aux EV', 'niveaux'), 'ES': ('curso de EV', 'nivel'),
+                 'DE': ('FP-Kurs', 'Level')}
+        for locale, details in terms.items():
+            with self.subTest(locale=locale):
+                words = prepare.reference_docs.load_player_documents(locale, combined=True, version='1.3.7')
+                for term in details:
+                    self.assertIn(term, words['d:news:15'])
+        guide = str(guides.game_text('1.3.7'))
+        self.assertIn('EV course', guide)
+        self.assertIn('level-only', guide)
 
     def test_137_tm07_retry_at_the_bag_limit(self):
         terms = {

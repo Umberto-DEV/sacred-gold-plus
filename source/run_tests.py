@@ -246,7 +246,11 @@ SUITE += [
     ("1.3.3 U-turn readback contracts", SOURCE, ["-m", "unittest", "sgp131.test_uturn_133"], SOURCE_ENV),
     ("1.3.3 five-target readback admission", SOURCE, ["-m", "unittest", "verifiche.test_readback_133"], SOURCE_ENV),
     ("1.3.3 onboarding version and readback", SOURCE, ["-m", "unittest", "sgp131.test_onboarding_version", "verifiche.test_readback_onboarding"], SOURCE_ENV),
-    ("1.3.7 Route 47, reusable TMs and version labels", SOURCE, ["-m", "unittest", "sgp131.test_release_137"], SOURCE_ENV),
+    ("1.3.7 Route 47, optional game rules and version labels", SOURCE,
+     ["-m", "unittest", "sgp131.test_release_137", "sgp131.rules137.test_rules_profile",
+      "sgp131.rules137.test_reservation", "sgp131.rules137.test_scene", "sgp131.rules137.menu.test_rules_menu",
+      "sgp131.rules137.regole.test_gameplay", "sgp131.rules137.settings.test_render",
+      "sgp131.rules137.settings.test_settings"], SOURCE_ENV),
     ("Field movement and graphics", SOURCE, ["-m", "unittest", "sgp131.test_field_step",
                                               "sgp131.test_map_index", "sgp131.test_map_name",
                                               "sgp131.test_field_timing", "sgp131.test_field_atmosphere",
@@ -332,7 +336,7 @@ SUITE += [
     ("1.3.1 gift script fixes", SOURCE, ["-m", "unittest", "sgp131.test_gifts_scripts"], SOURCE_ENV),
 ]
 SUITE_CLASSE_B += [
-    ("1.3.7 reusable TMs on 1.3.6 games", SOURCE, ["-m", "unittest", "sgp131.test_reusable_tm"], SOURCE_ENV),
+    ("1.3.6 and 1.3.7 TM teaching", SOURCE, ["-m", "unittest", "sgp131.test_reusable_tm"], SOURCE_ENV),
     ("1.3.1 immutable V4 baseline", SOURCE, ["-m", "unittest", "sgp131.test_baseline_rom"]),
     ("1.3.1 Azurill gender ROM reproducer", SOURCE, ["-m", "unittest", "sgp131.test_azurill_gender_rom"], SOURCE_ENV),
     ("1.3.1 GB Sounds evolution component reproducer", SOURCE, ["-m", "unittest", "sgp131.test_gb_sounds_evolution_rom"], SOURCE_ENV),
@@ -709,7 +713,7 @@ def main() -> int:
     print("  Class B: %d legacy collected, %d methods executed, %d skip events — %s"
           % (totale_b, metodi_b, saltati_b, "pass" if classe_b_ok else "FAIL"))
     print("  Class B inputs use SGP_ROM_DIR and suite-specific paths. "
-          "Set SGP_TM_136_ROM_DIR for the reusable TM tests.")
+          "Set SGP_TM_136_ROM_DIR and SGP_TM_137_ROM_DIR for the TM tests.")
 
     # ONE verdict, printed after everything, and it counts Class B too. The
     # Class A line above used to be the last word and was printed BEFORE the

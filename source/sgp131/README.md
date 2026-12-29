@@ -1,8 +1,9 @@
 # Build and verify the 1.3 composition line
 
 For 1.3.7 use [release_137.py](release_137.py) on the five 1.3.6 games.
-[Reusable TMs](reusable_tm.py) change the party menu's consumption
-branch. The Route 47 script checks the measured bridge height and the
+[Optional game rules](rules137/) share one profile between New Game and
+Options. The TM hook changes only the final Bag withdrawal after successful
+teaching. The original code handles other withdrawals. The Route 47 script checks the measured bridge height and the
 two Grunts' shared visibility flag before starting Mira's battle.
 See the [build commands](../docs/update-workflow.md#build-and-stage-137)
 and [test coverage](../docs/validation/candidate-1.3.7.md).

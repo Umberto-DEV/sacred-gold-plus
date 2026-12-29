@@ -167,20 +167,28 @@ python -m distribution.updater_history 1.3.7 \
   --usa "$USA" --previous-package "$ZIP136" --output "$PREVIOUS"
 python -m sgp131.release_137 build "$PREVIOUS" "$CANDIDATE" --charmap "$CHARMAP"
 python -m sgp131.release_137 verify "$PREVIOUS" "$CANDIDATE" --charmap "$CHARMAP"
-export SGP_TM_136_ROM_DIR="$PREVIOUS"
+export SGP_TM_136_ROM_DIR="$PREVIOUS" SGP_TM_137_ROM_DIR="$CANDIDATE"
 python -m unittest sgp131.test_release_137 sgp131.test_reusable_tm
+python -m unittest discover -s source/sgp131/rules137 -t source
 ```
 
 The [builder](../sgp131/release_137.py) verifies the five inputs first.
 It changes the title, Continue screen, Plus settings label and its checksum,
-then verifies the entire TM teaching routine and the adjacent literal.
+then installs [the game rules](../sgp131/rules137/). It verifies
+the Thumb call at the end of TM teaching and checks the surrounding
+code against the complete original routine. Validate the settings scene
+and its callbacks, the expanded menus and all five language banks.
+The two rule editors share variables `0x415C` and `0x415D`. Zero keeps
+the 1.3.6 behavior. Never initialize these variables while loading an
+existing save. An unrecognized value must survive unrelated edits.
 It also checks the Route 47 encounter and dialogue in script member 260
 before and after the edit. Keep the 1.3.1 builder unchanged when reproducing
 older versions. The [encounter tests](validation/candidate-1.3.7.md#route-47)
 cover the bridge height, the two Grunts and Alakazam's interaction.
 The [new game manifest](../distribution/game-1.3.7.json) pins all five outputs.
-Use absolute paths when running the full suite. Without
-`SGP_TM_136_ROM_DIR`, five ARM tests that require the 1.3.6 images skip.
+Use absolute paths. Without `SGP_TM_136_ROM_DIR`, five ARM tests skip.
+Without `SGP_TM_137_ROM_DIR`, the installed-image test skips. Require
+both sets for release checks.
 
 For staging, keep all 51 previous sources and add the five published
 1.3.6 games. The 280 routes include five primary patches from the USA

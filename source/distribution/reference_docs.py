@@ -146,6 +146,8 @@ def load_player_documents(locale, *, combined=False, version="1.3.2"):
         elif version == '1.3.7':
             intro, warning = _NEWS_137[locale]
             words['d:news:1'] = intro + '\n' + warning
+            words['d:news:8'] = _OPTIONS_137[locale]
+            words['d:news:15'] += '\n' + _TRAINING_137[locale]
             words['d:label:cheats_note'] = warning
             words['d:news:33'] = words['d:install:9']
             words['d:walk:firstplay'] += '\n' + warning
@@ -158,7 +160,18 @@ def load_player_documents(locale, *, combined=False, version="1.3.2"):
 # Keep the original translations intact for reproducing older packages.
 _NEWS_137 = {
     'EN': (
-        'In 1.3.7, teaching a move leaves the TM in your Bag. Use it again on any compatible Pokémon.\n'
+        'In 1.3.7, you can change two sets of rules independently in Options. Starting a new game? '
+        'Press X after Professor Oak’s introduction. After editing, select Confirm in the Rules list, '
+        'press A, then press A again on the main setup screen. B in the list discards your changes.\n'
+        'Under EVs and IVs, Default keeps the usual rules. Choose Custom to set all six IVs to 31 for '
+        'your starter before you receive it, for future regular catches, or for both. Other gifts, Eggs, '
+        'trades and Pokémon you already own keep their IVs. You can turn off '
+        'EV gains and keep your current EVs. For opposing story Trainers, you can select perfect IVs, '
+        'zero EVs or both.\n'
+        'Under TMs and HMs, Original uses up one TM when you teach a move. With Custom you keep the TM '
+        'and can call a helper without teaching HM moves. You need the HM, the Badge and a valid location. '
+        'Select HM02 in the Bag and choose Fly. Before switching back to Original, check that your party '
+        'knows the moves you need for the return trip. If you get stuck, switch back to Custom.\n'
         'If you have 99 copies of TM07 in Mahogany Town, give one to a Pokémon to hold, then talk to Pryce again.\n'
         'Did you save on Route 47 just below Mira before fighting the two Team Rocket Grunts? '
         'If they’re still there after updating, take one step right, then one left.\n'
@@ -167,7 +180,21 @@ _NEWS_137 = {
         'Check the full SHA-256 of your ROM before using cheats. In melonDS Android, a global XML import replaces '
         'all imported catalogs and turns off their cheats, including those for other games.'),
     'IT': (
-        'Nella 1.3.7 la MT resta nella Borsa dopo l’uso. Puoi riutilizzarla con altri Pokémon compatibili.\n'
+        'Nella 1.3.7 puoi modificare separatamente le due regole in Opzioni. Se inizi una partita, '
+        'premi X dopo l’introduzione del Prof. Oak. Dopo le modifiche, scegli Conferma nell’elenco '
+        'Regole, premi A e poi di nuovo A nella schermata iniziale delle impostazioni. Con B '
+        'nell’elenco annulli tutte le modifiche alle regole.\n'
+        'In EV e IV, Predefinito mantiene le regole abituali. Con Custom puoi impostare tutti e sei '
+        'gli IV a 31. Scegli Starter prima di riceverlo, Catture per le prossime catture ordinarie '
+        'o Entrambi per attivare tutte e due le opzioni. Gli IV dei Pokémon che hai già, degli altri '
+        'regali, delle Uova e dei Pokémon ricevuti in scambio restano invariati. '
+        'Puoi bloccare i guadagni di EV senza perdere quelli già ottenuti. Per gli Allenatori avversari '
+        'della storia puoi scegliere IV perfetti, EV a zero o entrambe le opzioni.\n'
+        'In MT e MN, Originale consuma una MT quando insegni la mossa. Con Custom la MT resta nella Borsa '
+        'e puoi chiamare un aiutante senza insegnare le mosse delle MN. Servono la MN, la medaglia e un '
+        'luogo adatto. Seleziona la MN02 nella Borsa e scegli Vola. Prima di tornare a Originale, '
+        'controlla che la squadra conosca le mosse necessarie per il rientro. Se resti bloccato, '
+        'riattiva Custom.\n'
         'A Mogania, se hai 99 copie di MT07, scegli DAI per affidarne una a un Pokémon. Poi riparla con Alfredo.\n'
         'Hai salvato sul Percorso 47 subito sotto Matilde prima della lotta con le due Reclute Rocket? '
         'Se dopo l’aggiornamento sono ancora lì, fai un passo a destra e uno a sinistra.\n'
@@ -176,8 +203,22 @@ _NEWS_137 = {
         'Prima di usare i trucchi controlla lo SHA-256 completo della ROM. In melonDS Android l’importazione globale '
         'di un file XML sostituisce tutti i cataloghi importati e ne disattiva i trucchi, anche per gli altri giochi.'),
     'FR': (
-        'Dans la version 1.3.7, quand vous enseignez une capacité à un Pokémon, la CT reste dans le Sac. '
-        'Vous pouvez la réutiliser sur un autre Pokémon compatible.\n'
+        'Dans la version 1.3.7, les Options proposent deux réglages indépendants. En début de partie, '
+        'appuyez sur X après la présentation du Prof. Chen. Une fois vos réglages terminés, choisissez '
+        'Confirmer dans la liste des règles, appuyez sur A, puis de nouveau sur A à l’écran initial '
+        'des réglages. Dans la liste, B annule toutes vos modifications.\n'
+        'Dans EV et IV, le mode Par défaut conserve les règles habituelles. Le mode Perso permet de '
+        'fixer les six IV à 31 pour le starter avant de le recevoir, pour les prochaines captures '
+        'ordinaires ou pour les deux. Les autres Pokémon offerts, les Œufs, les Pokémon reçus par '
+        'échange et ceux que vous possédez déjà gardent leurs IV. Vous pouvez bloquer les gains d’EV '
+        'sans perdre les EV acquis. '
+        'Pour les Dresseurs adverses du scénario, vous pouvez choisir des IV parfaits, des EV à zéro '
+        'ou les deux.\n'
+        'Dans CT et CS, le mode Original consomme une CT quand vous enseignez une capacité. En mode '
+        'Perso, vous gardez la CT et pouvez faire appel à un Pokémon sans enseigner les capacités des '
+        'CS. Il faut la CS, le Badge et un lieu adapté. Dans le Sac, sélectionnez la CS02 et choisissez '
+        'Vol. Avant de repasser en mode Original, vérifiez que votre équipe connaît les capacités '
+        'nécessaires pour revenir sur vos pas. En cas de blocage, réactivez le mode Perso.\n'
         'À Acajou, si vous avez 99 exemplaires de la CT07, donnez-en un à un Pokémon, puis reparlez à Frédo.\n'
         'Vous avez sauvegardé sur la Route 47 juste sous Mira avant le combat contre les deux Sbires Rocket ? '
         'S’ils sont encore là après la mise à jour, faites un pas à droite, puis un à gauche.\n'
@@ -186,8 +227,21 @@ _NEWS_137 = {
         'Vérifiez le SHA-256 complet de la ROM avant d’utiliser des codes. Dans melonDS Android, un import global '
         'au format XML remplace tous les catalogues importés et désactive leurs codes, y compris ceux des autres jeux.'),
     'ES': (
-        'En la versión 1.3.7, la MT se queda en la Bolsa después de enseñar un movimiento. '
-        'Puedes volver a usarla con otro Pokémon compatible.\n'
+        'En la versión 1.3.7 puedes cambiar dos ajustes independientes en Opciones. Si empiezas una '
+        'partida, pulsa X tras la presentación del Prof. Oak. Cuando termines, elige Confirmar en la '
+        'lista de reglas, pulsa A y vuelve a pulsar A en la pantalla inicial de ajustes. Si pulsas B '
+        'en la lista, se descartan todos los cambios.\n'
+        'En EV e IV, Por defecto mantiene las reglas habituales. Con el modo A medida puedes fijar los '
+        'seis IV en 31 para tu Pokémon inicial antes de recibirlo, para las próximas capturas normales '
+        'o para ambos. Los demás Pokémon de regalo, los Huevos, los Pokémon recibidos en intercambios '
+        'y los que ya tienes conservan sus IV. Puedes dejar de ganar EV sin perder los que ya tienes. '
+        'Para los Entrenadores '
+        'rivales de la historia puedes elegir IV perfectos, EV a cero o ambas opciones.\n'
+        'En MT y MO, Original gasta una MT al enseñar el movimiento. Con el modo A medida conservas la MT '
+        'y puedes pedir ayuda a un Pokémon sin enseñar los movimientos de las MO. Necesitas la MO, la '
+        'medalla y un lugar adecuado. En la Mochila, selecciona la MO02 y elige Vuelo. Antes de volver '
+        'al modo Original, comprueba que tu equipo conoce los movimientos necesarios para regresar. '
+        'Si no puedes volver, activa de nuevo el modo A medida.\n'
         'En Pueblo Caoba, si tienes 99 copias de la MT07, dale una a un Pokémon y vuelve a hablar con Fredo.\n'
         '¿Guardaste en la Ruta 47 justo debajo de Maiza antes de luchar contra los dos Reclutas del Team Rocket? '
         'Si siguen ahí tras actualizar, da un paso a la derecha y otro a la izquierda.\n'
@@ -196,9 +250,23 @@ _NEWS_137 = {
         'Comprueba el SHA-256 completo de la ROM antes de usar trucos. En melonDS Android, la importación global '
         'de un archivo XML sustituye todos los catálogos importados y desactiva sus trucos, incluidos los de otros juegos.'),
     'DE': (
-        'In Version 1.3.7 bleibt die TM im Beutel, wenn du einem Pokémon eine Attacke beibringst. '
-        'Du kannst sie für weitere geeignete Pokémon verwenden.\n'
-        'Wenn du in Mahagonia City schon 99 Exemplare der TM07 hast, gib einem Pokémon eines zum Tragen '
+        'In Version 1.3.7 kannst du in den Optionen zwei Regeln unabhängig voneinander ändern. Drücke '
+        'bei einem neuen Spiel nach Prof. Eichs Einführung X. Wähle nach dem Bearbeiten in der '
+        'Regelliste „Bestätigen“ und drücke A. Drücke auf der ersten Einstellungsseite erneut A. '
+        'Mit B verwirfst du in der Liste alle Änderungen.\n'
+        'Bei „FP und DV“ gelten mit „Standard“ die gewohnten Regeln. Mit „Eigene“ kannst du alle sechs '
+        'DV auf 31 setzen. Das gilt wahlweise für deinen Starter, für künftige reguläre Fänge oder für '
+        'beides. Stell die Regel für den Starter ein, bevor du ihn erhältst. Andere Geschenke, Eier, '
+        'ertauschte Pokémon und Pokémon, die du schon hast, behalten ihre DV. Schaltest du den '
+        'FP-Gewinn aus, bleiben bisherige FP erhalten. '
+        'Für gegnerische Trainer im Spielverlauf kannst du perfekte DV, null FP oder beides wählen.\n'
+        'Bei „TM und VM“ verbrauchst du mit „Original“ eine TM, wenn du einem Pokémon eine Attacke '
+        'beibringst. Mit „Eigene“ behältst du die TM. Du kannst ein Pokémon zu Hilfe rufen, auch wenn '
+        'kein Teammitglied die VM-Attacke beherrscht. Du brauchst die VM, den Orden und einen passenden '
+        'Ort. Wähle im Beutel bei VM02 '
+        '„Fliegen“. Prüfe vor dem Wechsel zu „Original“, ob dein Team die Attacken für den Rückweg '
+        'beherrscht. Kommst du nicht mehr zurück, wähle wieder „Eigene“.\n'
+        'Wenn du in Mahagonia City schon 99 Exemplare der TM07 hast, gib einem Pokémon eine davon zum Tragen '
         'und sprich erneut mit Norbert.\n'
         'Hast du auf Route 47 direkt unter Orisa vor dem Kampf gegen die beiden Rocket-Rüpel gespeichert? '
         'Sind sie nach dem Update noch da, geh einen Schritt nach rechts und einen nach links.\n'
@@ -206,6 +274,58 @@ _NEWS_137 = {
         'der Begegnung nur einen davon. Lass Codes für Schillernde Pokémon, Geschlecht und PID ausgeschaltet.',
         'Prüfe vor dem Einsatz von Cheats den vollständigen SHA-256-Wert der ROM. In melonDS Android ersetzt der '
         'globale XML-Import alle importierten Kataloge und deaktiviert deren Cheats, auch für andere Spiele.'),
+}
+
+
+_OPTIONS_137 = {
+    'EN': (
+        'In Options, Y shows help. Press A to open a rule. Use Up or Down to select a row and Left or '
+        'Right to change it. A accepts your edits and B cancels them. Back on the main Options screen, '
+        'press X, then Left to select Apply. Press A and save your game.'),
+    'IT': (
+        'In Opzioni, Y mostra la guida. Premi A per aprire una regola. Scegli la riga con Su o Giù e '
+        'cambia il valore con Sinistra o Destra. Con A confermi le modifiche, con B le annulli. '
+        'Torna alla schermata principale di Opzioni, premi X e poi Sinistra per scegliere Applica. '
+        'Premi A e salva la partita.'),
+    'FR': (
+        'Dans les Options, Y affiche l’aide. Appuyez sur A pour ouvrir une règle. Choisissez une ligne '
+        'avec Haut ou Bas et modifiez-la avec Gauche ou Droite. A valide vos choix et B les annule. '
+        'De retour à l’écran principal des Options, appuyez sur X, puis sur Gauche pour sélectionner '
+        'Appliquer. Validez avec A et sauvegardez votre partie.'),
+    'ES': (
+        'En Opciones, Y muestra la ayuda. Pulsa A para abrir una regla. Elige la fila con Arriba o '
+        'Abajo y cambia el valor con Izquierda o Derecha. A acepta los cambios y B los cancela. '
+        'En la pantalla principal de Opciones, pulsa X y luego Izquierda para elegir Aplicar. '
+        'Pulsa A y guarda la partida.'),
+    'DE': (
+        'In den Optionen zeigt Y die Hilfe an. Öffne eine Regel mit A. Wähle mit Oben oder Unten '
+        'eine Zeile und ändere den Wert mit Links oder Rechts. Mit A bestätigst du die Änderungen, '
+        'mit B verwirfst du sie. Drücke auf der Hauptseite der Optionen X und dann Links, um '
+        '„Übernehmen“ auszuwählen. Bestätige mit A und speichere das Spiel.'),
+}
+
+
+_TRAINING_137 = {
+    'EN': (
+        'Before turning off EV gains, pick up any Pokémon enrolled in an EV course, even if the course '
+        'has finished. Cancel any pending request to raise EVs. You can still lower EVs and continue '
+        'level-only courses.'),
+    'IT': (
+        'Prima di disattivare i guadagni di EV, ritira i Pokémon iscritti a un corso EV, anche se il '
+        'corso è finito. Annulla eventuali richieste di aumento degli EV in attesa di conferma. Puoi '
+        'ancora ridurre gli EV e proseguire i corsi che aumentano solo il livello.'),
+    'FR': (
+        'Avant de désactiver les gains d’EV, reprenez les Pokémon inscrits à un entraînement aux EV, '
+        'même terminé. Annulez toute demande d’augmentation d’EV en attente. Vous pouvez toujours '
+        'réduire les EV et poursuivre les cours qui ne font gagner que des niveaux.'),
+    'ES': (
+        'Antes de desactivar la ganancia de EV, recoge a los Pokémon inscritos en un curso de EV, '
+        'aunque ya haya terminado. Cancela cualquier aumento de EV pendiente de confirmación. Puedes '
+        'seguir reduciendo los EV y continuar los cursos que solo sirven para subir de nivel.'),
+    'DE': (
+        'Hol alle Pokémon aus dem FP-Kurs ab, bevor du den FP-Gewinn ausschaltest. Das gilt auch '
+        'nach Kursende. Brich ausstehende FP-Erhöhungen ab. Du kannst FP weiterhin senken. Kurse, '
+        'die nur das Level erhöhen, laufen weiter.'),
 }
 
 

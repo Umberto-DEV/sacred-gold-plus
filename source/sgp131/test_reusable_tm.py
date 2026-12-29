@@ -1,8 +1,10 @@
-"""Compare the released party menu and the TM edit on five private 1.3.6 inputs.
+"""Exercise the original party menu, the one-byte reference edit and the installed rules.
 
 Set SGP_TM_136_ROM_DIR to a directory with the five published 1.3.6
 games named EN.nds, IT.nds, FR.nds, ES.nds and DE.nds. Each input must
-match the published contract before the ARM tests can run.
+match the published contract before the ARM tests can run. Set
+SGP_TM_137_ROM_DIR separately to exercise both modes on the compiled games.
+The reference branch edit alone does not represent the optional 1.3.7 hook.
 
 The ARM9 and Bag overlay run against synthetic, unlocked party records. NARC
 reads use the matching cartridge members. Text output and heap services are
@@ -24,6 +26,7 @@ from unicorn.arm_const import (UC_ARM_REG_LR, UC_ARM_REG_PC, UC_ARM_REG_R0,
 from . import menu_patch, release_134, reusable_tm, ui_verify
 
 INPUTS = os.environ.get('SGP_TM_136_ROM_DIR')
+TARGETS = os.environ.get('SGP_TM_137_ROM_DIR')
 REGS = UC_ARM_REG_R0, UC_ARM_REG_R1, UC_ARM_REG_R2, UC_ARM_REG_R3
 PARTY, MENU, ARGS, FIELD = 0x02280000, 0x02281000, 0x02282000, 0x02283000
 BAG, FRESH, DISK, RECORD = 0x02284000, 0x02285000, 0x02286000, 0x02287000
@@ -159,8 +162,7 @@ class Bench:
         self.put(ARGS + 4, 'I', self.bag)
 
 
-@unittest.skipUnless(INPUTS, 'Set SGP_TM_136_ROM_DIR to the five published 1.3.6 games')
-class ReusableTMTests(unittest.TestCase):
+class TeachingChecks:
     def check_stack(self, b, item, expected):
         self.assertEqual(b.quantity(item), expected)
         self.assertEqual(b.displayed(), [(0, expected, 3)] if item < HM01 and expected else [])
@@ -275,6 +277,9 @@ class ReusableTMTests(unittest.TestCase):
         self.check_party_menu(b, reusable)
         self.check_all_discs(b, reusable)
 
+
+@unittest.skipUnless(INPUTS, 'Set SGP_TM_136_ROM_DIR to the five published 1.3.6 games')
+class ReusableTMTests(TeachingChecks, unittest.TestCase):
     def compare(self, language):
         raw = (Path(INPUTS) / f'{language}.nds').read_bytes()
         release_134._authenticate(raw, language, '1.3.6')
@@ -312,6 +317,99 @@ class ReusableTMTests(unittest.TestCase):
 
     def test_spanish(self):
         self.compare('ES')
+
+
+@unittest.skipUnless(TARGETS, 'Set SGP_TM_137_ROM_DIR to the five built 1.3.7 games')
+class InstalledRulesTests(TeachingChecks, unittest.TestCase):
+    def disc_matrix(self, b, keep):
+        # The final teaching call runs after the user picks a valid disc.
+        # With no copy, check the Bag lookup only. Do not inject a fake selection.
+        for item in range(TM01, HM08 + 1):
+            is_tm = item < HM01
+            b.seed(HM01 if item == HM08 else HM08, 1)
+            if item == HM08:
+                b.put(BAG + 325*4, 'HH', 0, 0)
+            self.assertEqual(b.quantity(item), 0)
+            for stock in (1, 2, 98, 99):
+                with self.subTest(disc=item, stock=stock, custom=keep):
+                    b.seed(item, stock)
+                    self.assertEqual(b.quantity(item), stock)
+                    self.assertEqual(b.displayed(), [(0, stock, 3)] if is_tm else [])
+                    mon = b.mon(0, 4, [10])
+                    move = b.choose(0, item)
+                    b.call(LEARN, MENU, mon, 0)
+                    self.check_learned(b, mon, 0, move)
+                    consume = is_tm and not keep
+                    self.assertEqual(b.take, [(BAG, item, 1, 12)] if consume else [])
+                    count = stock - int(consume)
+                    self.assertEqual(b.quantity(item), count)
+                    self.assertEqual(b.displayed(), [(0, count, 3)] if is_tm and count else [])
+
+        # Synthetic sparse pocket. A real collection has only 100 distinct discs.
+        # Test the final addressable slot and guard both neighbouring pockets.
+        for item in (TM01, HM01-1, HM01, HM08):
+            b.seed(item, 99)
+            b.put(BAG + 324*4, 'HHHH', 0, 0, 0, 0)
+            b.put(BAG + 425*4, 'HH', item, 99)
+            before = b.read(BAG, 2380)
+            self.assertEqual(b.quantity(item), 99)
+            mon = b.mon(0, 4, [10])
+            move = b.choose(0, item)
+            b.call(LEARN, MENU, mon, 0)
+            self.check_learned(b, mon, 0, move)
+            self.assertEqual(b.quantity(item), 99 if keep or item >= HM01 else 98)
+            after = b.read(BAG, 2380)
+            self.assertEqual(before[:324*4], after[:324*4])
+            self.assertEqual(before[426*4:], after[426*4:])
+            if keep or item >= HM01:
+                self.assertEqual(before, after)
+
+    def compare(self, language):
+        from . import release_137
+        raw = (Path(TARGETS) / f'{language}.nds').read_bytes()
+        release_134._authenticate(raw, language, '1.3.7')
+        image = ui_verify.Image(raw)
+        release_137.check_tm(image)
+        b = Bench(image)
+        save = 0x02290000
+        # The real game reads the active array-4 pointer and the profile from SaveData.
+        b.put(0x021D2228, 'I', save)
+        b.put(save + 0x2305C, 'I', 0xDE4)
+        for word, keep in ((0, False), (0x32564720, True), (0x3256475F, False), (0x3256477F, True)):
+            with self.subTest(word=hex(word)):
+                b.put(save + 0x10AC, 'I', word)
+                self.check_party_menu(b, keep)
+                self.check_all_discs(b, keep)
+                self.assertEqual(b.read(save + 0x10AC, 4), struct.pack('<I', word))
+                if word in (0, 0x32564720):
+                    self.disc_matrix(b, keep)
+
+        for word in (0x31564720, 0x32564700, 0x325647A0, 0xFFFFFFFF):
+            with self.subTest(unknown=hex(word)):
+                b.put(save + 0x10AC, 'I', word)
+                b.seed(TM01, 2)
+                mon = b.mon(0, 4, [10])
+                move = b.choose(0, TM01)
+                b.call(USE, MENU)
+                self.check_learned(b, mon, 1, move)
+                self.check_stack(b, TM01, 1)
+                self.assertEqual(b.take, [(BAG, TM01, 1, 12)])
+                self.assertEqual(b.read(save + 0x10AC, 4), struct.pack('<I', word))
+
+        # Change only the selected rule. Returning to Custom must never restore a spent copy.
+        b.seed(TM01, 2)
+        for index, (word, expected) in enumerate(((0x32564720, 2), (0, 1), (0x32564720, 1))):
+            b.put(save + 0x10AC, 'I', word)
+            mon = b.mon(index, 4, [10])
+            move = b.choose(index, TM01)
+            b.call(USE, MENU)
+            self.check_learned(b, mon, 1, move)
+            self.check_stack(b, TM01, expected)
+
+    def test_all_installed_editions(self):
+        for language in release_134.LANGUAGES:
+            with self.subTest(language=language):
+                self.compare(language)
 
 
 if __name__ == '__main__':

@@ -12,8 +12,8 @@ from zlib import crc32
 from ndspy import codeCompression, fnt
 from ndspy.narc import NARC
 from distribution.release_series import R1
-from sgp12.rom import sha
-from . import guide_content, onboarding_version as bank, release_134, reusable_tm, ui_verify, update
+from sgp12.rom import bl_thumb, sha
+from . import guide_content, menu_patch, onboarding_version as bank, release_134, reusable_tm, ui_verify, update
 from .test_ui_resource import manual_resource
 from . import release_137 as release
 
@@ -25,8 +25,21 @@ NEW = bytes.fromhex('40012201ae012401ae012801ffff')
 LANGUAGES = ('EN', 'IT', 'FR', 'ES', 'DE')
 LEARN = 0x8654C
 SITE = 0x865A6
-BEFORE = bytes(90) + b'\x07\xd1' + bytes(44)
-AFTER = bytes(90) + b'\x07\xe0' + bytes(44)
+TM_CALL = 0x020825B4
+TM_OFFSET = TM_CALL - 0x0208254C
+TM_STUB = 0x023C8F6C
+PREFIX = bytes(90) + b'\x07\xd1' + bytes(12)
+BEFORE = PREFIX + bl_thumb(TM_CALL, 0x02078434) + bytes(28)
+AFTER = PREFIX + bl_thumb(TM_CALL, TM_STUB) + bytes(28)
+
+
+def fake_rules(raw, language, common, *, charmap):
+    """Only simulate the local call. The native package owns remaining edits."""
+    if charmap.read_bytes() != b'font' or language not in LANGUAGES or len(common) != 8:
+        raise ValueError('wrong rules handoff')
+    rows = list(common) + [('rules-tm-call', LEARN+TM_OFFSET, bl_thumb(TM_CALL, TM_STUB))]
+    return menu_patch.apply(raw, menu_patch.ordered(raw, rows))
+
 
 
 def route_47(y, *, guard_rockets=False):
@@ -146,7 +159,7 @@ def fixture(*, all_languages=False, raw=None, version='1.3.7'):
                 patch.object(guide_content, 'CHARMAP_SHA256', sha(b'font')), \
                 patch.object(update, 'PAYLOAD', sha(CODE)), \
                 patch.object(reusable_tm, 'PREIMAGE', sha(BEFORE)), \
-                patch.object(release, 'TM_POSTIMAGE', sha(AFTER)), \
+                patch.object(release, '_install_rules', side_effect=fake_rules), \
                 patch.object(release, 'MIRA_PREIMAGE', sha(ROUTE_BEFORE)), \
                 patch.object(release, 'MIRA_POSTIMAGE', sha(ROUTE_AFTER)), \
                 patch.object(release, 'VERSION', version):
@@ -161,53 +174,62 @@ class CompositionTests(unittest.TestCase):
     def test_authenticate_before_any_edits(self):
         for language, reason in [('IT', '1.3.6 ROM identity'), ('XX', 'language')]:
             with self.subTest(language=language), self.assertRaisesRegex(ValueError, reason):
-                release.compose(b'', language)
-        with fixture(raw=self.raw):
+                release.compose(b'', language, charmap=Path('unused'))
+        with fixture(raw=self.raw) as root:
             for wrong in (self.raw[:-1], self.raw[:-1]+b'X'):
                 with self.assertRaisesRegex(ValueError, 'ROM identity'):
-                    release.compose(wrong, 'IT')
+                    release.compose(wrong, 'IT', charmap=root/'charmap')
 
     def test_unadmitted_successor_fails_closed(self):
         for version in (None, '1.3.8'):
-            with fixture(raw=self.raw, version=version), \
+            with fixture(raw=self.raw, version=version) as root, \
                     self.assertRaisesRegex(ValueError, 'admitted'):
-                release.compose(self.raw, 'IT')
+                release.compose(self.raw, 'IT', charmap=root/'charmap')
 
     def test_release_tracks_the_direct_successor_of_136(self):
-        with fixture(raw=self.raw, version=release.VERSION):
+        with fixture(raw=self.raw, version=release.VERSION) as root:
             if ('1.3.6', '1.3.7') in zip(R1, R1[1:]):
-                result = release.compose(self.raw, 'IT')
+                result = release.compose(self.raw, 'IT', charmap=root/'charmap')
                 self.assertEqual(result[LEARN:LEARN+136], AFTER)
             else:
                 with self.assertRaisesRegex(ValueError, 'admitted'):
-                    release.compose(self.raw, 'IT')
+                    release.compose(self.raw, 'IT', charmap=root/'charmap')
 
     def test_check_full_routine_and_literal_even_with_matching_input_pin(self):
         for pos in (LEARN, SITE, SITE+1, LEARN+135, LEARN+136, LEARN+139):
             broken = bytearray(self.raw)
             broken[pos] ^= 1
-            with self.subTest(pos=pos), fixture(raw=broken), self.assertRaisesRegex(ValueError, 'preimage'):
-                release.compose(bytes(broken), 'IT')
+            with self.subTest(pos=pos), fixture(raw=broken) as root, self.assertRaisesRegex(ValueError, 'preimage'):
+                release.compose(bytes(broken), 'IT', charmap=root/'charmap')
 
-    def test_reject_label_only_or_wider_edit(self):
-        for rows in ([], [('reusable-tm', SITE, b'\x07\xd0')],
-                     [('reusable-tm', SITE-1, b'\0\x07\xe0')],
-                     [('reusable-tm', SITE, b'\x07\xe0'), ('extra', 0x3300, b'A')]):
-            with fixture(raw=self.raw), patch.object(reusable_tm, 'edits', return_value=rows), \
-                    self.assertRaisesRegex(ValueError, 'TM edit'):
-                release.compose(self.raw, 'IT')
+    def test_preserve_high_flag_dispatch_and_native_region(self):
+        from sgp13 import event_flags as hf
+        before=ui_verify.Image(self.raw)
+        for site in (hf.GETTER,hf.VAR_GET,hf.SET_VAR,hf.LOAD,hf.BASE,hf.BASE+hf.SIZE-1):
+            wrong=bytearray(self.raw)
+            wrong[before.offset(site,1)] ^= 1
+            with self.subTest(site=hex(site)), self.assertRaisesRegex(ValueError,'HF02'):
+                release.check_dispatch(before,ui_verify.Image(bytes(wrong)))
+
+    def test_require_the_conditional_call_and_preserve_the_hm_branch(self):
+        for pos, block in ((LEARN+TM_OFFSET, BEFORE[TM_OFFSET:TM_OFFSET+4]),
+                           (SITE,b'\x07\xe0'), (LEARN+TM_OFFSET,bl_thumb(TM_CALL,TM_STUB+2))):
+            def wrong(*args, **kw):
+                result = bytearray(fake_rules(*args, **kw))
+                result[pos:pos+len(block)] = block
+                return bytes(result)
+            with fixture(raw=self.raw) as root, patch.object(release, '_install_rules',side_effect=wrong), \
+                    self.assertRaisesRegex(ValueError, 'installed TM'):
+                release.compose(self.raw,'IT',charmap=root/'charmap')
 
     def test_installed_routine_is_read_independently(self):
-        with fixture(raw=self.raw):
-            result = release.compose(self.raw, 'IT')
+        with fixture(raw=self.raw) as root:
+            result = release.compose(self.raw, 'IT', charmap=root/'charmap')
             for pos in (LEARN, SITE, SITE+1, LEARN+135, LEARN+136, LEARN+139):
                 wrong = bytearray(result)
                 wrong[pos] ^= 1
                 with self.subTest(pos=pos), self.assertRaisesRegex(ValueError, 'installed TM'):
                     release.check_tm(ui_verify.Image(bytes(wrong)))
-        with fixture(raw=self.raw), patch.object(release, 'TM_POSTIMAGE', sha(BEFORE)), \
-                self.assertRaisesRegex(ValueError, 'installed TM'):
-            release.compose(self.raw, 'IT')
 
     def test_refuse_wrong_width_or_corrupt_predecessor(self):
         view = ui_verify.Image(self.raw)
@@ -223,11 +245,11 @@ class CompositionTests(unittest.TestCase):
                 release.labels(ui_verify.Image(bytes(data)), 'IT')
 
     def test_tm_three_labels_and_checksums(self):
-        with fixture(raw=self.raw):
-            result = release.compose(self.raw, 'IT')
+        with fixture(raw=self.raw) as root:
+            result = release.compose(self.raw, 'IT', charmap=root/'charmap')
         image = ui_verify.Image(result)
         self.assertEqual(image.arm(0x0208254C, 136), AFTER)
-        self.assertEqual(result[SITE:SITE+2], b'\x07\xe0')
+        self.assertEqual(result[SITE:SITE+2], b'\x07\xd1')
         self.assertEqual(image.arm(0x020825D4, 4), b'\x54\x06\0\0')
         self.assertEqual(self.raw[Y9:Y9+4128], result[Y9:Y9+4128])
         self.assertEqual(image.arm(0x023D7BA4, 4), struct.pack('<I', crc32(result[Y9:Y9+4128])))
@@ -247,8 +269,8 @@ class CompositionTests(unittest.TestCase):
         self.assertEqual(digit, ['#####', '....#', '...#.', '..#..', '.#...', '.#...', '.#...'])
 
     def test_only_the_bridge_reaches_the_rocket_check(self):
-        with fixture(raw=self.raw):
-            image = ui_verify.Image(release.compose(self.raw, 'IT'))
+        with fixture(raw=self.raw) as root:
+            image = ui_verify.Image(release.compose(self.raw, 'IT', charmap=root/'charmap'))
         event = NARC(image.file(161)).files[146]
         export, x, z, width, depth, _, gate, var = struct.unpack_from('<8H', event, 16)
         self.assertEqual((export, x, z, width, depth, gate, var), (7, 141, 397, 1, 1, 0, 0x61A0))
@@ -275,8 +297,8 @@ class CompositionTests(unittest.TestCase):
         self.assertEqual(script, ROUTE_AFTER)
 
     def test_no_battle_if_rockets_are_already_gone(self):
-        with fixture(raw=self.raw):
-            image = ui_verify.Image(release.compose(self.raw, 'IT'))
+        with fixture(raw=self.raw) as root:
+            image = ui_verify.Image(release.compose(self.raw, 'IT', charmap=root/'charmap'))
         script = NARC(image.file(141)).files[260]
         # A mismatched save can dispatch script 7 with 61A0 open and 3FE6 set.
         target = 0x8DF + struct.unpack_from('<i', script, 0x8DB)[0]
@@ -291,8 +313,8 @@ class CompositionTests(unittest.TestCase):
                 self.assertEqual(flags[flag] == cond, not rockets)
 
     def test_both_alakazam_paths_retain_their_commands_and_share_the_cry(self):
-        with fixture(raw=self.raw):
-            image = ui_verify.Image(release.compose(self.raw, 'IT'))
+        with fixture(raw=self.raw) as root:
+            image = ui_verify.Image(release.compose(self.raw, 'IT', charmap=root/'charmap'))
         new = NARC(image.file(141)).files[260]
         old = ROUTE_BEFORE
         self.assertEqual(new[0x368:0x375], old[0x368:0x375])
@@ -311,8 +333,8 @@ class CompositionTests(unittest.TestCase):
                            (cartridge(script=ROUTE_AFTER), 'Mira preimage'),
                            (cartridge(script=ROUTE_BEFORE[:-1]), 'Mira preimage'),
                            (cartridge(script=b'X'+ROUTE_BEFORE[1:]), 'Mira preimage')):
-            with self.subTest(error=error), fixture(raw=raw), self.assertRaisesRegex(ValueError, error):
-                release.compose(raw, 'IT')
+            with self.subTest(error=error), fixture(raw=raw) as root, self.assertRaisesRegex(ValueError, error):
+                release.compose(raw, 'IT', charmap=root/'charmap')
 
     def test_require_export_height_operand_and_branch_even_with_matching_pins(self):
         for pos in (24, 36, 0x36E, 0x375, 0x379, 0x37B, 0x7A8, 0x7AA, 0x7B0, 0x7BB,
@@ -320,9 +342,9 @@ class CompositionTests(unittest.TestCase):
             script = bytearray(ROUTE_BEFORE)
             script[pos] ^= 1
             raw = cartridge(script=bytes(script))
-            with self.subTest(pos=pos), fixture(raw=raw), patch.object(release, 'MIRA_PREIMAGE', sha(script)), \
+            with self.subTest(pos=pos), fixture(raw=raw) as root, patch.object(release, 'MIRA_PREIMAGE', sha(script)), \
                     self.assertRaisesRegex(ValueError, 'Mira guard'):
-                release.compose(raw, 'IT')
+                release.compose(raw, 'IT', charmap=root/'charmap')
 
     def test_reject_omitted_wider_extra_or_overlapping_mira_edits(self):
         image = ui_verify.Image(self.raw)
@@ -330,8 +352,8 @@ class CompositionTests(unittest.TestCase):
         names = ('alakazam-cry', 'mira-rockets', 'mira-height', 'mira-branch')
         route = [(name, base+start, ROUTE_AFTER[start:end])
                  for name, (start, end) in zip(names, ROUTE_SPANS, strict=True)]
-        with fixture(raw=self.raw):
-            others = release.labels(image, 'IT') + reusable_tm.edits(image)
+        with fixture(raw=self.raw) as root:
+            others = release.labels(image, 'IT')
             wrong = [route+[('extra', 0x3300, b'A')]]
             for i, (name, pos, data) in enumerate(route):
                 rest = route[:i] + route[i+1:]
@@ -345,13 +367,13 @@ class CompositionTests(unittest.TestCase):
                 release.edits(image, 'IT')
 
     def test_mira_postimage_is_checked_independently(self):
-        with fixture(raw=self.raw), patch.object(release, 'MIRA_POSTIMAGE', sha(route_47(10))), \
+        with fixture(raw=self.raw) as root, patch.object(release, 'MIRA_POSTIMAGE', sha(route_47(10))), \
                 self.assertRaisesRegex(ValueError, 'installed Mira'):
-            release.compose(self.raw, 'IT')
+            release.compose(self.raw, 'IT', charmap=root/'charmap')
 
-    def test_only_tm_and_mira_bytes_beyond_the_exact_label_sites_and_settings_crc(self):
-        with fixture(raw=self.raw):
-            result = bytearray(release.compose(self.raw, 'IT'))
+    def test_shared_edits_and_tm_call_with_synthetic_gameplay_backend(self):
+        with fixture(raw=self.raw) as root:
+            result = bytearray(release.compose(self.raw, 'IT', charmap=root/'charmap'))
         view = ui_verify.Image(self.raw)
         title = update.identity.container.membri(self.raw)[15][0] + 848
         text = view.offset(bank.ADDRESS, bank.SIZE)
@@ -360,8 +382,8 @@ class CompositionTests(unittest.TestCase):
         for offset, size in [(title, 384), (text+entry+34+10, 1),
                              (member+52400+10, 1), (view.offset(0x023D7BE8, 4), 4)]:
             result[offset:offset+size] = self.raw[offset:offset+size]
-        self.assertEqual(result[SITE+1], 0xE0)
-        result[SITE+1] = 0xD1
+        self.assertEqual(result[SITE+1], 0xD1)
+        result[LEARN+TM_OFFSET:LEARN+TM_OFFSET+4] = BEFORE[TM_OFFSET:TM_OFFSET+4]
         base = self.raw.index(ROUTE_BEFORE)
         self.assertEqual(sum(a != b for a, b in zip(ROUTE_BEFORE, ROUTE_AFTER, strict=True)), 14)
         for start, end in ROUTE_SPANS:
@@ -373,8 +395,8 @@ class CompositionTests(unittest.TestCase):
         image = ui_verify.Image(self.raw)
         wrong = bytearray(self.raw)
         wrong[image.offset(0x023D7C00+44, 4)] ^= 1
-        with fixture(raw=wrong), self.assertRaisesRegex(ValueError, 'guide descriptor'):
-            release.compose(bytes(wrong), 'IT')
+        with fixture(raw=wrong) as root, self.assertRaisesRegex(ValueError, 'guide descriptor'):
+            release.compose(bytes(wrong), 'IT', charmap=root/'charmap')
 
 
 def build(root, verify=False):

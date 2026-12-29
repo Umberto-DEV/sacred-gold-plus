@@ -2,18 +2,22 @@
 
 **Explore Johto and Kanto with new ways to train, hunt and manage your Pokémon.**
 
-**Release 1.3.7** · **English, Italian, French, Spanish and German** · [GPL-3.0-or-later](LICENSE) for this project's own tools and sources
+**Version 1.3.7** · **English, Italian, French, Spanish and German** · [GPL-3.0-or-later](LICENSE) for this project's own tools and sources
 
 An independent fan continuation of **Drayano's Sacred Gold** and **NefariousnessNo3436's Sacred Gold Plus** for Nintendo DS. Fairy typing, additional Fairy moves and the wider outdoor camera come from the original Plus project. This continuation adds native game tools, Italian/French/Spanish/German localization, adjustable settings and targeted repairs.
 
 This is a **patch** for your own HeartGold cartridge backup. No ROM, save, BIOS or emulator is included.
 
-[Version 1.3.7](CHANGELOG.md#137-unreleased) lets you use the same TM
-on more than one Pokémon. It also restores the first Team Rocket battle
+[Version 1.3.7](CHANGELOG.md#137-unreleased) lets you customize EVs and IVs
+independently of TMs and HMs. It also restores the first Team Rocket battle
 on Route 47. If you saved just below Mira with both Grunts in the way
 before that battle, step right and then left after updating.
 
 ## Download
+
+Use the [latest published release](https://github.com/Umberto-DEV/sacred-gold-plus/releases/latest)
+if you are reading a development copy. The links for 1.3.7 work once that
+version is published.
 
 [**Download Sacred Gold Plus 1.3.7 — all five languages**](https://github.com/Umberto-DEV/sacred-gold-plus/releases/download/1.3.7/Sacred-Gold-Plus-1.3.7.zip)
 
@@ -69,7 +73,9 @@ input identities and validation. README and technical source docs stay English.
 
 The current game includes:
 
-- **Reusable TMs.** Teaching a move leaves the TM in your Bag.
+- **Optional rules.** Press X after Professor Oak’s introduction or open Options during play. Both settings start with the usual rules. In Options, press A to edit a rule and A to accept it. Back on the main Options screen, press X, then Left to select Apply. Press A and save your game.
+- **EVs and IVs.** In Custom, you can give your starter perfect IVs before you receive it, give future regular catches perfect IVs, or do both. You can stop EV gains without losing the EVs you already earned. For opposing story Trainers, you can select perfect IVs, zero EVs or both.
+- **TMs and HMs.** Original uses up one TM when you teach a move. Custom lets you reuse TMs and call helpers for field moves. You still need the HM, the Badge and the right location. Select HM02 in the Bag and choose Fly. If you switch back to Original and lack a move for the return trip, reenable Custom in Options.
 - **Optional wild Pokémon natures.** Choose one of 25 codes from the matching language folder. Read `Cheats/README.txt` before importing.
 - **A field Guide with 467 entries:** evolutions, items and TMs, special events and training. Browse categories and linked detail pages with the buttons; L/R moves through lists in groups of five.
 - **Reorganized Plus settings:** grouped game, Plus and shiny settings, contextual help and species search. Trainer difficulty and wild level scaling remain separate choices, capped at level 100.

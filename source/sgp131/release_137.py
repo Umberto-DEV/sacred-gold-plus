@@ -1,4 +1,4 @@
-"""Build 1.3.7 from 1.3.6 with reusable TMs and the Route 47 battle fix."""
+"""Build 1.3.7 from 1.3.6 with optional game rules and the Route 47 battle fix."""
 import argparse
 from contextlib import nullcontext
 import json
@@ -10,14 +10,15 @@ import tempfile
 from ndspy import fnt
 from ndspy.narc import NARC
 from distribution.release_series import R1
-from sgp12.rom import sha
-from . import archives, guide_content, menu_patch, reusable_tm, ui_verify, update
+from sgp12.rom import bl_thumb, sha
+from . import archives, guide_content, reusable_tm, ui_verify, update
 from . import release_134 as common, release_136 as previous
 
 BASE = previous.VERSION
 VERSION = R1[R1.index(BASE)+1] if R1[-1] != BASE else None
 LANGUAGES = common.LANGUAGES
-TM_POSTIMAGE = '76af83bd782dafbbfce9c9057503eb6f4a396d8b1d99db842331f9f38c8ca97f'
+TM_CALL = 0x020825B4
+TM_ENTRY = 0x023C8F6C
 MIRA_PREIMAGE = 'b2570f3e37fd9f3dcbcb2b102f9c2fae2b1db2c1a41a54a755931cf2025cb4d7'
 MIRA_POSTIMAGE = 'c8a32191c9ce3bf13268ca53f24e5b729bf86d6008675b838ee95b63f3799321'
 require = update.require
@@ -79,36 +80,58 @@ def _route_47_edits(image):
 
 
 def edits(image, language):
-    """Compose the two gameplay changes and three labels on one authenticated input."""
-    changes = labels(image, language)
-    tm = reusable_tm.edits(image)
-    require(tm == [('reusable-tm', image.offset(0x020825A6, 2), b'\x07\xe0')], 'unexpected TM edit')
+    """Plan the shared changes before the native extensions finalize the overlay table."""
+    labels_plan = labels(image, language)
     route = _route_47_edits(image)
-    changes = previous.finalize(image, changes + tm + route)
+    changes = previous.finalize(image, labels_plan + route)
     expected = {'title', 'continue', 'plus-settings-version', 'plus-settings-member-crc',
-                'reusable-tm', 'alakazam-cry', 'mira-rockets', 'mira-height', 'mira-branch'}
+                'alakazam-cry', 'mira-rockets', 'mira-height', 'mira-branch'}
     require(len(changes) == len(expected) and {name for name, _, _ in changes} == expected
-            and all(row in changes for row in route), 'unexpected edit set')
+            and all(row in changes for row in labels_plan + route), 'unexpected edit set')
     return changes
 
 
 def check_tm(image):
-    """Check the installed PartyMenu_LearnMoveToSlot, including its adjacent literal."""
-    require(sha(image.arm(0x0208254C, 0x88)) == TM_POSTIMAGE and
-            image.arm(0x020825D4, 4) == struct.pack('<I', 0x654), 'installed TM routine')
+    """Only the call taking one item may differ in the teaching routine."""
+    start = reusable_tm.LEARN
+    code = bytearray(image.arm(start, reusable_tm.SIZE))
+    pos = TM_CALL - start
+    require(code[pos:pos+4] == bl_thumb(TM_CALL, TM_ENTRY), 'installed TM call')
+    code[pos:pos+4] = bl_thumb(TM_CALL, 0x02078434)
+    require(sha(code) == reusable_tm.PREIMAGE and
+            image.arm(start + len(code), 4) == struct.pack('<I', 0x654), 'installed TM routine')
 
 
-def compose(before, language):
+def check_dispatch(before, after):
+    """Preserve the exact four HF02 entry points and their complete resident payload."""
+    from sgp13 import event_flags as hf
+    for site, size in ((hf.GETTER, 8), (hf.VAR_GET, 8), (hf.SET_VAR, 8),
+                       (hf.LOAD, 8), (hf.BASE, hf.SIZE)):
+        require(before.arm(site, size) == after.arm(site, size), f'HF02 changed at {site:#x}')
+
+
+def _install_rules(before, language, changes, *, charmap):
+    from . import rules137
+    return rules137.compose(before, language, changes, charmap=charmap)
+
+
+def compose(before, language, *, charmap):
     common._authenticate(before, language, BASE)
     image = ui_verify.Image(before)
     previous.check_menus(image, language)
     changes = edits(image, language)
-    after = menu_patch.apply(before, changes)
-    menu_patch.readback(before, after, changes)
+    require(sha(charmap.read_bytes()) == guide_content.CHARMAP_SHA256, 'charmap identity')
+    require(sha(image.arm(reusable_tm.LEARN, reusable_tm.SIZE)) == reusable_tm.PREIMAGE and
+            image.arm(0x020825D4, 4) == struct.pack('<I', 0x654), 'TM preimage')
+    after = _install_rules(before, language, tuple(changes), charmap=charmap)
+    require(isinstance(after, bytes) and len(before) <= len(after) <= 0x20000000, 'candidate size')
+    for name, offset, data in changes:
+        require(after[offset:offset+len(data)] == data, 'common edit readback ' + name)
     result = ui_verify.Image(after)
     _check_labels(result, VERSION)
-    previous.check_menus(result, language)
     check_tm(result)
+    check_dispatch(image, result)
+    require(result.arm(0x023CE900, 4096) == image.arm(0x023CE900, 4096), 'shiny search owner')
     require(sha(NARC(result.file(141)).files[260]) == MIRA_POSTIMAGE, 'installed Mira script')
     return after
 
@@ -128,7 +151,7 @@ def build(inputs, output, *, charmap, verify_only=False):
         targets = {}
         for lang in LANGUAGES:
             name = lang + '.nds'
-            after = compose((inputs / name).read_bytes(), lang)
+            after = compose((inputs / name).read_bytes(), lang, charmap=charmap)
             targets[lang] = dict(name=f'Sacred Gold Plus {VERSION} {lang}.nds',
                                  sha256=sha(after), bytes=len(after))
             if not verify_only:

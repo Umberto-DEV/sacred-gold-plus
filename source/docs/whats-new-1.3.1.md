@@ -3,7 +3,17 @@
 The [1.3.7 candidate](../../CHANGELOG.md#137-unreleased) restores the
 first battle with Mira on Route 47. Approach her from the east and step
 onto the tile below her to face the two Team Rocket Grunts.
-TMs stay in the Bag after use. The optional cheat lists add one code for each of the
+
+Press X after Professor Oak’s introduction or open Options during play.
+Under EVs and IVs, Custom lets you choose perfect IVs for your starter
+before you receive it, for future regular catches, or for both. You can
+also stop EV gains and set perfect IVs or zero EVs for opposing story
+Trainers. Under TMs and HMs, Custom lets you reuse TMs and call helpers
+for field moves. You still need the HM, the Badge and a valid location.
+Select HM02 in the Bag and choose Fly. If you switch back to Original
+and your party lacks a move for the return trip, choose Custom again.
+
+The optional cheat lists add one code for each of the
 25 wild Pokémon natures. Leave those codes off for normal encounters.
 See the [upgrade and save tests](validation/candidate-1.3.7.md#italian-upgrade-from-136)
 for the Italian patch and the [console test procedure](native-hardware-validation.md#bedroom-pc-comparison)

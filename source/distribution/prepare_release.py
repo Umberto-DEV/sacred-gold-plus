@@ -60,8 +60,14 @@ def release_notes(version):
     )
     if version == '1.3.7':
         values['FIELD_FEATURES'] += (
-            '- **Reusable TMs.** After teaching a move, you keep the TM in your Bag. '
-            'Use it again on any compatible Pokémon.\n'
+            '- **EVs and IVs.** Press X after Professor Oak’s introduction or open Options later. '
+            'Choose Custom for perfect IVs on your starter before you receive it, on future regular '
+            'catches, or on both. You can also stop EV gains or give opposing story Trainers perfect '
+            'IVs, zero EVs or both. '
+            'Your current Pokémon keep their IVs and EVs.\n'
+            '- **TMs and HMs.** Original uses up one TM when you teach a move. '
+            'Choose Custom for reusable TMs and field moves without teaching HMs. '
+            'You still need the HM, the Badge and a valid location. Select HM02 in the Bag and choose Fly.\n'
             '- **Optional cheats for wild Pokémon.** Read `Cheats/README.txt` before using the '
             '25 nature codes. Enable just one before the encounter and leave shiny, gender and PID codes off.\n'
         )
