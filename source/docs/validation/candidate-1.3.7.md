@@ -1,11 +1,205 @@
 # Sacred Gold Plus 1.3.7 candidate checks
 
-## Build with selectable rules
+## Current build with Walk speed and selectable rules
 
 Two builds from the five authenticated [1.3.6 images](../../distribution/game-1.3.6.json)
 produced identical bytes in every language. Each output has the same
 size as its 1.3.6 input. The [game manifest](../../distribution/game-1.3.7.json)
-has SHA-256 `83de4f55423fe522d5d7e3e7f9679d417710428d44248db6dd4e84afa095b5fc`.
+has SHA-256 `110b9067e6f3265112c98e90cf18c479816b913b0bb9a7bc4ae63f86a55cda1a`.
+
+| Game | Bytes | SHA-256 |
+| --- | ---: | --- |
+| EN | 152786844 | `9890197e4261c40c15950ff82b3b16f2a26147b4d33bdea8b6dcbea3dd03f580` |
+| IT | 159029760 | `c4514e166b692e5b2274ec9d16ae14c0bb4ffb4750feaf64d5f4d5c635664ac3` |
+| FR | 162560728 | `d0760b7bad13daf478dd06f0f38fe42e534b15202652389980fd0a1436cbf17a` |
+| ES | 162490072 | `43a08483e16486d56cb1a048108d7911fd5b407ed07fb4f39fdffd2270d9b320` |
+| DE | 162932492 | `a5980692407a8d4ba4497e3fbf73c857df4073f425b014d008a8dce9cd97f4b6` |
+
+### Changes from the earlier selectable build
+
+The binary comparison allowed only the settings scene, its directory,
+module and callbacks, the [walking code and labels](../../sgp131/README.md#walk-speed-in-137)
+and the two field edits. All other bytes matched in each language.
+The original Shiny search routine reproduced all 1,850 bytes. Overlay 54
+fit with 392 bytes left in memory and 16 bytes left in the original file.
+Both decoders recovered the exact 65,144-byte scene. Each edition passed
+35,604 render plans for the three speeds and the rule panels.
+
+### Movement on the Italian game
+
+The first pair used a dedicated early-game save in melonDS on macOS.
+Both runs began with a normal 16-refresh step. Holding R in Hold R mode
+reduced the steady step interval to eight refreshes. From X 695, Z 399
+the same input ended at X 690 in Normal and X 687 with R. The later
+leg without R ended at X 690 in both modes. The two short turns stayed
+on the same tile.
+
+The avatar's running status affects encounter checks, sounds and nearby
+characters. The original command must reach the avatar even when a
+faster command goes to the object and follower. In the 30 main runs
+(ten scenarios at three settings) 103 walking steps and 378 running
+steps used the faster animation. Running with B and running with
+the touchscreen toggle both went from eight to four refreshes per
+tile at full speed. In 390 accelerated steps with a follower, the
+follower started toward the previous tile two refreshes later.
+These traces check command selection and movement. They do not
+measure encounter probability.
+
+The full field comparison used 50 starts. Twelve more starts filled
+gaps in the short input tests and checked release on either side of
+an input poll. The additional taps of 3, 5, 7, 9 and 11 refreshes
+ended on the same tile in all three modes. Releasing the direction
+and R at refresh 5939 yielded two steps. Releasing at 5940 yielded
+three in both Normal and Hold R because the game sampled the release
+at 5941. No fourth step followed. Long holds can cover more tiles
+before a turn. In the running comparison, 152 direction segments gave
+291 completed steps in Normal and 303 in each faster mode.
+
+Exiting the Pokémon Center, a roaming character blocked different
+tiles on two runs. Opening Options and applying Normal reproduced
+the same obstruction as Hold R without pressing R. The game used
+the occupied tile for the collision in each run.
+
+Six paired ledge runs checked walking, running and an accelerated
+approach. On Route 45 the second step sped up before the ledge. The
+jump and the first step after landing kept their normal commands.
+In Blackthorn City, accelerated walking and running resumed after
+the follower completed both parts of the jump.
+
+Walk speed affects movement on foot. It leaves the game clock and
+audio speed alone. The patch includes no frame interpolation,
+global fast-forward or widescreen renderer.
+
+### Walk speed, rules and saves
+
+We ran the same five cases in each language. Each run used a separate
+copy of an older save, saved through the game and reopened that file
+in a fresh process. The starting profile was empty except in the
+last case.
+
+| Action in Options | In the current session | After a cold restart |
+| --- | --- | --- |
+| Discard Fast and custom rules | Normal, original rules | Normal, original rules |
+| Apply Hold R and custom rules | Hold R, custom rules | Normal, custom rules |
+| Apply Fast alone | Fast, original rules | Normal, original rules |
+| Apply custom rules alone | Normal, custom rules | Normal, custom rules |
+| Change speed with an unknown profile | Hold R, rules read-only | Normal, original bytes retained |
+
+The custom profile in this test was `3256477E`. The unknown value
+`FFFFFFFF` was set only on disposable copies. A separate set of
+12 save tests on ten inputs passed 300 checks across the five
+languages. Five new games reached the first floor and accepted a
+movement command. The first Options page showed 1/15 in every language.
+
+On the French game we also entered the Route 47 event with Hold R.
+With the Grunts present, Mira spoke and the double battle started.
+In a prepared state with the Grunts hidden the player passed through
+to the next event. Four distant actors initially had a different
+height while the terrain loaded. All actor records matched the
+earlier build at the event tile. The prepared state does not establish
+which route a player took before reporting the problem.
+
+### Regression tests on the compiled games
+
+The full repository run executed 4,280 test methods across 253
+groups. All groups passed. The runner also recorded 1,331 skip
+events, including checks that need older private builds. The skip
+count in each group matched the previous selectable build. All 63
+checks in the 1.3.7 group and all six TM teaching checks ran.
+
+With Walk speed set to Normal, the Italian game matched the 1.3.6
+reference on five field routes and 166 segments in 37 locations.
+We also compared 18 map transitions, two gates and 18 walks across
+map boundaries. The recorded results matched the previous selectable
+build after accounting for the new ROM hash.
+
+We replayed all 52 rules scenarios from the previous selectable build
+with the same inputs, including 30 cold restarts in 86 processes.
+Of 662 screenshots, 621 matched exactly. Only the last digit of the
+Options counter changed in the remaining 41. We checked all four
+counter changes, from totals of 14 to 15. Commands, game outcomes
+and saved values matched the reference.
+
+On the Italian game, timings matched the previous selectable build
+for all six menus. Options took 75 DS refreshes to accept the first
+command, one after becoming visible. Reopening took 65 refreshes.
+The black interval lasted 56. Four input phases also gave the same
+repeat timings. These are emulated refresh counts. End-to-end input
+latency on a physical display remains unmeasured.
+
+We tested Shiny Search on Route 45 with a dedicated save copy. At
+zero charge the game declined the request. With Hold R selected it
+counted tiles toward the required 40 steps. Applying Fast and a
+charged search together queued one request, spent the 40 points
+and started a battle with Camerupt. After the knockout, SAVE and
+a cold restart, Pro mode, the target, a chain of one and the search
+generator state persisted. Walk speed returned to Normal.
+
+Each language had 31 optional codes with 58 conditions and 165
+write locations checked against the game. The Italian capture test
+selected Adamant and retained the Pokémon across a cold restart.
+When replaying the six older codes individually, one measurement
+changed. During fast healing the lower screen changed 24 times
+instead of 26. A repeat showed a one-refresh black patch of 24
+pixels beside the Guide button in the **previous** game. Those
+pixels stayed green in this build. Healing and movement timings
+matched the previous game.
+
+The complete historical comparison still differs at ten of 519
+entries. These third-party codes share addresses with the Options
+overlay. Their conditions did not match the overlay in the samples
+we checked with codes disabled. This does not establish that running
+those codes during overlay changes is safe.
+
+### Route 47 and bedroom checks
+
+The French replay covered the double battle, winning, leaving through
+the cave, returning, saving, restarting and reaching the next event.
+After losing, the player could retry. We repeated the win because
+four position samples differed by one polling interval (three DS
+refreshes) from the earlier selectable build. Both runs matched the
+first 1.3.7 build at all 44 movement samples, on all 34 images and in
+the save. Four images differed from the earlier selectable build at
+the water's edge. The event outcome and the route were unchanged.
+
+On cold English starts with cheats disabled, the direct exit and
+the exit after using the bedroom PC both took 58 refreshes from
+the map change to the first downstairs position. All 310 screen
+pairs around PC closure matched the reference. The player could
+move after the downstairs conversation. We did not reproduce the
+reported flash or freeze in melonDS. The DSi report concerns 1.3.6
+with TWiLight Menu++ 27.25.1 and nds-bootstrap 2.17.0. The installed
+language and game hash remain unknown. Testing on a physical DSi,
+3DS and Android handheld is still pending.
+
+### Package replay
+
+The candidate ZIP has 366 entries, 1,204,597,556 bytes and SHA-256
+`51197027a7adc9e72be2629cce5c607c2ee6cae61588598ae7b4f0c0bc6b1daf`.
+The checks covered 56 input routes per language, 280 in total,
+18 PDFs with 290 pages and all five optional code sets. The English
+preview matched the ten final English PDFs byte for byte.
+
+We separately extracted the five primary patches and applied each
+to the unmodified US revision 0 game, SHA-256
+`65f02a56842b75aa92d775d56d657a56fe3fa993550b04dc20704ab82d760105`.
+We also applied the Italian updater to the exact Italian 1.3.6
+game. Both xdelta3 3.1.0 and Rom Patcher JS at
+`3183884086825c3a57c72026234debcef1e2240c` reproduced every output
+byte for byte. The replay included fresh French and Italian games
+and a Continue, SAVE and cold restart on a separate older Italian
+save copy with two melonDS builds. Both passed all 25 checks.
+
+## Previous build with selectable rules
+
+The following measurements and hashes through the optional codes section
+describe the build before Walk speed. Use the current table above to verify
+the newer game.
+
+Two builds from the five authenticated [1.3.6 images](../../distribution/game-1.3.6.json)
+produced identical bytes in every language. Each output has the same
+size as its 1.3.6 input. Its original manifest
+had SHA-256 `83de4f55423fe522d5d7e3e7f9679d417710428d44248db6dd4e84afa095b5fc`.
 
 | Game | Bytes | SHA-256 |
 | --- | ---: | --- |
@@ -113,6 +307,10 @@ display latency and the physical controller.
 
 ## Route 47
 
+These detailed route tests predate Walk speed. See the
+[current replay](#route-47-and-bedroom-checks) for the return through
+the cave and [Hold R on Route 47](#walk-speed-rules-and-saves).
+
 We reproduced a missed encounter on a French 1.3.6 test save **before
 the battle**. On the tile below Mira the script compared the player's
 height to zero. The game returns 10 there. The encounter now checks
@@ -144,6 +342,9 @@ sequence are still unknown. An already inconsistent set of event
 flags can require separate diagnosis.
 
 ## Bedroom mailbox
+
+See the [current bedroom check](#route-47-and-bedroom-checks) for the
+two fresh starts with Walk speed installed.
 
 The reported DSi setup was 1.3.6 from Hackdex, TWiLight Menu++ 27.25.1
 and nds-bootstrap 2.17.0 with defaults and no cheats. The report
@@ -223,6 +424,9 @@ byte for byte. The decoded French game reached the first conversation
 downstairs and accepted a movement command.
 
 ### Italian upgrade from 1.3.6
+
+The hashes below identify the earlier package. Use the
+[current ZIP and patch checks](#package-replay) for the Walk speed build.
 
 We applied the Italian updater from the ZIP to the 1.3.6 Italian
 image with SHA-256

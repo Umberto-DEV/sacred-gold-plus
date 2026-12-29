@@ -13,6 +13,12 @@ for field moves. You still need the HM, the Badge and a valid location.
 Select HM02 in the Bag and choose Fly. If you switch back to Original
 and your party lacks a move for the return trip, choose Custom again.
 
+In **Options**, open **Walk speed** below TMs and HMs. Select **Hold R**
+to speed up while holding R, or **Fast** for the same speed without R. Press A,
+then X, Left and A to apply. Your speed doubles after the first few steps
+in a straight line on foot. Release the direction and press it again after
+a door or menu. **Normal** is restored each time you start the game.
+
 The optional cheat lists add one code for each of the
 25 wild Pokémon natures. Leave those codes off for normal encounters.
 See the [upgrade and save tests](validation/candidate-1.3.7.md#italian-upgrade-from-136)

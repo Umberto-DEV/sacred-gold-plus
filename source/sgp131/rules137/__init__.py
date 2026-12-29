@@ -3,22 +3,23 @@ import struct
 import tempfile
 import zlib
 
-from ndspy import codeCompression, _common
+from ndspy import _common
 from ndspy.narc import NARC
 from sgp12.rom import sha
+from sgp12.blz import blz_comprimi_ottimo, blz_decomprimi, ndspy_decomprimi_sicuro
 from sgp131 import guide_content, mechanics_stages, menu_patch, release_134, release_136, shiny_pending, update
 from sgp131.ui_compile import require
 from sgp131.ui_verify import Image
-from . import reservation
+from . import movement, reservation
 from .menu import rule_menu as oak
 from .mn import field_machines as field
 from .regole import runtime
-from .settings import geometry, variant
+from .settings import geometry, pace, variant
 from .volo import fly
 
 
-SCENE_SHA = '37d2087d24dc4409463de099cc1ed3003164971acb0d5e3e073d8cb44a325fd9'
-SCENE_ROLES = ((13573, 18977, 20037), (35605301, 35606181, 35606493))
+SCENE_SHA = '2a7b20d14c50708f22c4e20ecde38e35269c4a0b5f6dfc35876623471335e0a6'
+SCENE_ROLES = ((13665, 19069, 20129), (35605729, 35606609, 35606921))
 COMMON = {'title', 'continue', 'plus-settings-version', 'plus-settings-member-crc',
           'alakazam-cry', 'mira-rockets', 'mira-height', 'mira-branch'}
 
@@ -29,7 +30,8 @@ def assemble():
         require(sha(menu[0]) == 'c1cdd839b9939b6783e6d901a6da3422c676be6dd67b386d2e3f3fa433ea6c13',
                 'New Game module')
         return dict(menu=menu, rules=runtime.assemble(work), mn=field.assemble(work),
-                    fly=fly.assemble(work), scene=variant.compile_scene(work,menu[1]['rules_text']))
+                    fly=fly.assemble(work), movement=movement.assemble(work),
+                    scene=variant.compile_scene(work,menu[1]['rules_text']))
 
 
 def check_scene(code, rec):
@@ -49,6 +51,16 @@ def check_module(readback, expected):
     require(len(expected) == 96 and readback == expected, 'scene module readback')
 
 
+def pack_scene(code, capacity):
+    """Keep the original file extent. A larger ROM changes the DS header and cheat IDs."""
+    packed = blz_comprimi_ottimo(code)
+    require(0 < len(packed) <= capacity and len(packed) < len(code) <= 65536
+            and not len(packed) % 4, 'settings compressed capacity')
+    require(blz_decomprimi(packed, len(code)) == ndspy_decomprimi_sicuro(packed, len(code)) == code,
+            'settings compression roundtrip')
+    return packed
+
+
 def install_scene(raw,scene):
     code,rec=scene
     image=Image(raw)
@@ -58,16 +70,9 @@ def install_scene(raw,scene):
     heap,guide=update.heap_space(*lengths)
     heap += 6208 - 5652 + 256 - 352
     require(heap>=8192,'settings heap')
-    packed=codeCompression.compress(code)
-    require(len(packed)<len(code)<=65536 and not len(packed)%4,'packing')
     start,old_end=image.files[54]
+    packed=pack_scene(code,old_end-start)
     data=bytearray(raw)
-    if len(packed)>old_end-start:
-        start=len(raw)
-        data+=bytes((len(packed)+511)&~511)
-        struct.pack_into('<I',data,0x80,len(data))
-        struct.pack_into('<H',data,0x15e,_common.crc16(data[:0x15e]))
-        struct.pack_into('<I',data,image.offset(mechanics_stages.GUIDE_SEED+28,4),len(data))
     end=start+len(packed)
     data[start:end]=packed
     struct.pack_into('<II',data,image.fat+54*8,start,end)
@@ -107,6 +112,8 @@ def compose(before, language, common_edits, *, charmap):
     changes += oak.edits(image, language, parts['menu'], charmap)
     changes += field.edits(image, language, parts['mn'], charmap)
     changes += fly.edits(image, language, parts['fly'], charmap)
+    strings = pace.labels(image, language, charmap)
+    changes += movement.edits(image, language, parts['movement'], strings)
     changes = release_136.finalize(image, changes)
     interim = menu_patch.apply(before, changes)
     menu_patch.readback(before, interim, changes)
@@ -114,12 +121,13 @@ def compose(before, language, common_edits, *, charmap):
     out = install_scene(interim, parts['scene'])
     result = Image(out)
     layout = geometry.check(result)
-    require(layout['plans'] == 10062 and layout['peak'] <= 352, 'settings layout')
+    require(layout['plans'] == 35604 and layout['peak'] <= 352, 'settings layout')
     require(reservation.check(result) == 1467, 'rules variable outputs')
     require(sha(NARC(result.file(141)).files[260]) == reservation.MIRA, 'Route 47')
     runtime.verify(result, parts['rules'])
     require(result.arm(0x020825A6, 2) == image.arm(0x020825A6, 2), 'native HM predicate')
-    require(result.arm(0x023CE900, 4096) == image.arm(0x023CE900, 4096), 'shiny.search')
+    movement.verify(result, language, parts['movement'], strings)
+    movement.check_owner(image, result, parts['movement'], strings)
     reverse = []
     for name, pos, data in changes:
         if name != 'menu-y9-crc':

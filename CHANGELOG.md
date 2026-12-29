@@ -11,6 +11,12 @@ on DSi remains open.
   Team Rocket battle when the encounter is pending and the two Grunts
   are present. The old height check stopped the scene before Mira
   could ask for help. [Test results](source/docs/validation/candidate-1.3.7.md#route-47)
+- **Walk speed** in Options has three settings. Normal keeps the original
+  pace. Hold R doubles your walking or running speed while you hold R.
+  Fast gives you the same boost without R. Keep walking in one direction
+  for a few steps first. After a door or menu, release the direction and
+  press it again. The setting lasts until you restart. Battles, dialogue,
+  music, cycling and Surf keep their usual pace.
 - The two sets of rules are independent. Both start with the 1.3.6 behavior.
   Press X after Professor Oak’s introduction or open Options during play.
   Press A to open a rule. Use Up or Down to select a row and Left or Right

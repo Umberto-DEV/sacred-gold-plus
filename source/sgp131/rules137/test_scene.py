@@ -21,6 +21,18 @@ class Scene(unittest.TestCase):
         roles.start()
         self.addCleanup(roles.stop)
 
+    def test_pack_in_place_or_stop(self):
+        from . import pack_scene
+        from sgp12.blz import blz_decomprimi, ndspy_decomprimi_sicuro
+        code = b'field' * 1024
+        packed = pack_scene(code, 2048)
+        self.assertLessEqual(len(packed), 2048)
+        self.assertEqual(len(packed) % 4, 0)
+        self.assertEqual(code, blz_decomprimi(packed, len(code)))
+        self.assertEqual(code, ndspy_decomprimi_sicuro(packed, len(code)))
+        with self.assertRaises(ValueError):
+            pack_scene(code, 8)
+
     def test_bounds(self):
         check_scene(self.code, self.record)
         check_scene(self.code, dict(self.record, end=14))

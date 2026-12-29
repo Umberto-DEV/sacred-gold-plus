@@ -16,6 +16,10 @@ def run(src):
         return r.stdout
 
 class Controller(unittest.TestCase):
+    def test_geometry_source(self):
+        from . import geometry
+        self.assertIsNone(geometry.check(None))
+
     def test_acquire(self):
         from .variant import scene_source
         body = scene_source(['ui-native/scene.c'], 1)

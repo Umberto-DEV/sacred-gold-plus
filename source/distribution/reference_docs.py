@@ -146,7 +146,7 @@ def load_player_documents(locale, *, combined=False, version="1.3.2"):
         elif version == '1.3.7':
             intro, warning = _NEWS_137[locale]
             words['d:news:1'] = intro + '\n' + warning
-            words['d:news:8'] = _OPTIONS_137[locale]
+            words['d:news:8'] = _OPTIONS_137[locale] + '\n' + WALK_SPEED_137[locale]
             words['d:news:15'] += '\n' + _TRAINING_137[locale]
             words['d:label:cheats_note'] = warning
             words['d:news:33'] = words['d:install:9']
@@ -203,7 +203,7 @@ _NEWS_137 = {
         'Prima di usare i trucchi controlla lo SHA-256 completo della ROM. In melonDS Android l’importazione globale '
         'di un file XML sostituisce tutti i cataloghi importati e ne disattiva i trucchi, anche per gli altri giochi.'),
     'FR': (
-        'Dans la version 1.3.7, les Options proposent deux réglages indépendants. En début de partie, '
+        'Dans la version 1.3.7, vous pouvez modifier deux règles séparément dans les Options. En début de partie, '
         'appuyez sur X après la présentation du Prof. Chen. Une fois vos réglages terminés, choisissez '
         'Confirmer dans la liste des règles, appuyez sur A, puis de nouveau sur A à l’écran initial '
         'des réglages. Dans la liste, B annule toutes vos modifications.\n'
@@ -227,7 +227,7 @@ _NEWS_137 = {
         'Vérifiez le SHA-256 complet de la ROM avant d’utiliser des codes. Dans melonDS Android, un import global '
         'au format XML remplace tous les catalogues importés et désactive leurs codes, y compris ceux des autres jeux.'),
     'ES': (
-        'En la versión 1.3.7 puedes cambiar dos ajustes independientes en Opciones. Si empiezas una '
+        'En la versión 1.3.7 puedes cambiar dos reglas por separado en Opciones. Si empiezas una '
         'partida, pulsa X tras la presentación del Prof. Oak. Cuando termines, elige Confirmar en la '
         'lista de reglas, pulsa A y vuelve a pulsar A en la pantalla inicial de ajustes. Si pulsas B '
         'en la lista, se descartan todos los cambios.\n'
@@ -279,29 +279,58 @@ _NEWS_137 = {
 
 _OPTIONS_137 = {
     'EN': (
-        'In Options, Y shows help. Press A to open a rule. Use Up or Down to select a row and Left or '
-        'Right to change it. A accepts your edits and B cancels them. Back on the main Options screen, '
-        'press X, then Left to select Apply. Press A and save your game.'),
+        'In Options, press Y for help or A to open a setting. Use Up or Down to select a row and '
+        'Left or Right to change it. Press A to confirm or B to cancel. Back in the list, press X, '
+        'then Left to select Apply. Press A. Save your game to keep your rule changes.'),
     'IT': (
-        'In Opzioni, Y mostra la guida. Premi A per aprire una regola. Scegli la riga con Su o Giù e '
-        'cambia il valore con Sinistra o Destra. Con A confermi le modifiche, con B le annulli. '
-        'Torna alla schermata principale di Opzioni, premi X e poi Sinistra per scegliere Applica. '
-        'Premi A e salva la partita.'),
+        'In Opzioni, Y mostra la guida e A apre la voce. Scegli la riga con Su o Giù e cambia il '
+        'valore con Sinistra o Destra. A conferma, B annulla. Torna alla lista, premi X e poi '
+        'Sinistra per scegliere Applica. Premi A. Salva la partita per conservare le regole scelte.'),
     'FR': (
-        'Dans les Options, Y affiche l’aide. Appuyez sur A pour ouvrir une règle. Choisissez une ligne '
-        'avec Haut ou Bas et modifiez-la avec Gauche ou Droite. A valide vos choix et B les annule. '
-        'De retour à l’écran principal des Options, appuyez sur X, puis sur Gauche pour sélectionner '
-        'Appliquer. Validez avec A et sauvegardez votre partie.'),
+        'Dans les Options, Y affiche l’aide et A ouvre le réglage. Choisissez une ligne avec Haut '
+        'ou Bas et modifiez-la avec Gauche ou Droite. A valide, B annule. De retour dans la liste, '
+        'appuyez sur X, puis sur Gauche pour choisir Appliquer. Validez avec A. Sauvegardez votre '
+        'partie pour conserver les règles choisies.'),
     'ES': (
-        'En Opciones, Y muestra la ayuda. Pulsa A para abrir una regla. Elige la fila con Arriba o '
-        'Abajo y cambia el valor con Izquierda o Derecha. A acepta los cambios y B los cancela. '
-        'En la pantalla principal de Opciones, pulsa X y luego Izquierda para elegir Aplicar. '
-        'Pulsa A y guarda la partida.'),
+        'En Opciones, pulsa Y para ver la ayuda o A para abrir un ajuste. Elige la fila con Arriba '
+        'o Abajo y cambia el valor con Izquierda o Derecha. A confirma y B cancela. De vuelta en la '
+        'lista, pulsa X y luego Izquierda para elegir Aplicar. Pulsa A. Guarda la partida para '
+        'conservar las reglas elegidas.'),
     'DE': (
-        'In den Optionen zeigt Y die Hilfe an. Öffne eine Regel mit A. Wähle mit Oben oder Unten '
-        'eine Zeile und ändere den Wert mit Links oder Rechts. Mit A bestätigst du die Änderungen, '
-        'mit B verwirfst du sie. Drücke auf der Hauptseite der Optionen X und dann Links, um '
-        '„Übernehmen“ auszuwählen. Bestätige mit A und speichere das Spiel.'),
+        'In den Optionen öffnet Y die Hilfe und A die Einstellung. Wähle mit Oben oder Unten eine '
+        'Zeile und ändere den Wert mit Links oder Rechts. Mit A bestätigst du, mit B brichst du ab. '
+        'Drücke in der Liste X und dann Links, um „Übernehmen“ auszuwählen. Bestätige mit A und '
+        'speichere das Spiel, damit die Regeln erhalten bleiben.'),
+}
+
+
+WALK_SPEED_137 = {
+    'EN': (
+        'Walk speed is below TMs and HMs. It resets to Normal each session. After a few steps in '
+        'a straight line, you walk or run at double speed while holding R (Hold R) or even without '
+        'R (Fast). After going through a door or closing a menu, release the D-pad and press again. '
+        'Battles, cycling, Surf, dialogue and music stay at normal speed.'),
+    'IT': (
+        'Trovi Andatura sotto MT e MN. A ogni avvio torna su Normale. Dopo i primi passi in linea '
+        'retta, cammini o corri al doppio della velocità tenendo premuto R (Tieni R) o anche senza '
+        'R (Rapida). Dopo una porta o un menu, rilascia la direzione e premila di nuovo. La velocità '
+        'di lotte, bici, Surf, dialoghi e musica resta invariata.'),
+    'FR': (
+        'Sous CT et CS, Vitesse revient sur Normale à chaque démarrage. Après quelques pas en ligne '
+        'droite, vous marchez ou courez deux fois plus vite en maintenant R (Maintenir R) ou même '
+        'sans appuyer sur R (Rapide). Après une porte ou un menu, relâchez la croix directionnelle '
+        'puis appuyez à nouveau. Combats, vélo, Surf, dialogues et musique gardent leur rythme habituel.'),
+    'ES': (
+        'Velocidad está debajo de MT y MO y vuelve a Normal al iniciar el juego. Tras unos pasos en '
+        'línea recta, caminas o corres al doble de velocidad con R pulsado (Mantén R) o incluso sin '
+        'pulsarlo (Rápida). Al cruzar una puerta o cerrar un menú, suelta la cruceta y vuelve a pulsar '
+        'la dirección. Los combates, la bici, Surf, los diálogos y la música mantienen su ritmo habitual.'),
+    'DE': (
+        'Unter „TM und VM“ findest du „Lauftempo“. Bei jedem Start gilt „Normal“. Nach ein paar '
+        'Schritten geradeaus gehst oder rennst du doppelt so schnell. Bei „R halten“ gilt das nur '
+        'mit gedrückter R-Taste, bei „Schnell“ auch ohne R. Lass nach einer Tür oder einem Menü '
+        'das Steuerkreuz kurz los und drücke es erneut. Kämpfe, Radfahren, Surfer, Dialoge und Musik '
+        'behalten ihr normales Tempo.'),
 }
 
 

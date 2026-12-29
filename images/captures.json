@@ -8,26 +8,26 @@
     {
       "file": "options-EN.png",
       "language": "EN",
-      "sha256": "4ba2a71c718c96d79d4206537278e765d685dd226ea91694b7fd885eb2f974d2",
-      "game_sha256": "1a6d8b2db926c8b546bc4b1b3f8d3ddc273edd541f0ce1f8c2097637901b3609"
+      "sha256": "376fe912bcfe55e6cc0e09dea852fa99c0a2e5103126c1d5710a5675e45d00c8",
+      "game_sha256": "9890197e4261c40c15950ff82b3b16f2a26147b4d33bdea8b6dcbea3dd03f580"
     },
     {
       "file": "options-IT.png",
       "language": "IT",
-      "sha256": "107d20f3aa097e5d5bed295455d1579176f50a73dddfecec4f24169ebcaf5a52",
-      "game_sha256": "25c89cd2aaf838d3fb6de177bb82bfb15e57e3530c35c69c6a56bae1eacf89ec"
+      "sha256": "5b237edd4b3f8c8e2116578695220880aa67799db8005fa0534acce1352de476",
+      "game_sha256": "c4514e166b692e5b2274ec9d16ae14c0bb4ffb4750feaf64d5f4d5c635664ac3"
     },
     {
       "file": "guide-EN.png",
       "language": "EN",
       "sha256": "4571dcd7f3bbadcb845ee5a6b92926c5444839204497c8e7a835e6b9234644ef",
-      "game_sha256": "1a6d8b2db926c8b546bc4b1b3f8d3ddc273edd541f0ce1f8c2097637901b3609"
+      "game_sha256": "9890197e4261c40c15950ff82b3b16f2a26147b4d33bdea8b6dcbea3dd03f580"
     },
     {
       "file": "guide-body-IT.png",
       "language": "IT",
       "sha256": "60f908062208b6c12b398cc8fd004b17406162d85c49e5bc32e18f317b29f451",
-      "game_sha256": "25c89cd2aaf838d3fb6de177bb82bfb15e57e3530c35c69c6a56bae1eacf89ec"
+      "game_sha256": "c4514e166b692e5b2274ec9d16ae14c0bb4ffb4750feaf64d5f4d5c635664ac3"
     }
   ],
   "historical_inputs": [

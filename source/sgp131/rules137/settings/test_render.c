@@ -38,6 +38,38 @@ int main(void){
         if(page==3)assert(p.pool_used>2*(mock(44,(unsigned short[64]){0},64)+mock(1,(unsigned short[64]){0},64)));
     }
     printf("max pool %u\n",high);
-    s.row=16;
+    lang=0;
+    for(unsigned i=0;i<8;i++){
+        walking[i*48]=1;
+        walking[i*48+1]=65535;
+    }
+    unsigned short buf[64];
+    assert(rule_text(52,buf,2)==2 && rule_text(52,buf,1)==0 && !rule_text(53,buf,64));
+    for(unsigned v=0;v<3;v++)for(unsigned page=1;page<=2;page++){
+        x.plus.pace=v;
+        x.rule_word=~0u;
+        settings_init(&s,&x);
+        s.row=16;
+        s.rules=(RuleSession){0,(v+1)%3,6,page};
+        assert(sr_state(&s));
+        SettingsRenderPlan p={0};
+        assert(sr_build(&p,&r,NULL) && sr_plan(&p));
+        unsigned details=0;
+        for(unsigned j=0;j<p.count;j++){
+            SettingsDrawOp *o=p.ops+j;
+            if(o->kind==SETTINGS_DRAW_PREVIEW && o->id>=32768+45){
+                assert(!(o->flags&SETTINGS_DRAW_DISABLED));
+                details|=1u<<(o->id-32768-45);
+            }
+        }
+        assert(details==(0xf1u|(1u<<(1+(v+1)%3))));
+    }
+    s.rules.temp=3;
+    assert(!sr_state(&s));
+    s.rules.temp=0;
+    s.rules.cursor=5;
+    assert(!sr_state(&s));
+    s.rules.page=0;
+    s.row=17;
     assert(!sr_state(&s));
 }

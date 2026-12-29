@@ -21,15 +21,42 @@ int main(void) {
         press(&a,SETTINGS_DOWN);
         assert(a.row==14);
         press(&a,SETTINGS_DOWN); assert(a.row==15);
+        press(&a,SETTINGS_DOWN); assert(a.row==16);
         press(&a,SETTINGS_DOWN); assert(a.row==SETTINGS_SHINY_MODE);
+        press(&a,SETTINGS_UP); assert(a.row==16);
         press(&a,SETTINGS_UP); assert(a.row==15);
         press(&a,SETTINGS_UP); assert(a.row==14);
         press(&a,SETTINGS_Y);press(&a,SETTINGS_RIGHT);press(&a,SETTINGS_B);
         assert(a.row==14 && !a.dirty_groups);
         press(&a,SETTINGS_R); assert(a.row==11);
         press(&a,SETTINGS_L); assert(a.row==6);
-        for(unsigned i=0;i<14+mode*2;i++)assert(rule_position(rule_row(i))==i);
+        for(unsigned i=0;i<15+mode*2;i++)assert(rule_position(rule_row(i))==i);
     }
+    for(unsigned word=0; word<=128; word++) for(unsigned pace=0; pace<3; pace++){
+        x.rule_word=word==128 ? ~0u : rules_encode(word);
+        x.plus.pace=pace;
+        settings_init(&a,&x);
+        a.row=16;
+        press(&a,SETTINGS_Y);
+        assert(a.rules.page==2 && a.rules.cursor==6);
+        press(&a,SETTINGS_RIGHT);press(&a,SETTINGS_A);
+        assert(a.draft.plus.pace==pace && !a.dirty_groups);
+        press(&a,SETTINGS_A);press(&a,SETTINGS_LEFT);
+        assert(a.rules.page==1 && a.rules.temp==(pace+2)%3);
+        press(&a,SETTINGS_B);
+        assert(a.draft.plus.pace==pace && !a.dirty_groups);
+        press(&a,SETTINGS_A);press(&a,SETTINGS_RIGHT);press(&a,SETTINGS_A);
+        assert(a.draft.plus.pace==(pace+1)%3 && a.snapshot.plus.pace==pace);
+        assert(a.dirty_fields==(1u<<18) && a.dirty_groups==SETTINGS_PLUS);
+        assert(a.rules.value==(word==128?0:word));
+        press(&a,SETTINGS_X);
+        assert(a.view==SETTINGS_APPLY_CONFIRM && a.choice==SETTINGS_CONFIRM_CANCEL);
+        press(&a,SETTINGS_B);
+        press(&a,SETTINGS_B);press(&a,SETTINGS_LEFT);
+        assert(press(&a,SETTINGS_A)==SETTINGS_CLOSE_DISCARD);
+        assert(a.draft.plus.pace==pace && !a.dirty_groups);
+    }
+    x.plus.pace=0;
     for(unsigned before=0;before<128;before++)for(unsigned dest=0;dest<128;dest++){
         x.rule_word=rules_encode(before);
         x.starter_open=1;

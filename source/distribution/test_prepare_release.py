@@ -95,6 +95,25 @@ class PrepareReleaseTests(unittest.TestCase):
             for term in ('EVs and IVs', 'TMs and HMs', 'Custom', 'Original'):
                 self.assertIn(term, text)
 
+    def test_137_walk_speed_is_session_only_in_current_guides(self):
+        for lang, words in {
+            'EN': ('Walk speed', 'Normal', 'Hold R', 'Fast', 'each session'),
+            'IT': ('Andatura', 'Normale', 'Tieni R', 'Rapida', 'ogni avvio'),
+            'FR': ('Vitesse', 'Normale', 'Maintenir R', 'Rapide', 'chaque démarrage'),
+            'ES': ('Velocidad', 'Normal', 'Mantén R', 'Rápida', 'al iniciar el juego'),
+            'DE': ('Lauftempo', 'Normal', 'R halten', 'Schnell', 'jedem Start'),
+        }.items():
+            with self.subTest(lang=lang):
+                load = prepare.reference_docs.load_player_documents
+                current = load(lang, combined=True, version='1.3.7')['d:news:8']
+                previous = load(lang, combined=True, version='1.3.6')['d:news:8']
+                for word in words:
+                    self.assertIn(word, current)
+                self.assertNotIn(words[2], previous)
+        for text in (prepare.release_notes('1.3.7'), str(guides.game_text('1.3.7'))):
+            for word in ('Walk speed', 'Hold R', 'Fast', 'session'):
+                self.assertIn(word, text)
+
     def test_137_new_game_and_options_have_distinct_confirmation_steps(self):
         labels = {
             'EN': ('Confirm', 'Left', 'Apply', 'save'),

@@ -6,6 +6,7 @@ int main(void){
     unsigned char widths[509];
     unsigned pool[90],high=0,count=0,bytes;
     assert(fread(widths,1,sizeof(widths),stdin)==509 && fread(text,1,sizeof(text),stdin)==sizeof(text));
+    assert(fread(walking,1,sizeof(walking),stdin)==sizeof(walking));
     bytes=fread(data,1,sizeof(data),stdin);
     SettingsRenderCatalog c={data,bytes,data[24],data[25],widths,509,1};
     SettingsRenderPlan p;
@@ -15,15 +16,21 @@ int main(void){
     x.shiny.available=1;
     pool[0]=pool[89]=0x12345678;
     SettingsRenderRequest r={&s,&c,&p,sizeof(p),pool+1,352,1,0,0,0};
+    for(unsigned speed=0;speed<3;speed++)
     for(unsigned mode=0;mode<2;mode++)for(unsigned v=0;v<=128;v++){
         x.rule_word=v==128?~0u:rules_encode(v);
+        x.plus.pace=speed;
         x.shiny.mode=mode;
         settings_init(&s,&x);
-        for(unsigned j=0;j<settings_visible_rows(&s)+2;j++){
+        for(unsigned j=0;j<settings_visible_rows(&s)+3;j++){
             s.row=rule_row(j);
-            unsigned last=s.row<14?0:s.row==14?20:4;
+            unsigned last=s.row<14?0:s.row==14?20:s.row==15?4:6;
             for(unsigned k=0;k<=last;k++){
-                if(k){
+                if(k && s.row==PACE_ROW){
+                    s.rules.page=1+(k-1)%2;
+                    s.rules.cursor=PACE_CURSOR;
+                    s.rules.temp=(k-1)/2;
+                }else if(k){
                     s.rules.temp=s.rules.value;
                     s.rules.page=v==128?3:1+(k-1)%2;
                     s.rules.cursor=s.row==15?5:(k-1)/4;

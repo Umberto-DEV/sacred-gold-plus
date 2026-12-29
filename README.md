@@ -13,6 +13,11 @@ independently of TMs and HMs. It also restores the first Team Rocket battle
 on Route 47. If you saved just below Mira with both Grunts in the way
 before that battle, step right and then left after updating.
 
+To move faster on foot, open **Options → Walk speed**. Choose **Hold R**
+or **Fast** and apply your choice. The extra speed kicks in after the
+first few steps in a straight line. The setting returns to **Normal**
+when you restart the game.
+
 ## Download
 
 Use the [latest published release](https://github.com/Umberto-DEV/sacred-gold-plus/releases/latest)

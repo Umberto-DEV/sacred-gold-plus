@@ -2,6 +2,7 @@ from .variant import controller, local
 from .test_settings import run
 import unittest
 from ..menu.rule_menu import LABELS
+from . import pace
 
 def host(body):
     body=body.replace('if(!sr_footer(p,r->catalog,SGP_UI_FOOTER_INFO))return 0;', 'p->pool_used+=24;')
@@ -14,6 +15,8 @@ static unsigned sr_overlap(const void *a,unsigned an,const void *b,unsigned bn){
     tables=','.join('{'+','.join(str(len(s)) for s in t)+'}' for t in LABELS.values())
     mock='''
 static unsigned lang;
+static unsigned short walking[8*48];
+#define PACE_TEXT walking
 static unsigned mock(unsigned id,unsigned short *out,unsigned capacity) {
  static const unsigned n[5][45]={TABLES};
  if(id>=45 || n[lang][id]>=capacity) return 0;
@@ -26,6 +29,24 @@ static unsigned mock(unsigned id,unsigned short *out,unsigned capacity) {
     return run(controller()+mock+body+local('test_render.c'))
 
 class Render(unittest.TestCase):
+    def test_pace_bank(self):
+        import struct
+        self.assertEqual(set(pace.LABELS),set(LABELS))
+        widths=bytes([6])*509
+        for rows in pace.LABELS.values():
+            table={ch:i for i,ch in enumerate(sorted(set(''.join(rows))),1)}
+            encoded=pace.encode(rows,table,widths)
+            self.assertEqual(len(encoded),0x300)
+            for line,words in zip(rows,struct.iter_unpack('<48H',encoded)):
+                expected=tuple(table[c] for c in line)+(65535,)
+                self.assertEqual(words,expected+(0,)*(48-len(expected)))
+            for bad in [rows[:-1],('x'*48,*rows[1:]),(rows[0],rows[1]*4,*rows[2:])]:
+                with self.assertRaises(ValueError):
+                    pace.encode(bad,table,widths)
+            for table_,widths_ in (({},widths),(table,bytes(509)),(table,bytes([16])*509)):
+                with self.assertRaises(ValueError):
+                    pace.encode(rows,table_,widths_)
+
     def test_sheets(self):
         from . import variant
         host(variant.render_header()+variant.render(0))

@@ -159,6 +159,7 @@ def fixture(*, all_languages=False, raw=None, version='1.3.7'):
                 patch.object(guide_content, 'CHARMAP_SHA256', sha(b'font')), \
                 patch.object(update, 'PAYLOAD', sha(CODE)), \
                 patch.object(reusable_tm, 'PREIMAGE', sha(BEFORE)), \
+                patch.object(release, 'PACE_PAYLOADS', dict.fromkeys(LANGUAGES, sha(bytes(2048)))), \
                 patch.object(release, '_install_rules', side_effect=fake_rules), \
                 patch.object(release, 'MIRA_PREIMAGE', sha(ROUTE_BEFORE)), \
                 patch.object(release, 'MIRA_POSTIMAGE', sha(ROUTE_AFTER)), \
@@ -170,6 +171,27 @@ class CompositionTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.raw = cartridge()
+
+    def test_pace_reservation_is_exact(self):
+        image = ui_verify.Image(self.raw)
+        code = b'P' * 1024
+        labels = b'T' * 768
+        after = bytearray(self.raw)
+        at = image.offset(0x023CF100, 2048)
+        after[at:at+1792] = code + labels
+        with patch.object(release, 'PACE_PAYLOADS', {'IT': sha(code + labels + bytes(256))}):
+            release.check_field_owner(image, ui_verify.Image(bytes(after)), 'IT')
+            for pos in (-2048, -1, 0, 1023, 1024, 1791, 1792, 2047):
+                wrong = bytearray(after)
+                wrong[at+pos] ^= 1
+                with self.subTest(pos=pos), self.assertRaises(ValueError):
+                    release.check_field_owner(image, ui_verify.Image(bytes(wrong)), 'IT')
+            wrong = bytearray(self.raw)
+            wrong[at+3] = 1
+            with self.assertRaises(ValueError):
+                release.check_field_owner(ui_verify.Image(bytes(wrong)), ui_verify.Image(bytes(after)), 'IT')
+            with self.assertRaises(ValueError):
+                release.check_field_owner(image, ui_verify.Image(bytes(after)), 'EN')
 
     def test_authenticate_before_any_edits(self):
         for language, reason in [('IT', '1.3.6 ROM identity'), ('XX', 'language')]:

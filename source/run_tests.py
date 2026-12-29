@@ -250,7 +250,7 @@ SUITE += [
      ["-m", "unittest", "sgp131.test_release_137", "sgp131.rules137.test_rules_profile",
       "sgp131.rules137.test_reservation", "sgp131.rules137.test_scene", "sgp131.rules137.menu.test_rules_menu",
       "sgp131.rules137.regole.test_gameplay", "sgp131.rules137.settings.test_render",
-      "sgp131.rules137.settings.test_settings"], SOURCE_ENV),
+      "sgp131.rules137.settings.test_settings", "sgp131.rules137.movement.test_movement"], SOURCE_ENV),
     ("Field movement and graphics", SOURCE, ["-m", "unittest", "sgp131.test_field_step",
                                               "sgp131.test_map_index", "sgp131.test_map_name",
                                               "sgp131.test_field_timing", "sgp131.test_field_atmosphere",

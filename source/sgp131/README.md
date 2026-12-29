@@ -8,6 +8,48 @@ two Grunts' shared visibility flag before starting Mira's battle.
 See the [build commands](../docs/update-workflow.md#build-and-stage-137)
 and [test coverage](../docs/validation/candidate-1.3.7.md).
 
+## Walk speed in 1.3.7
+
+[Options](rules137/settings/pace.py) selects Normal, Hold R or Fast.
+The draft fits in existing padding. The Apply transaction checks the
+current session word and rule state before writing. A fresh boot starts
+in Normal. The save layout and the two rule variables are unchanged.
+
+[The field module](rules137/movement/walk.c) samples physical input once
+per frame and requires eight directional samples plus movement along
+the same axis. Turning, releasing the direction or changing modes restarts
+that count. A change of field, map or player object requires a release.
+The game still handles collision, terrain, step counting and every event.
+The call at `02000DF4` preserves the counter and flags. The replacement at
+`0205D5D6` runs after the game has chosen the direction. The avatar keeps
+commands 12–15 or 88–91 so the running predicate still sees the same
+command. The object and following Pokémon receive commands 16–19 or
+20–23 only for an eligible step. The first step after a ledge, a pending
+follower hop or a follower being recreated uses the original path.
+
+The [installer](rules137/movement/__init__.py) checks a 4,096-byte
+1.3.6 Shiny search region and the exact native callers. Only 1.3.7
+subdivides the previously unused tail. The ranges below exclude the
+upper bound. All bytes beyond the labels start at zero.
+
+| ARM9 range | Contents |
+| --- | --- |
+| 023CE900–023CF100 | Preserved Shiny search code and padding |
+| 023CF100–023CF468 | 872 bytes of Thumb code |
+| 023CF468–023CF500 | 152 unused bytes |
+| 023CF500–023CF800 | Eight localized text records |
+| 023CF800–023CF804 | Mode written by Options |
+| 023CF804–023CF82C | Ten temporary words for the movement checks |
+| 023CF82C–023CF900 | 212 unused bytes |
+
+The builder checks the complete tail by language and examines literals
+in ARM9 and overlays. This scan does not enumerate computed pointers.
+The overlay contains 65,144 bytes. Its compressed image uses 60,376 of
+60,392 available bytes. Both decoders must return the same scene.
+No emulator extension is required for Walk speed.
+
+## Earlier versions
+
 For 1.3.6 use [release_136.py](release_136.py) on
 the five verified 1.3.5 games. See the [build and verify commands](../docs/update-workflow.md#build-and-stage-136),
 [field loading and overlay sites](../docs/field-rendering.md) and

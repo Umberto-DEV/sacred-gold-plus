@@ -342,27 +342,27 @@
   "targets": {
     "EN": {
       "name": "Sacred Gold Plus 1.3.7 EN.nds",
-      "sha256": "1a6d8b2db926c8b546bc4b1b3f8d3ddc273edd541f0ce1f8c2097637901b3609",
+      "sha256": "9890197e4261c40c15950ff82b3b16f2a26147b4d33bdea8b6dcbea3dd03f580",
       "bytes": 152786844
     },
     "IT": {
       "name": "Sacred Gold Plus 1.3.7 IT.nds",
-      "sha256": "25c89cd2aaf838d3fb6de177bb82bfb15e57e3530c35c69c6a56bae1eacf89ec",
+      "sha256": "c4514e166b692e5b2274ec9d16ae14c0bb4ffb4750feaf64d5f4d5c635664ac3",
       "bytes": 159029760
     },
     "FR": {
       "name": "Sacred Gold Plus 1.3.7 FR.nds",
-      "sha256": "1f322c5fcbf5da2372d5610f37b070e8e9520e1c3db36f7ee40551c6b5d9ad2a",
+      "sha256": "d0760b7bad13daf478dd06f0f38fe42e534b15202652389980fd0a1436cbf17a",
       "bytes": 162560728
     },
     "ES": {
       "name": "Sacred Gold Plus 1.3.7 ES.nds",
-      "sha256": "27831e39ccd5e70def5d273eb5c69732b535c573f1877a5466ceeb103a01c965",
+      "sha256": "43a08483e16486d56cb1a048108d7911fd5b407ed07fb4f39fdffd2270d9b320",
       "bytes": 162490072
     },
     "DE": {
       "name": "Sacred Gold Plus 1.3.7 DE.nds",
-      "sha256": "a02d17cfeb9f129d8b1c3002a3a1e614771e5743b306b863f0439278fd8a869f",
+      "sha256": "a5980692407a8d4ba4497e3fbf73c857df4073f425b014d008a8dce9cd97f4b6",
       "bytes": 162932492
     }
   },
@@ -665,29 +665,29 @@
         {
           "name": "Installation-1.3.7-EN.pdf",
           "bytes": 80445,
-          "sha256": "638aa5f03d99d79f394104b166f0395d28d10033a48bd223685e7c67da0b4e71"
+          "sha256": "e7607804e627a79c919c75d06ef8de0564adafa127a72b3de9e0b6534c0d28ee"
         },
         {
           "name": "Whats-New-1.3.7-EN.pdf",
-          "bytes": 51650,
-          "sha256": "10343c38da65c4ddf5d4797d160b12091ea0811aa409f0235516e2568362c216"
+          "bytes": 51870,
+          "sha256": "ad7253a6a9a78e9cf2349a3802504ea7557511a34d298962f793111bda978bd7"
         }
       ],
       "cheats": [
         {
           "name": "Sacred-Gold-Plus-EN.xml",
           "bytes": 12399,
-          "sha256": "9ac6942a0ff71a2b37aa4689ea9dc89aef443a3e689f2f80396f04a2751d7588"
+          "sha256": "bfdfcb2dbd896d9efc8b92abee8b25d25679d5e6685f47bdce7f0be605b6dbce"
         },
         {
           "name": "Sacred-Gold-Plus-EN.mch",
           "bytes": 9621,
-          "sha256": "fb619e1447f2cd5a746f4c732592605b808183c28e134a0acc94960360ef17ec"
+          "sha256": "a53156dfa07f054d1ebd3c46feb05e741776688d354c352b3faf6bd7e4bbc23d"
         },
         {
           "name": "README.txt",
           "bytes": 2227,
-          "sha256": "03a7b12560b01f3c11adad1721332c88e916c3054a2d754ce2e616267d18e6d9"
+          "sha256": "953f00abaed238072bf231f7ed65a586e342b2522729625d932a45cbe1429c5b"
         }
       ]
     },
@@ -696,30 +696,30 @@
       "documents": [
         {
           "name": "Installation-1.3.7-IT.pdf",
-          "bytes": 81108,
-          "sha256": "47b23d43da334a6a92ff287dcde23fc1b5d70225a0078952b862b729e31f4f24"
+          "bytes": 81104,
+          "sha256": "d871b0891b9e401f86688984b37853b5da3197638469ff86a695b9983f6e2412"
         },
         {
           "name": "Whats-New-1.3.7-IT.pdf",
-          "bytes": 53168,
-          "sha256": "6b41aee4e94ca4c05cf0163ea6d7eff425af7e2e906d9dcac244a95587eb5dcb"
+          "bytes": 53438,
+          "sha256": "72ea0a18411b1eb303b07e41736cb96837ba481f4e398c42861e3726950d947a"
         }
       ],
       "cheats": [
         {
           "name": "Sacred-Gold-Plus-IT.xml",
           "bytes": 13217,
-          "sha256": "5c4101d26d49b26f99fa34b4438cc8e60cb2e31a54b5cdc068b78989c770340e"
+          "sha256": "aa9a72c7e900a6f8643ca77da03d92bbf7f0871a23542a13147a3a50107e1788"
         },
         {
           "name": "Sacred-Gold-Plus-IT.mch",
           "bytes": 10439,
-          "sha256": "71d4a134c79ec82e3fa5668c906cc87f88d8accdcfa26567dfe7f92d39986e1b"
+          "sha256": "790f3b86c493eb9a440c687312cc4a9480814f00c6ccfe64de209851548aeb01"
         },
         {
           "name": "README.txt",
           "bytes": 2627,
-          "sha256": "1c6198f397c3a5fd7381f8a812ac1157f1b1330cd6981161b0e298fac159654d"
+          "sha256": "3de13f18a86c80ffac2b94ff3d7bf4c95a191a00622f5e06e5304a0b646ad186"
         }
       ]
     },
@@ -729,29 +729,29 @@
         {
           "name": "Installation-1.3.7-FR.pdf",
           "bytes": 82178,
-          "sha256": "70faaf2f607192ee5708d3a7a3edaaacb69d6650527164b1afaabe1f3ea1463f"
+          "sha256": "c58bda828f1658da73c0bc6ac1fbb504f6a6666b7d60e962840948fa1a09e5c7"
         },
         {
           "name": "Whats-New-1.3.7-FR.pdf",
-          "bytes": 54596,
-          "sha256": "0c7b55ca9edb0eb525b622e33128821aacc25cd034dd2a9b11fc4feec2d5f542"
+          "bytes": 54837,
+          "sha256": "4370aa84a171c778a9482ef4f68cc898b6528a19b0cf606349e4ad9c63baffa3"
         }
       ],
       "cheats": [
         {
           "name": "Sacred-Gold-Plus-FR.xml",
           "bytes": 13680,
-          "sha256": "10614be054122b4bb63cfc9563a7624fbfab9ff67f4665e23a6d285be0d1eb40"
+          "sha256": "38190786bddedce0b4fb1b878d17be79a66296143c911a3695d77628e6acb060"
         },
         {
           "name": "Sacred-Gold-Plus-FR.mch",
           "bytes": 10902,
-          "sha256": "caaf2a44d040b9e8bafd67511fe6d512be622056df222e651b505bf5a59ee2b5"
+          "sha256": "7a37654adef380d4e783a35d887f0a9ff3679f4a4918d9a7b226982ce34f0b4a"
         },
         {
           "name": "README.txt",
           "bytes": 2816,
-          "sha256": "32bbd5dddefbf93d610d49d3dcea497a51aba873327b19b4e2e2eaf7f0fdcd74"
+          "sha256": "cf3c3bb2e39e030f463c6952a5f251fefe2d77c3fdf57d7dc88701e99eb54f91"
         }
       ]
     },
@@ -760,30 +760,30 @@
       "documents": [
         {
           "name": "Installation-1.3.7-ES.pdf",
-          "bytes": 81741,
-          "sha256": "2208e95650b796e05d53da1b10445ff3edcbf80199e69d3d1978c2d910b918ac"
+          "bytes": 81740,
+          "sha256": "4cfc7087eb43c48dd197ac8a93139a50c7c356671b09a556a37ab4edef862afd"
         },
         {
           "name": "Whats-New-1.3.7-ES.pdf",
-          "bytes": 53798,
-          "sha256": "8b628ad5b6b4a8cd9789909123edd57c3cf9133fed256a455dc470e0008c4a02"
+          "bytes": 54023,
+          "sha256": "00dfd1ce51382cbe507ef292619760848603c8e76ed32174a6fd5245bcb1bed1"
         }
       ],
       "cheats": [
         {
           "name": "Sacred-Gold-Plus-ES.xml",
           "bytes": 13703,
-          "sha256": "d352ff95a57f882e387b9110b97806900c1bd688f23a5606c0e032b081f9b44e"
+          "sha256": "6c48901a80bd291b1b50a0626570be1ebacff66328091e36d9d49f08139905c7"
         },
         {
           "name": "Sacred-Gold-Plus-ES.mch",
           "bytes": 10925,
-          "sha256": "64b2cff961bd2b49afb64b45613205330f1ff9262190f0f0f260073afa6960c9"
+          "sha256": "f60c5b74a4fb57c8ff29a7dc9ec67ec28cff9b3055cb72bca4dbe1d8864e020c"
         },
         {
           "name": "README.txt",
           "bytes": 2712,
-          "sha256": "d7434e2f0d6b2818d6a3f4f6d081faede16c8e545c23852bab20f68f307b1ec6"
+          "sha256": "8879bc76b9670b2b1fc64dd17d2891643d58b2b9d24ac101542cb441688dbf9f"
         }
       ]
     },
@@ -793,29 +793,29 @@
         {
           "name": "Installation-1.3.7-DE.pdf",
           "bytes": 81881,
-          "sha256": "0f94863bf5ef933bba7915818caabcd1d4773da19e4926d1995a9ff63adc3d89"
+          "sha256": "a9b8c933979abb282ae6a341b43eff0fcee8eae1d32fd8d36fd60e6b093496f9"
         },
         {
           "name": "Whats-New-1.3.7-DE.pdf",
-          "bytes": 54080,
-          "sha256": "f0301c48f5f686236be7d28fe1c446c54d053c74fdd85c9c25448e5a89c8f161"
+          "bytes": 54343,
+          "sha256": "d039d141d72df91aceeb44717f44783494950d45334a2202cd5c4560c4213349"
         }
       ],
       "cheats": [
         {
           "name": "Sacred-Gold-Plus-DE.xml",
           "bytes": 13824,
-          "sha256": "a13e58f949aaab78d33a161a5e1c84fcf33747b37fb285ebaca7597d388a8563"
+          "sha256": "16e9bbff3810528c57c7c9ce0590494bfdbf266f2b249d5e9298cd1d5e5638ef"
         },
         {
           "name": "Sacred-Gold-Plus-DE.mch",
           "bytes": 11046,
-          "sha256": "bc1f342959d33c00ad7208f7538b05e69f5387a8cb6005840649612a10b69621"
+          "sha256": "86fca3e19d1ebffae56e28cfc386dcb0e3079929829a0dee17e163eb42e43af3"
         },
         {
           "name": "README.txt",
           "bytes": 2712,
-          "sha256": "af46f5f306bb27833a6ce5ab264abbb661e63fbbe4bebd93c472e80b6e1ad63d"
+          "sha256": "8b35f4818dbdba3e204048ed2b5e8405f5300b99d185cad934905e8e89dfa05c"
         }
       ]
     }
@@ -856,8 +856,8 @@
     },
     {
       "name": "Game-Guide-1.3.7-EN.pdf",
-      "bytes": 222024,
-      "sha256": "fc2c9ef618813be544b00719988bcdd720e3c97be2bda690657df304244a7b51"
+      "bytes": 222254,
+      "sha256": "7034a6fd6b3549b7c4e73c35ae15474c6d16cf1cd779ae3c85cc0dae6dabf906"
     },
     {
       "name": "Move-Changes-1.3.7-EN.pdf",

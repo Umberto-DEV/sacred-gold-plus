@@ -68,6 +68,10 @@ def release_notes(version):
             '- **TMs and HMs.** Original uses up one TM when you teach a move. '
             'Choose Custom for reusable TMs and field moves without teaching HMs. '
             'You still need the HM, the Badge and a valid location. Select HM02 in the Bag and choose Fly.\n'
+            '- **Walk speed.** Choose Hold R or Fast in Options for this session. Walk or run straight '
+            'for a few steps to reach double speed. Keep R pressed in Hold R mode. Fast works without R. '
+            'After a door or menu, release the D-pad and press again. '
+            'Battles, cycling, Surf, dialogue and music stay at normal speed.\n'
             '- **Optional cheats for wild Pokémon.** Read `Cheats/README.txt` before using the '
             '25 nature codes. Enable just one before the encounter and leave shiny, gender and PID codes off.\n'
         )

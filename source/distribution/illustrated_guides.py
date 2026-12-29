@@ -300,7 +300,7 @@ def game_text(version):
             ('p', 'In a new game, select Confirm in the Rules list, press A, then press A again on the '
                   'main setup screen. Pressing B in the list discards your changes.'),
             ('p', 'On the main Options screen, press X. Cancel is selected first. Press Left to select '
-                  'Apply, then press A. Save your game to keep the changes.'),
+                  'Apply, then press A. Save your game to keep your rule changes.'),
             ('p', 'Under EVs and IVs, the initial setting is Default. Choose Custom to set all six IVs '
                   'to 31 for your starter before you receive it, for future regular catches, or for both. '
                   'Other gifts, trades, Eggs and Pokemon you already own keep their IVs. For opposing '
@@ -310,6 +310,8 @@ def game_text(version):
                   'pending request to raise EVs. You can still lower EVs and continue level-only courses.'),
             ('h2', 'TMs and HMs'),
             ('p', _TM_USE_137),
+            ('h2', 'Walk speed'),
+            ('p', reference_docs.WALK_SPEED_137['EN']),
             ('h2', 'Optional cheats for wild Pokemon'),
             ('p', 'Read Cheats/README.txt first. Enable just one of the 25 nature codes before the encounter. '
                   'Leave shiny, gender and PID codes off. The code can change which Pokemon are shiny. '

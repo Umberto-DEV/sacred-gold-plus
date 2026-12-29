@@ -110,6 +110,26 @@ def check_dispatch(before, after):
         require(before.arm(site, size) == after.arm(site, size), f'HF02 changed at {site:#x}')
 
 
+# Independently check the entire language-specific extension at readback.
+# This includes the code, alignment gaps, option text and initial session state.
+PACE_PAYLOADS = {
+    'EN': 'a13e2e516c3aff1b7d3f639d381ee164b6a94b3659d2d3878d4a19d77418cdf7',
+    'IT': 'fea852b86856d58369c976304453cd9d817c0fd2f739687c402d2963dee15591',
+    'FR': 'd2bae7dab75863c1197fea57bc671d4fe1d0de61b3294612c7c9806002b87900',
+    'ES': '0eefd75949c92b7dd1ef02431a4d7148da61f7e8c4232d22211eeca268d9c52c',
+    'DE': '295de247b9a45712dd1dc426b35a3d7ee132a7b64b48befb7f4d88ccd628a43e',
+}
+
+
+def check_field_owner(before, after, language):
+    start = 0x023CE900
+    old = before.arm(start, 4096)
+    new = after.arm(start, 4096)
+    require(old[:2048] == new[:2048] and old[2048:] == bytes(2048), 'shiny search owner')
+    require(sha(new[2048:]) == PACE_PAYLOADS.get(language) and new[-256:] == bytes(256),
+            'field pace payload')
+
+
 def _install_rules(before, language, changes, *, charmap):
     from . import rules137
     return rules137.compose(before, language, changes, charmap=charmap)
@@ -131,7 +151,7 @@ def compose(before, language, *, charmap):
     _check_labels(result, VERSION)
     check_tm(result)
     check_dispatch(image, result)
-    require(result.arm(0x023CE900, 4096) == image.arm(0x023CE900, 4096), 'shiny search owner')
+    check_field_owner(image, result, language)
     require(sha(NARC(result.file(141)).files[260]) == MIRA_POSTIMAGE, 'installed Mira script')
     return after
 

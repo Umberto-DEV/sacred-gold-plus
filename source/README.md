@@ -7,7 +7,7 @@ and [repository map](docs/architecture/README.md),
 
 For the **1.3.7 candidate**, use the [1.3.7 build procedure](docs/update-workflow.md#build-and-stage-137).
 The [test report](docs/validation/candidate-1.3.7.md) covers ARM tests on
-the five 1.3.6 and 1.3.7 editions, the two rule editors, Route 47 and save
+the five 1.3.6 and 1.3.7 editions, both rule editors, Walk speed, Route 47 and save
 checks in melonDS.
 
 To build **1.3.6**, follow [the build procedure](docs/update-workflow.md#build-and-stage-136)

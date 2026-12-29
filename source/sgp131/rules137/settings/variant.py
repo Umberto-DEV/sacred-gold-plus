@@ -3,6 +3,7 @@ import re
 from sgp131.ui_compile import SOURCE
 
 D=Path(__file__).resolve().parent
+PROFILE=D.parent/'rules_profile.h'
 S=SOURCE/'features'
 UI=S/'settings-ui'
 
@@ -24,12 +25,16 @@ def includes(body,base=UI):
 
 def controller():
     header=patch((UI/'controller.h').read_text(),
+        ('SettingsU8 difficulty, wild, animation, npc, wifi;',
+         'SettingsU8 difficulty, wild, animation, npc, wifi, pace;'),
         ('SettingsU32 editable_rows;', 'SettingsU32 editable_rows,rule_word,starter_open;'),
         ('SettingsU32 dirty_fields;', 'SettingsU32 dirty_fields; RuleSession rules;'))
     state=patch((UI/'state.c').read_text(),
         ('static void reset_draft(',local('controller.c')+'\nstatic void reset_draft('),
         ('s->draft.shiny.revision = p->revision;', 's->draft.shiny.revision = p->revision; s->rules.value=rule_value(s->snapshot.rule_word);'),
-        ('if (fields & 0x7c0u)', 'fields|=rule_fields(s); if (fields & 0x307c0u)'),
+        ('if (fields & 0x7c0u)', '''fields|=rule_fields(s);
+    if(s->draft.plus.pace!=s->snapshot.plus.pace)fields|=PACE_FIELD;
+    if (fields & 0x707c0u)'''),
         ('static SettingsResult step_root(',local('input.c')+'\nstatic SettingsResult step_root('),
         ('    if (key == SETTINGS_B) {\n        if (!s->dirty_groups)',
          '''    if(s->rules.page || (row>=14 && (key==SETTINGS_Y || key==SETTINGS_A || key==SETTINGS_LEFT || key==SETTINGS_RIGHT)))return rule_input(s,key);
@@ -38,9 +43,9 @@ def controller():
         ('row >= SETTINGS_SHINY_MODE ? SETTINGS_DIFFICULTY :','row >= SETTINGS_SHINY_MODE && row<14 ? SETTINGS_DIFFICULTY :'),
         ('row < SETTINGS_SHINY_MODE ? SETTINGS_SHINY_MODE : row;', '(row < SETTINGS_SHINY_MODE || row>=14) ? SETTINGS_SHINY_MODE : row;'),
         ('row = move_clamped(row, settings_visible_rows(s) - 1, key == SETTINGS_UP ? -1 : 1);',
-         'row=rule_row(move_clamped(rule_position(row),settings_visible_rows(s)+1,key==SETTINGS_UP?-1:1));'),
-        ('before = s->row;\n    if (s->row >= settings_visible_rows(s)) s->row', 'before = s->row; if (s->row>=16 || (s->row<14 && s->row >= settings_visible_rows(s))) s->row'))
-    return (f'#include "{D.parent}/rules_profile.h"'+'\ntypedef struct { unsigned char value,temp,cursor,page; } RuleSession;\n'
+         'row=rule_row(move_clamped(rule_position(row),settings_visible_rows(s)+2,key==SETTINGS_UP?-1:1));'),
+        ('before = s->row;\n    if (s->row >= settings_visible_rows(s)) s->row', 'before = s->row; if (s->row>PACE_ROW || (s->row<14 && s->row >= settings_visible_rows(s))) s->row'))
+    return (f'#include "{PROFILE}"'+'\ntypedef struct { unsigned char value,temp,cursor,page; } RuleSession;\n'
             +includes(header)+'\n'+includes(state))
 
 
@@ -55,6 +60,7 @@ def owner_test(body=None):
 
 def owners():
     guard='''#define RULE_EV(save) ((unsigned (*)(unsigned,unsigned))0x023C8E21u)(save,0)
+#define PACE WORD(0x023CF800u)
 static unsigned rule_word(unsigned save){
     return WORD(save+0x2305c)==0xde4 && WORD(0x021D2228u)==save ? WORD(save+0x10ac) : ~0u;
 }
@@ -67,16 +73,22 @@ static unsigned rule_starter(unsigned save){
         ('sizeof(OwnerTransaction)==492','sizeof(OwnerTransaction)==512'),
         ('ENTRY U32 settings_owner_capture(',guard+'\nENTRY U32 settings_owner_capture('),
         ('ocopy(out,&o,sizeof(o));ocopy(snapshot,',
-         'o.opened.rule_word=rule_word(o.save); o.opened.starter_open=rule_starter(o.save);\n    ocopy(out,&o,sizeof(o));ocopy(snapshot,'),
+         '''unsigned pace=PACE;
+    o.opened.plus.pace=pace<=PACE_FAST?pace:0;
+    o.opened.rule_word=rule_word(o.save); o.opened.starter_open=rule_starter(o.save);
+    ocopy(out,&o,sizeof(o));ocopy(snapshot,'''),
         ('if(f&0x7c0u)g|=SETTINGS_PLUS;',
          '''if(s->rules.value>127)return 0; unsigned delta=s->rules.value^rule_value(o->opened.rule_word);
     if(delta&95u)f|=65536;
     if(delta&32u)f|=131072;
-    if(f&0x307c0u)g|=SETTINGS_PLUS;'''),
+    if(s->draft.plus.pace>PACE_FAST)return 0;
+    if(s->draft.plus.pace!=o->opened.plus.pace)f|=PACE_FIELD;
+    if(f&0x707c0u)g|=SETTINGS_PLUS;'''),
         ('return s->awaiting_apply==1&&','return !s->rules.page && s->awaiting_apply==1&&'),
         ('if(!oidmemory(&id)||!omodel(o,s,&f)||!oaudioready(o,s))return 0;',
          '''if(!oidmemory(&id)||!omodel(o,s,&f)||!oaudioready(o,s))return 0;
-    if((f&0x20000u) && !rule_options(id.fs))return 0;
+    if((f&0x60000u) && !rule_options(id.fs))return 0;
+    if((f&PACE_FIELD) && PACE!=o->opened.plus.pace)return 0;
     if((f&0x30000u) && rule_gate(s,rule_word(id.save),rule_starter(id.save),id.save))return 0;'''),
         ('if(!odirty(owners,state))return oreject(state,owners,&id,result);',
          '''state->rules.cursor=0;
@@ -85,7 +97,8 @@ static unsigned rule_starter(unsigned save){
         if(reason && reason<=4)state->rules.cursor=39+reason;
         return oreject(state,owners,&id,result);
     }'''),
-        ('if(f&(1u<<SETTINGS_BUTTON))BUTTON=', '''if(f&0x30000u)WORD(o->save+0x10ac)=rules_encode(s->rules.value);
+        ('if(f&(1u<<SETTINGS_BUTTON))BUTTON=', '''if(f&PACE_FIELD)PACE=s->draft.plus.pace;
+    if(f&0x30000u)WORD(o->save+0x10ac)=rules_encode(s->rules.value);
     if(f&(1u<<SETTINGS_BUTTON))BUTTON=''')))
 
 
@@ -105,21 +118,23 @@ def render(text):
   {unsigned q=0,r=0,i;for(i=32;i;i--){r=(r<<1)|((power>>(i-1))&1);q<<=1;if(r>=10){r-=10;q++;}}power=q;}''','''  /* power is divisible by 10, and 5u * 0xcccccccdu == 1u. */
   power=(power>>1)*0xcccccccdu;'''),
         ('unsigned short text[22];unsigned n=sr_digits','if((a|b)>65535u)return 0; unsigned short text[22];unsigned n=sr_digits'),
-        ('s->row>=settings_visible_rows(s) ||', '''s->row>=16 || (s->row<14 && s->row>=settings_visible_rows(s)) ||
+        ('s->row>=settings_visible_rows(s) ||', '''s->row>PACE_ROW || s->draft.plus.pace>PACE_FAST || (s->row<14 && s->row>=settings_visible_rows(s)) ||
  s->rules.value>127 || s->rules.page>3 || (s->rules.page && (s->view!=SETTINGS_ROOT || s->row<14 ||
- s->rules.temp>127 || s->rules.cursor>5 || (s->rules.cursor==5)!=(s->row==15))) ||'''),
+ s->rules.temp>127 || s->rules.cursor>PACE_CURSOR || (s->rules.cursor==5)!=(s->row==15) ||
+ (s->rules.cursor==PACE_CURSOR)!=(s->row==PACE_ROW) ||
+ (s->row==PACE_ROW && (s->rules.temp>PACE_FAST || s->rules.page>2)))) ||'''),
         ('static unsigned sr_root(',external+local('panel.c')+'\nstatic unsigned sr_root('),
-        ('total=settings_visible_rows(s)+3,sel=s->row+1+(s->row>=6)+(s->row>=11)', 'total=settings_visible_rows(s)+5,sel=rule_position(s->row)+1+(s->row>=6)+(s->row>=11 && s->row<14)'),
-        ('j==7 || j==13','j==7 || j==15'),
-        ('row=j-1-(j>7)-(j>13);if(!sr_row', '''row=rule_row(j-1-(j>7)-(j>15));
-   if(row>=14){if(!rule_pair(p,r,row==14?0:5,36+i*20,row==s->row,0))return 0;}
+        ('total=settings_visible_rows(s)+3,sel=s->row+1+(s->row>=6)+(s->row>=11)', 'total=settings_visible_rows(s)+6,sel=rule_position(s->row)+1+(s->row>=6)+(s->row>=11 && s->row<14)'),
+        ('j==7 || j==13','j==7 || j==16'),
+        ('row=j-1-(j>7)-(j>13);if(!sr_row', '''row=rule_row(j-1-(j>7)-(j>16));
+   if(row>=14){if(!rule_pair(p,r,row==14?0:row-10,36+i*20,row==s->row,0))return 0;}
    else if(!sr_row'''),
         ('unsigned n,w,l,id=0;', '''unsigned n,w,l,id=r->state->rules.cursor;
  if(id>=40 && id<=43)return rule_label(p,r,id,38,0,0);
  id=0;'''),
         ('p->view=s->view;', 'p->view=s->view; if(s->rules.page)return rule_sheet(p,r);'),
-        ('settings_visible_rows(s):settings_selector_count(s);n=s->view==0?s->row+1:', 'settings_visible_rows(s)+2:settings_selector_count(s);n=s->view==0?rule_position(s->row)+1:'),
-        ('else if(o->kind==SETTINGS_DRAW_PREVIEW){text=', '''else if(o->kind==SETTINGS_DRAW_PREVIEW && o->id>=32768)RULE_TEXT(o->id-32768,out,o->units);
+        ('settings_visible_rows(s):settings_selector_count(s);n=s->view==0?s->row+1:', 'settings_visible_rows(s)+3:settings_selector_count(s);n=s->view==0?rule_position(s->row)+1:'),
+        ('else if(o->kind==SETTINGS_DRAW_PREVIEW){text=', '''else if(o->kind==SETTINGS_DRAW_PREVIEW && o->id>=32768)rule_text(o->id-32768,out,o->units);
   else if(o->kind==SETTINGS_DRAW_PREVIEW){text=''')))
 
 
@@ -177,7 +192,7 @@ def compile_scene(work,text):
         compiler,_=u._toolchain(tmp,successor=True)
         src=tmp/'scene.c'
         src.write_text(scene_source(u.SCENE_UNITS,text))
-        profile=D.parent/'rules_profile.h'
+        profile=PROFILE
         pin=sha(profile.read_bytes())
         args=[compiler,*u.FLAGS,*['-D'+k+'='+str(v) for k,v in sorted(baseline['scene']['defines'].items())],
               '-MMD','-MF','-','-MT','scene.o','-E','-P',str(src),'-o',str(tmp/'local.c')]

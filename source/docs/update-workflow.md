@@ -181,7 +181,14 @@ and its callbacks, the expanded menus and all five language banks.
 The two rule editors share variables `0x415C` and `0x415D`. Zero keeps
 the 1.3.6 behavior. Never initialize these variables while loading an
 existing save. An unrecognized value must survive unrelated edits.
-It also checks the Route 47 encounter and dialogue in script member 260
+[Walk speed](../sgp131/README.md#walk-speed-in-137) is a session setting.
+Verify Normal, Hold R and Fast, cancellation and cold restart separately.
+Compare the original avatar command and the physical step in all four
+directions, including running shoes, stopping, doors and the follower.
+Keep overlay 54 within both of its original limits and check the complete
+4 KiB field module before and after the edit.
+
+The builder also checks the Route 47 encounter and dialogue in script member 260
 before and after the edit. Keep the 1.3.1 builder unchanged when reproducing
 older versions. The [encounter tests](validation/candidate-1.3.7.md#route-47)
 cover the bridge height, the two Grunts and Alakazam's interaction.
