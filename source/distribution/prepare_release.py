@@ -50,6 +50,31 @@ def release_notes(version):
     values = dict(VERSION=version, RELEASE_TAG=version, IMAGE_BASE_URL=f'{base}/{version}/images',
                   PREVIOUS_VERSION=R1[R1.index(version) - 1], SOURCES=sources, ROUTES=routes,
                   PLUS_SOURCES=sources - len(set(primary_sources(version).values())))
+    # Keep the published pages reproducible, including their original controls.
+    historical = version in ('1.3.5', '1.3.6')
+    values['MAINTENANCE'] = 'Some bugs fixed.' if historical else 'Bug fixes'
+    values['HIGHLIGHTS'] = ''
+    values['HISTORICAL_FIXES'] = ''
+    if historical:
+        values['OPTIONS_FEATURES'] = (
+            '- **Grouped settings:** open Options and use L/R to jump between Game, Plus and Shiny. '
+            'Press Y for help and X to apply. Manage difficulty, wild levels, Pokémon motion, NPC smoothing, '
+            'Wi-Fi connection slot selection and shiny profiles. Apply confirms Plus edits; cancelling '
+            'retains the previous settings.'
+        )
+        values['HISTORICAL_FIXES'] = (
+            '- **Text and gameplay corrections:** over 200 English/Italian text fixes, Pokédex search repairs, '
+            'corrected move names and dialogue, and fixes for item pickups, Bag handling and battle sprite copies.\n'
+        )
+    else:
+        values['OPTIONS_FEATURES'] = (
+            '- **Options and Guide.** Use L and R to switch between the three Options pages. '
+            'Press Y for help and A to apply changes from the list. Save in-game to keep permanent settings. '
+            'Menu color changes both Options and the Guide. Preview all 20 message frames on the Touch Screen. '
+            'Your chosen frame also surrounds Guide articles.\n'
+            '- **PC Boxes.** In Move Pokémon, you can change direction sooner while carrying a Pokémon. '
+            'Switching Boxes from the Box name is quicker, too.'
+        )
     values['FIELD_FEATURES'] = (
         '- **A clearer view on the road and indoors.** The next stretch of road loads earlier as you ride '
         'north from Route 34 into Goldenrod City. The camera also adjusts in the Department Store basement, '
@@ -59,12 +84,22 @@ def release_notes(version):
         if version in ('1.3.6', '1.3.7') else ''
     )
     if version == '1.3.7':
+        values['HIGHLIGHTS'] = (
+            f'\n**New in {version}**\n\n'
+            'Try Challenge battles, choose your own EV and IV rules, reuse TMs or double your walking '
+            'and running speed. Hold Up or Down to scroll faster through Options and the Guide. '
+            'You can keep playing your current save.\n'
+        )
         values['FIELD_FEATURES'] += (
             '- **EVs and IVs.** Press X after Professor Oak’s introduction or open Options later. '
             'Choose Custom for perfect IVs on your starter before you receive it, on future regular '
             'catches, or on both. You can also stop EV gains or give opposing story Trainers perfect '
             'IVs, zero EVs or both. '
             'Your current Pokémon keep their IVs and EVs.\n'
+            '- **Challenge.** In regular story battles, both sides and your partners use 31 IVs and '
+            '0 EVs in every stat. Existing Pokémon keep their stored stats outside battle. '
+            'EV gains stop. A starter or regular catch obtained in Challenge keeps its perfect IVs '
+            'even after you switch back.\n'
             '- **TMs and HMs.** Original uses up one TM when you teach a move. '
             'Choose Custom for reusable TMs and field moves without teaching HMs. '
             'You still need the HM, the Badge and a valid location. Select HM02 in the Bag and choose Fly.\n'
@@ -79,8 +114,12 @@ def release_notes(version):
     for key, value in values.items():
         text = text.replace('{{' + key + '}}', str(value))
     if ('{{' in text or '}}' in text or '<language>' in text
-            or not text.rstrip().endswith('Some bugs fixed.')):
+            or text.count('## Latest update\n') != 1
+            or text.partition('## Latest update\n')[2].strip() != values['MAINTENANCE']):
         raise ValueError('Release template is incomplete')
+    url = f'https://github.com/Umberto-DEV/sacred-gold-plus/releases/download/{version}/Sacred-Gold-Plus-{version}.zip'
+    if text.count('/releases/download/') != 1 or f']({url})' not in text:
+        raise ValueError('Expected one multilingual download for this release')
     for locale in primary_sources(version):
         for name in (f'Installation-{version}-{locale}.pdf', player_package.primary_patch_name(locale, version)):
             if f'`{name}`' not in text:

@@ -52,6 +52,7 @@ class PrepareReleaseTests(unittest.TestCase):
 
     def test_field_changes_belong_to_the_136_package(self):
         notes = prepare.release_notes('1.3.6')
+        self.assertTrue(notes.rstrip().endswith('Some bugs fixed.'))
         self.assertIn('255 direct routes from 51 recognized', notes)
         self.assertIn('50 supported Plus', notes)
         self.assertIn('all five published 1.3.5 editions', notes)
@@ -70,7 +71,7 @@ class PrepareReleaseTests(unittest.TestCase):
                        'all five published 1.3.6 editions', 'Olivine Lighthouse', 'reusable TMs',
                        '25 nature codes', 'Cheats/README.txt'):
             self.assertIn(phrase, notes)
-        self.assertTrue(notes.rstrip().endswith('Some bugs fixed.'))
+        self.assertEqual(notes.split('## Latest update\n')[-1].strip(), 'Bug fixes')
         guide = str(guides.game_text('1.3.7'))
         for phrase in ('Surf', 'compatible', '25 nature codes', 'PID', 'Cheats/README.txt'):
             self.assertIn(phrase, guide)
@@ -78,6 +79,39 @@ class PrepareReleaseTests(unittest.TestCase):
             self.assertNotIn(version, guide)
             self.assertNotIn('reusable TMs', prepare.release_notes(version))
             self.assertNotIn('25 nature codes', str(guides.game_text(version)))
+
+    def test_137_release_page_describes_the_new_options_and_one_download(self):
+        notes = prepare.release_notes('1.3.7')
+        for phrase in ('New in 1.3.7', 'Challenge', 'Menu color', 'Move Pokémon',
+                       'A to apply', 'Y for help', '20 message frames'):
+            self.assertIn(phrase, notes)
+        for phrase in ('X to apply', 'NPC smoothing', 'Some bugs fixed.', 'Text and gameplay corrections'):
+            self.assertNotIn(phrase, notes)
+        self.assertEqual(notes.count('/releases/download/'), 1)
+        self.assertIn('/download/1.3.7/Sacred-Gold-Plus-1.3.7.zip', notes)
+        for version in ('1.3.5', '1.3.6'):
+            previous = prepare.release_notes(version)
+            self.assertIn('X to apply', previous)
+            self.assertNotIn('New in 1.3.7', previous)
+            self.assertNotIn('Challenge', previous)
+
+    def test_notes_reject_extra_maintenance_details_or_an_old_footer(self):
+        template = (pack.HERE / 'RELEASE-NOTES-TEMPLATE.md').read_text()
+        for bad in ('Some bugs fixed.', 'Extra details.\nBug fixes', 'Bug fixes\nExtra details.'):
+            with self.subTest(bad=bad), mock.patch.object(pack, 'HERE', self.root):
+                (self.root / 'RELEASE-NOTES-TEMPLATE.md').write_text(
+                    template.split('## Latest update')[0] + '## Latest update\n\n' + bad)
+                with self.assertRaises(ValueError):
+                    prepare.release_notes('1.3.7')
+
+    def test_notes_reject_a_wrong_or_second_player_download(self):
+        template = (pack.HERE / 'RELEASE-NOTES-TEMPLATE.md').read_text()
+        for bad in (template.replace('{{VERSION}}.zip', '1.3.6.zip'),
+                    template.replace('## Download', '## Download\n\n[Other](/releases/download/older.zip)')):
+            with mock.patch.object(pack, 'HERE', self.root):
+                (self.root / 'RELEASE-NOTES-TEMPLATE.md').write_text(bad)
+                with self.assertRaisesRegex(ValueError, 'download'):
+                    prepare.release_notes('1.3.7')
 
     def test_137_two_independent_rules_are_opt_in(self):
         for locale, terms in {

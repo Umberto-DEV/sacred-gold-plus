@@ -8,6 +8,11 @@ two Grunts' shared visibility flag before starting Mira's battle.
 See the [build commands](../docs/update-workflow.md#build-and-stage-137)
 and [test coverage](../docs/validation/candidate-1.3.7.md).
 
+To test the third EV and IV preset, apply the
+[Challenge stage](rules137/challenge/) to that exact 1.3.7 build.
+It checks the input, verifies the result in memory and can write a new
+output. The base build and the updater manifest stay reproducible separately.
+
 ## Walk speed in 1.3.7
 
 [Options](rules137/settings/pace.py) selects Normal, Hold R or Fast.

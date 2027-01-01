@@ -5,6 +5,47 @@ first battle with Mira on Route 47. Approach her from the east and step
 onto the tile below her to face the two Team Rocket Grunts.
 
 Press X after Professor Oak’s introduction or open Options during play.
+In the [new Options build](../sgp131/rules137/options_hg/), scroll through
+three pages with Up and Down, or jump between them with L and R.
+Down from Frame takes you to Difficulty. Down from Walk speed takes you
+to EVs and IVs. Shiny mode is just below TMs and HMs on that same page.
+Custom and Pro reveal extra rows as you scroll. Left and Right change the
+selected value. Y opens its help text. Press A to read the next page or to
+close the text. In the list, A applies your changes and returns to the
+game. B leaves immediately if nothing changed. If you have pending changes,
+choose Yes to apply them, No to discard them, or B to keep editing.
+The Touch Screen shows a preview as you change the message frame. Open
+help with Y to see the same frame around a message. Save your game to
+keep permanent settings.
+
+On the second page, **Menu color** changes the background of Options and
+the Guide. Try Blue, Sky blue, Green, Orange or Red with Left and Right.
+Press A to apply the color, then open the Guide to see it there. Choose
+your message frame on the first page. It also surrounds Guide articles.
+
+Character loading is automatic. When you leave Goldenrod City for
+Route 34, for example, Plus loads one new character model per frame.
+This can reduce a hitch at the border, though some characters may appear
+a few frames later. Walking speed and animation timing stay the same.
+Earlier versions called this setting **Characters → Smooth**. You can
+keep playing an existing save even if you had turned it off.
+
+The upper right of Options shows the version you're playing. The Guide
+uses the same layout. Choose a category, then a topic. Each article
+shows the topic, the current page and how many pages there are. Backing
+out takes you to the same place in the list. Hold Up or Down to scroll
+faster through Options, Guide categories and topic lists. Release the
+direction to stop. Tapping still moves one row at a time. At the end
+of a topic list, you can reverse direction right away. The list and
+its counter now keep up better with quick taps.
+
+In the PC, try moving between slots in Move Pokémon, then move up to the Box name
+and switch Boxes. The cursor now moves while the game loads the next
+Pokémon’s details. You can give the next direction sooner when carrying
+a Pokémon across slots or the row of Box thumbnails. Switch between
+Boxes faster with Left or Right on the Box name. The repeat rate for a
+held direction in the PC stays the same.
+
 Under EVs and IVs, Custom lets you choose perfect IVs for your starter
 before you receive it, for future regular catches, or for both. You can
 also stop EV gains and set perfect IVs or zero EVs for opposing story
@@ -13,9 +54,26 @@ for field moves. You still need the HM, the Badge and a valid location.
 Select HM02 in the Bag and choose Fly. If you switch back to Original
 and your party lacks a move for the return trip, choose Custom again.
 
-In **Options**, open **Walk speed** below TMs and HMs. Select **Hold R**
-to speed up while holding R, or **Fast** for the same speed without R. Press A,
-then X, Left and A to apply. Your speed doubles after the first few steps
+The [current 1.3.7 candidate](validation/candidate-1.3.7.md#italian-in-place-update-with-an-existing-save)
+includes [Challenge](../sgp131/rules137/challenge/) as a third choice
+under **EVs and IVs**. Press Right twice from Default.
+In regular story battles, all sides use 31 IVs and 0 EVs in every stat.
+This includes your existing party, wild Pokémon before capture and
+partners such as Mira in the [Route 47 battle](validation/candidate-1.3.7.md#partner-battle-on-route-47).
+Outside battle your existing Pokémon keep their original IVs and EVs.
+If you choose your starter or make a regular catch while Challenge is
+active, that Pokémon keeps its perfect IVs. Challenge also stops new
+EV gains. Select Custom to return to your previous choices.
+HP can round when the game converts damage and healing between the two
+stat scales. Hidden Power can change during battle. Breeding uses each
+parent's stored IVs. See the [exceptions for
+special encounters](../sgp131/rules137/challenge/).
+
+In the new **Options**, find **Walk speed** on the second page. Select
+**Hold R** to speed up while holding R, or **Fast** for the same speed
+without R. Press A to apply. In the earlier single-list build, open Walk
+speed below TMs and HMs, choose a speed and press A, then X, Left and A.
+Your speed doubles after the first few steps
 in a straight line on foot. Release the direction and press it again after
 a door or menu. **Normal** is restored each time you start the game.
 
@@ -95,7 +153,7 @@ Version 1.3.1 combines the implemented1.3 feature line with the current Guide/se
 
 The field Guide uses HGSS fonts, frames, palettes and controls. It is separate from the Summary EV/IV reader. The historical V4 catalogue contained429 entries:229 evolutions,156 items/TMs,38 event groups and six Training topics. The current 1.3.1 resources contain 467 selectable entries: six Training, 229 Evolution, 76 Special and 156 Item records. The 76 Special records comprise 38 canonical topics and 38 species aliases. Readback of both current ROMs (English `185dc5c53a75652c021ced65157e1c3388cd661ebe90775e5b49314aee753b08`, Italian `b68ddd5691538c3895b75f3f20db5a163b2bd8376629f59d2a9d55dc05935bce`) confirms this census in member 829 of `a/0/2/7`. Lists, paginated detail, links and return positions have independent controller tests. Font resources are owned and released on exit.
 
-Current Guide content appears above with controls below. Settings use a continuous Game/Plus/Shiny list above and the native static Poké Ball below, operated by physical buttons. Native/Plus/Shiny drafts, cancellation, explicit Apply, Info, target selection and prepared hunts follow the [settings contract](settings-1.3.1-spec.md). Old V4 text describing an inert touch screen or a two-page Plus menu is historical behavior, not the current interface.
+In 1.3.1, the Guide shows controls below the article. Options uses a continuous Game/Plus/Shiny list above and the static Poké Ball below. See the [1.3.1 settings contract](settings-1.3.1-spec.md) for that version. The 1.3.7 candidate uses the three Options pages and full-page Guide articles described above.
 
 The6November input correction reads newKeys at System+48 and native repeat at+4C instead of heldKeys+44. It preserves remapping/timers and changes ten bytes per language including two derived CRC32 values. Static reverse projection restores the measured predecessor exactly; no new gameplay run is implied. Compiler cleanup also preserves the original ValueError when killpg raises EPERM only if poll confirms the child has already exited; live-child failure remains explicit, with bounded wait/output and toolchain pins retained.
 

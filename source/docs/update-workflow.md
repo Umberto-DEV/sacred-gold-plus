@@ -49,7 +49,7 @@ identities and document-only workflow. Preserve their frozen hashes and reports.
 | Player PDFs and notices | each locale's `documents.json` for installation/news; `guides/catalogue.json`, `distribution/package_workspace.py`, original guide helpers and the clean-retail baseline |
 | Cheat compatibility | each locale's `cheats.json`; `localization/cheats.py`, exact target identity and native preimages |
 | Source routes and package identity | game/package contracts under `distribution/`; documentation-only identity in `documentation-1.3.2.json`; `distribution/README.md` |
-| Player release page | `distribution/RELEASE-NOTES-TEMPLATE.md`; maintenance notes stay “Some bugs fixed.” |
+| Player release page | [Release template](../distribution/RELEASE-NOTES-TEMPLATE.md) and [version-specific highlights](../distribution/prepare_release.py). From 1.3.7 the entire maintenance line is `Bug fixes`. |
 | Public admission and CI | `.github/public-files.json`, `.github/check_public.py`, `source/run_tests.py` |
 
 ## Minimal release gates
@@ -123,6 +123,88 @@ path, emulator association and current personal save. Installation on a device
 also requires the current backup and exact-successor procedure in repository
 instructions; preparing/publishing an update does not install it.
 
+## Update an existing installation in place
+
+Use this checklist for a game-only upgrade. Keep one installed copy of the
+chosen language and edition. Leave the emulator, frontend, controller layout
+and other games alone.
+
+1. Finish the current session with the game's **SAVE** command and exit the
+   emulator. Stop if a game is running, a newer savestate may contain unsaved
+   progress, or the active save is unclear. Read the emulator's SRAM setting
+   and confirm the library entry and launcher association. A matching filename
+   alone cannot identify the active save.
+2. Record the installed ROM path, size, full SHA-256, language, edition, game
+   code and cheat checksum. Back up the ROM, raw `.sav`, savestates, relevant
+   settings, metadata and available cheat catalog off the device. Verify the
+   backups against fresh device reads. Keep personal files out of Git.
+3. Use the update patch for that exact installed version and language on a
+   working copy. A patch for the original retail game has a different input.
+   Verify the full result against the intended build. The version label alone
+   cannot distinguish candidates.
+4. Record the global cheat switch, folders, custom codes and the enabled
+   flag of **each** entry. Check the new game code and checksum, then compare
+   conditions and write destinations in the relevant modules. Account for
+   overlays that share addresses. Test the actual enabled set on copies.
+   An unchanged database key cannot prove a gameplay effect. Stop on an
+   unresolved conflict with an enabled code. Never use a global cheat import
+   to update the game. It can reset existing selections.
+5. In isolation, run **Continue → SAVE → exit → cold Continue** using the
+   exact new ROM and a fresh copy of the active raw save. Check the new save
+   bank, location, story progress, party, PC storage, inventory including
+   expanded slots, and existing Plus settings. Account separately for expected
+   clock or save-counter changes. Never send the test save back to the device.
+6. With the emulator still closed, stage the verified ROM under a unique
+   temporary name in the same directory, outside the launcher's recognized
+   extensions. Recheck the device, free space, source ROM, save and staged
+   hashes. Use a same-filesystem atomic replacement at the original path.
+   Stop if that operation is unavailable. Sync and read back the whole ROM.
+7. Verify the original raw save and savestates byte for byte. Check the
+   library path, launcher binding, settings, catalog, global switch and all
+   individual activations again. Confirm there is one game and no staging
+   residue. Resume through **Continue** instead of loading an old savestate.
+
+If verification fails, preserve any newer progress first. Test the previous
+ROM with a separate copy of the current save through the same cold restart
+check. Stop if that combination fails. Restore only the previous ROM from
+its verified backup when the installed file still matches the failed upgrade.
+Repeat the file and activation checks after rollback. Never overwrite new
+progress with an earlier save or a test copy.
+
+Record the exact input and output hashes and the checks that ran. Distinguish
+an unchanged activation from a cheat effect actually observed in play.
+Keep device identifiers, paths and individual save data in the private record.
+
+## Native interface conventions
+
+Use the corresponding HeartGold screen as the visual and interaction
+reference for a new page. Check its layout at 256 × 192 on the relevant
+LCD, the focus and disabled states, the first usable input, the transition
+in both directions and the sounds on accepted actions. Use the existing
+game resources through the game's own loaders. Keep those resources in the
+player's ROM. Verify the actual functions and data for each target before
+reusing them, since a patched overlay can replace a retail entry point.
+
+For Options, align each label on the left and its value on the right.
+Use the native row pitch, focus border and arrow wells across the sheets.
+Move the sheet as a unit when it changes. Keep the title and version small.
+Keep instructions out of the permanent layout. Left and Right change
+values in place. A applies the draft to the current game. B leaves a clean
+list immediately and asks about pending edits in the game's message frame
+with a separate Yes/No box. Y opens contextual help in the selected frame.
+Show the continuation arrow only when another page follows. A advances
+or closes the text. Applying options and saving the game are separate
+actions. Keep the existing persistence rules for each setting.
+
+Check rapid taps, held directions, opposite inputs, page boundaries,
+cancel and re-entry with the same save and route on each build. Compare
+input to the first visible change and to the final stable image. Record
+the game hash, language, timings and unit of measurement. Confirm every
+language fits the actual font and frame, including the longest Custom
+page, help and prompts. Check native sound calls separately from the
+visual tests. Verify the Guide, save compatibility and active cheats
+again whenever replacing the shared scene.
+
 ## From a code change to five verified game files
 
 1. Reproduce the reported behavior against an exact published target. Save
@@ -154,7 +236,23 @@ instructions; preparing/publishing an update does not install it.
 
 ### Build and stage 1.3.7
 
-The [1.3.7 candidate](validation/candidate-1.3.7.md) starts from the five
+The current [Options, Guide and PC Boxes test build](validation/candidate-1.3.7.md#native-options-build)
+uses the [Options builder](../sgp131/rules137/options_hg/). It runs the
+earlier stages internally. The base manifests and package examples in
+this section identify an earlier 1.3.7. Use the complete game digest to
+distinguish them. Before a release, update the game and package contracts,
+rebuild the guides and verify the full updater matrix for the chosen game.
+
+The [Challenge builder](../sgp131/rules137/challenge/__init__.py) authenticates
+the **intermediate** game manifest by its own hash. The Options installer
+also relies on it. Preserve that manifest and its checks separately when
+promoting the final targets. Verify each step from the published 1.3.6
+input, then compare the five final hashes to the [tested images](validation/candidate-1.3.7.md#faster-topic-scrolling-in-the-guide).
+The release command, manifest, player patches, screenshots and manuals
+must all describe those same five images. A successful intermediate build
+alone cannot qualify an earlier archive for distribution.
+
+The [base 1.3.7 build](validation/candidate-1.3.7.md) starts from the five
 [published 1.3.6 games](../distribution/game-1.3.6.json). Use the
 [build environment](../README.md#prepare) and the original HeartGold USA
 (Rev. 0) dump. Set `USA` and `ZIP136` to the dump and complete 1.3.6 ZIP.
@@ -192,10 +290,77 @@ The builder also checks the Route 47 encounter and dialogue in script member 260
 before and after the edit. Keep the 1.3.1 builder unchanged when reproducing
 older versions. The [encounter tests](validation/candidate-1.3.7.md#route-47)
 cover the bridge height, the two Grunts and Alakazam's interaction.
-The [new game manifest](../distribution/game-1.3.7.json) pins all five outputs.
+The [base game manifest](../distribution/game-1.3.7.json) pins these five intermediate outputs.
 Use absolute paths. Without `SGP_TM_136_ROM_DIR`, five ARM tests skip.
 Without `SGP_TM_137_ROM_DIR`, the installed-image test skips. Require
 both sets for release checks.
+
+For the [Challenge test build](../sgp131/rules137/challenge/), run its
+additional stage on a verified output of this recipe. Use a separate
+destination. Both games display 1.3.7. Check the
+[Challenge digests and overlay size](validation/candidate-1.3.7.md#challenge-test-build)
+before running a comparison. Its [patch builder](../sgp131/rules137/challenge/README.md#make-a-patch-for-an-original-game-or-a-previous-version)
+accepts either `--patch-from-usa` for the original USA Rev. 0 dump in all five
+languages or `--patch-from-136` for the matching localized 1.3.6 game. Each
+route checks the source before building and both decoders before writing
+the patch. Add `--battle-cxx17` to either command to include the ARM9
+battle modules compiled in C++17. The builder checks their linked bytes
+and entry addresses against the C11 build before inserting them.
+The staging inputs below still refer to the base game manifest.
+
+The [native Options build](../sgp131/rules137/options_hg/) adds the
+three-page interface, Guide controls and Box navigation to the checked
+Challenge image. Its command starts from the published 1.3.6 image
+in the destination language. Match the
+[complete destination digest](validation/candidate-1.3.7.md#native-options-build)
+before testing. Check both the USA Rev. 0 and matching 1.3.6 patches with
+the release decoders. Do not mix the Options target with a previous ZIP,
+an older manual or screenshots showing the X command bar.
+
+To check the final images in memory without writing another set of ROMs,
+use the restored 1.3.6 inputs and character map from above. Each call checks
+the final game against the Options builder's pinned SHA-256 and prints its
+language, size and digest.
+
+```sh
+for lang in EN IT FR ES DE
+do
+  python -B -m sgp131.rules137.options_hg "$lang" "$PREVIOUS/$lang.nds" "$CHARMAP" || exit 1
+done
+```
+
+For each change to these menus, compare both empty and occupied slots in
+Move Pokémon. Measure the first detected direction, first visible cursor
+movement, panel redraw and earliest accepted second direction separately.
+Repeat an occupied-slot move. Check the original selection sound and
+verify the final input state even when the wait starts and ends between
+samples. Check both Box-name directions, the party boundary and leaving
+and reopening the PC.
+Compare the party, all stored records and raw save before and after a
+browsing-only run. On a separate save copy, change the frame in Options,
+check the live preview and help, save in the field and verify the frame
+on a cold Continue. Test short repeated taps with different starting
+frames. A picture taken at rest cannot show a missed tap or an extra wait.
+
+Match the upper-right version on all three Options sheets to the version
+in the build. Cross both page boundaries in both directions. Check that
+the last sheet scrolls through every Custom and Pro row, that Shiny
+follows TMs and HMs and that R stops on the third sheet.
+Try each menu color, open the Guide and follow an article
+link. Check the four equal rows, centered arrows, title and counter in
+every language. Back out to the same entry. Test cancel and discard,
+then apply a new color and frame together. Confirm both after saving
+and restarting. The message frame and menu color are independent.
+Match the article border to the same frame in Options. Read the initial
+frame number from the game. Left from frame 1 selects 20 and Right from
+20 selects 1. Check both canvases, a seven-line page and the alignment
+of the list after returning. Compare the rendered border pixels when
+checking alignment. The DS scroll registers are write-only.
+
+For ARM9 development, the [separate camera experiment](../sgp131/rules137/challenge/README.md#experimental-arm9-camera-selector)
+rebuilds the field selector in C++17 and checks a direct USA Rev. 0
+patch against its own image and patch hashes. Keep these experimental
+outputs outside staging and the updater.
 
 For staging, keep all 51 previous sources and add the five published
 1.3.6 games. The 280 routes include five primary patches from the USA
@@ -569,11 +734,17 @@ frame in either direction. This check measures display timing only.
 
 ### Where the version appears
 
+Compare the [release series](../distribution/release_series.py) with the
+latest published tag. Reuse an unpublished version throughout its review.
+Add the next patch number once for a new game release. Documentation and
+tooling changes alone keep the current number. Never replace a published ZIP.
+
 | Surface | Owner and acceptance check |
 |---|---|
 | Title screen | The version is rendered into graphics tiles. Start from `title_pixels`, `_edits` and [the glyph renderer](../sgp131/identity.py). Check glyph coverage, tilemap, width and the rendered title on the final image. |
 | Continue / New Game | The native onboarding text bank contains the title at `onboarding_version.TITLE_ID`. Check the expected predecessor string, native glyph encoding, terminator, offsets and bank size. Open Continue on an existing save. [Bank codec](../sgp131/onboarding_version.py) |
 | Plus Settings | In the 1.3.4 layout, key 2 in member 51 of `a/0/3/8` holds the version. The ARM9 descriptor records the member CRC. Inspect `settings_member` and `_settings_edits` in the finishing stage. Revalidate layout and width for a new label, update the CRC and open Settings on the same save. |
+| Native Options | In the [three-page layout](../sgp131/rules137/options_hg/), verify the upper-right version on every page, including after loading an existing save. Check the title, Continue / New Game and Options in each of the five languages. |
 | Compiler and tests | Pin the actual compiled payloads, resource sizes and ownership for changed source. Update the relevant runtime/build checksums when their inputs change. Add successor tests for all three surfaces and wrong-predecessor rejection. [1.3.4 regression examples](../sgp131/test_release_134.py) |
 | Package and manuals | Create `game-<version>.json` and `release-<version>.json` under `source/distribution`. Review version admission in `player_package.py`, `reference_docs.py`, `illustrated_guides.py`, `player_notices.py` and `source/localization/cheats.py`. Check visible PDF titles and body, filenames, links, input/output hashes, route counts, covers and ZIP folder names. |
 | Public source and release page | Review README, CONTRIBUTING, CHANGELOG, the technical index, the current validation report, build and distribution guides, guide index/catalogue and release-note template. Render the template with the release series and check for unresolved fields. Compare the template's written route counts and device claims with the new evidence. Keep historical screenshots captioned with their original builds and old save/patch identities intact. |
@@ -593,6 +764,12 @@ Check complete inputs or use the pinned previous ZIP for older Plus routes.
 Derive the route count from `routes_by_target`. Public release retention and
 the number of recognized update inputs are independent.
 
+Start with the exact five approved images. If a staged directory already
+exists, compare its target hashes, documents, screenshots and verification
+report to the current build. Reuse it only if they match. Otherwise prepare
+the new package in a fresh directory. Preserve the earlier evidence under
+its original identity. Repeat affected tests after any target change.
+
 1. Generate each language's Installation and What's New PDFs with
    `reference_docs.render_player_documents`, its cheat files with
    `localization.cheats.generate`, and the eight shared English manuals with
@@ -608,21 +785,41 @@ the number of recognized update inputs are independent.
    Update [build-input-delivery.json](../distribution/build-input-delivery.json)
    with the final container and member identities and test developer-input
    retrieval from that ZIP. This pin lives outside the container.
-3. Work directly on `main`. Review the actual staged diff, run
+3. Generate the release page from the [template](../distribution/RELEASE-NOTES-TEMPLATE.md).
+   Lead with what players can do in this version. Use the actual menu names,
+   commands and exceptions. Keep the game overview, screenshots, credits and
+   community links. From 1.3.7, the **Latest update** section contains only
+   `Bug fixes`. Keep individual fixes and test results in the changelog and
+   validation report. Preview the rendered page. Match the five installation
+   guides and five primary patch names to the ZIP. Check linked files in the
+   candidate tree, then open the links once the tag is available.
+   The one player download must point directly to
+   `Sacred-Gold-Plus-<version>.zip` for all five languages.
+4. Work directly on `main`. Explicitly stage approved new public files with
+   their allowlist entries. Review the actual staged diff and run
    `git diff --check`, `git diff --cached --check` and
-   `python3 .github/check_public.py`. Explicitly stage approved new public
-   files with their allowlist entries. Run the relevant suites and the
+   `python3 .github/check_public.py`. Run the relevant suites and the
    [release tests](../README.md#run-the-tests). On an up-to-date origin,
    inspect **every outgoing commit**, including added-then-deleted files.
-   Push the approved source with `git push origin main`. Verify remote main
-   and successful Public checks on the exact candidate commit.
-4. Publish one final, numbered `X.Y.Z` release with an annotated tag on that
-   tested commit. A private GitHub draft can stage the upload. Verify its
-   single ZIP name, length, digest and notes before making it public with
+   Stop if any intermediate tree contains private material. After approval,
+   push just the reviewed branch with `git -c push.followTags=false push origin main`.
+   Verify remote main and successful [Public checks](../../.github/workflows/public-checks.yml)
+   on the exact candidate commit. CI checks the public files and Class A
+   tests. It does not build the game or publish a release.
+5. Publish one final, numbered `X.Y.Z` release with an annotated tag on that
+   tested commit. Push only that tag. Stage exactly one asset in the draft,
+   the multilingual ZIP. GitHub's automatic source archives are separate.
+   Verify the ZIP name, length, digest and release notes before going live with
    `draft=false`, `prerelease=false` and Latest. Confirm the remote tag peels
-   to the tested commit, `/releases/latest` resolves to the new version and an
-   anonymous client can download the asset. The previous stable release
-   must still have its working public download.
+   to the tested commit and `/releases/latest` resolves to the new version.
+   After an interruption, check the tag, draft, published page and asset
+   before resuming. Never overwrite an upload to resolve a mismatch.
+6. Follow the actual download link without signing in. Check the full byte
+   count and SHA-256 against the independent delivery receipt, reopen the
+   archive and repeat the [recovery checks](../distribution/README.md)
+   from the matching source tag. Verify the preceding stable download
+   against its own tag and receipt too. Check the rendered filenames, links,
+   screenshots and guide index from the public page.
 
 ### Keep the current release and one fallback
 
@@ -645,6 +842,12 @@ partial retirement resumes by checking which exact object still exists.
 Never move a tag to a new commit, reuse a retired version number or rewrite
 published source history. The [GitHub CLI reference](https://cli.github.com/manual/gh_release_delete)
 documents the distinction between removing a release and removing its tag.
+
+After verification, stop all producers and readers before removing any
+temporary files. Remove only reproducible intermediates whose inputs and
+rebuild procedure have been verified. Keep original inputs, supported
+updater sources, saves, rollback copies, source history, tests and unique
+evidence. Record what was retained and how much space was recovered.
 
 ### Optional Hackdex distribution
 

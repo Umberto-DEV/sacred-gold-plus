@@ -2,8 +2,10 @@
 
 ## 1.3.7 (unreleased)
 
-The [Italian upgrade test](source/docs/validation/candidate-1.3.7.md#italian-upgrade-from-136)
-used the updater in the ZIP and an existing save. The
+The [current Italian candidate](source/docs/validation/candidate-1.3.7.md#italian-in-place-update-with-an-existing-save)
+passed the save and cold restart checks with and without the active codes.
+The [earlier upgrade test](source/docs/validation/candidate-1.3.7.md#italian-upgrade-from-136)
+used the updater in the earlier ZIP. The
 [bedroom PC report](source/docs/validation/candidate-1.3.7.md#bedroom-mailbox)
 on DSi remains open.
 
@@ -17,14 +19,41 @@ on DSi remains open.
   for a few steps first. After a door or menu, release the direction and
   press it again. The setting lasts until you restart. Battles, dialogue,
   music, cycling and Surf keep their usual pace.
+- The [new Options build](source/sgp131/rules137/options_hg/) brings back
+  the HeartGold row layout, red selection border and message frames.
+  Scroll through three pages or jump between them with L and R. Down
+  from Walk speed takes you to EVs and IVs. Shiny mode now sits just below
+  TMs and HMs on the same page. Change
+  values with Left and Right, including Walk speed, EVs and IVs, and TMs
+  and HMs. Y opens help for the selected row. A advances the text or closes
+  the last page. From the list, A applies your changes and closes Options.
+  B asks whether to keep unsaved changes. Preview all 20 message frames on
+  the Touch Screen as you scroll. Save your game to keep permanent settings.
+  [Test results](source/docs/validation/candidate-1.3.7.md#native-options-build)
+- **Menu color** on the second page gives Options and the Guide a shared
+  color. Choose Blue, Sky blue, Green, Orange or Red. You can preview it
+  with Left and Right. The message frame you choose on the first page
+  also surrounds Guide articles.
+- Options shows the game version in the upper right. The Guide uses
+  the same rows, arrows and red cursor. Its four categories lead to
+  topic lists and full-page explanations. The page number stays in
+  view. The field menu shows GUÍA in Spanish and HILFE in German.
+- Field characters now load one model at a time automatically, including
+  on older saves. The Characters setting has been removed from Options.
+- In Move Pokémon, the cursor starts moving while the game loads the next
+  Pokémon’s details. While holding a Pokémon, you can move again sooner
+  in both the grid and the row of Box thumbnails. Switching Boxes from
+  the Box name also finishes sooner.
+- Hold Up or Down to scroll faster through Options and the Guide lists.
+  The slides between pages are shorter. When the Guide scrolls by one
+  topic, the four topics still in view move with the selection. This
+  makes it easier to follow a quick change of direction.
 - The two sets of rules are independent. Both start with the 1.3.6 behavior.
-  Press X after Professor Oak’s introduction or open Options during play.
-  Press A to open a rule. Use Up or Down to select a row and Left or Right
-  to change it. Press A to accept or B to cancel.
-  - In a new game, select Confirm in the Rules list, press A, then press A
-    again on the main setup screen. B in the list discards your changes.
-  - On the main Options screen, press X. Cancel is selected first.
-    Press Left to select Apply, then press A and save your game.
+  For a new game, press X after Professor Oak’s introduction. Press A to
+  open a rule. Change it with Left or Right and press A to accept or B to
+  cancel. Select Confirm in the Rules list, press A, then press A again on
+  the main setup screen. B in the list discards your changes. The earlier
+  single-list Options build uses X, Left and A to apply settings during play.
 - Under **EVs and IVs**, choose Custom to set all six IVs to 31 for your
   starter, future regular catches or both. The starter choice locks when
   you receive it. Gifts, Eggs, trades and Pokémon you already own keep
@@ -34,6 +63,23 @@ on DSi remains open.
   You can still reduce EVs and continue level-only courses. For opposing
   story Trainers, select perfect IVs, zero EVs or both. Allies keep their
   usual stats.
+- The current candidate includes [Challenge](source/sgp131/rules137/challenge/),
+  third EVs and IVs preset. In regular story battles, your party, wild
+  Pokémon, allied Trainers and opponents fight with 31 IVs and 0 EVs
+  in every stat. Your existing Pokémon keep their original IVs and EVs
+  outside battle. EV gains stop. Your starter and future catches made
+  through the regular capture routine keep the perfect
+  IVs they receive, even if you later leave Challenge. The earlier 1.3.7
+  package had the first two presets. The Challenge build tool
+  now makes a direct patch for either the original USA Rev. 0 game
+  or a 1.3.6 copy in the chosen language. The optional C++17 build of
+  the two battle modules produced identical patches on both paths in
+  all five languages. A [separate camera build](source/docs/validation/candidate-1.3.7.md#experimental-arm9-camera-selector)
+  also compiles the map camera selector in C++17. Its experimental
+  patches have their own checksums and stay outside the release.
+  [Upgrade tests in all five languages](source/docs/validation/candidate-1.3.7.md#save-and-menu-checks-in-all-five-languages)
+  kept the same advanced party, Box contents, Plus settings and expanded
+  Bag after an in-game save and a cold restart.
 - Under **TMs and HMs**, Original uses up one TM when you teach a move.
   Custom keeps the TM in your Bag. You still need a compatible Pokémon
   to learn the move. With Custom, helpers can perform all eight HM moves

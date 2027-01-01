@@ -14,6 +14,10 @@
 !*.c
 !*.h
 !*.cpp
+!/source/sgp131/rules137/options_hg/chrome.inc
+!/source/sgp131/rules137/options_hg/fondi.inc
+!/source/sgp131/rules137/options_hg/palette.inc
+!/source/sgp131/rules137/options_hg/render.inc
 !/source/features/manutenzione/sorgenti/*.S
 !/source/features/camera/sorgenti/camera.S
 !/source/features/capacita-borsa/pockets.S
