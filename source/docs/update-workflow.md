@@ -43,6 +43,7 @@ identities and document-only workflow. Preserve their frozen hashes and reports.
 | --- | --- |
 | Player features and supported languages | root `README.md`, `CHANGELOG.md`, current change register |
 | Locale ownership, original inputs and native presentation | `localization.md`, `localization/languages.json`, `localization/locales/<locale>/` |
+| Menu, help and contextual Guide screens | [HGSS interface contract](hgss-ui-contract.md), including entry points outside the field menu |
 | Shared core, compiler/input pins and activation | `source/README.md`, `sgp131/README.md`, actual workbench receipts |
 | Save layout, migration and preserved fields | repository save requirements, event-bank/Plus/Bag owner sources, existing raw-save comparisons |
 | Exact candidate acceptance | a new dated/versioned report under `docs/validation/`; [physical test method](native-hardware-validation.md) |
@@ -236,28 +237,18 @@ again whenever replacing the shared scene.
 
 ### Build and stage 1.3.7
 
-The current [Options, Guide and PC Boxes test build](validation/candidate-1.3.7.md#native-options-build)
-uses the [Options builder](../sgp131/rules137/options_hg/). It runs the
-earlier stages internally. The base manifests and package examples in
-this section identify an earlier 1.3.7. Use the complete game digest to
-distinguish them. Before a release, update the game and package contracts,
-rebuild the guides and verify the full updater matrix for the chosen game.
+The [release builder](../sgp131/release_137.py) starts from the five
+[published 1.3.6 games](../distribution/game-1.3.6.json). Use either the
+[1.3.7 download and recovery files](../distribution/README.md#rebuild-from-the-137-download)
+or the complete 1.3.6 ZIP as shown below. Both paths use the same
+composition and verification commands.
 
-The [Challenge builder](../sgp131/rules137/challenge/__init__.py) authenticates
-the **intermediate** game manifest by its own hash. The Options installer
-also relies on it. Preserve that manifest and its checks separately when
-promoting the final targets. Verify each step from the published 1.3.6
-input, then compare the five final hashes to the [tested images](validation/candidate-1.3.7.md#faster-topic-scrolling-in-the-guide).
-The release command, manifest, player patches, screenshots and manuals
-must all describe those same five images. A successful intermediate build
-alone cannot qualify an earlier archive for distribution.
-
-The [base 1.3.7 build](validation/candidate-1.3.7.md) starts from the five
-[published 1.3.6 games](../distribution/game-1.3.6.json). Use the
-[build environment](../README.md#prepare) and the original HeartGold USA
-(Rev. 0) dump. Set `USA` and `ZIP136` to the dump and complete 1.3.6 ZIP.
-Set `PREVIOUS` and `CANDIDATE` to unused private paths under an existing
-directory. Set `CHARMAP` to the same table as in the 1.3.6 procedure.
+Run from the repository root in the [build environment](../README.md#prepare).
+Set `USA` to your unmodified HeartGold USA (Rev. 0) dump and `ZIP136` to the
+[1.3.6 ZIP](https://github.com/Umberto-DEV/sacred-gold-plus/releases/download/1.3.6/Sacred-Gold-Plus-1.3.6.zip).
+Use absolute paths. Set `PREVIOUS` and `CANDIDATE` to unused private paths
+under an existing directory. Set `CHARMAP` to the pinned `charmap.txt`
+with SHA-256 `58861d34f40623fd2a9b29c10a79ee2ec872182285a288381759a3b251412ded`.
 
 ```sh
 export PYTHONPATH=source:source/distribution
@@ -270,9 +261,30 @@ python -m unittest sgp131.test_release_137 sgp131.test_reusable_tm
 python -m unittest discover -s source/sgp131/rules137 -t source
 ```
 
-The [builder](../sgp131/release_137.py) verifies the five inputs first.
-It changes the title, Continue screen, Plus settings label and its checksum,
-then installs [the game rules](../sgp131/rules137/). It verifies
+The builder authenticates all five inputs before staging any outputs.
+Each game goes through four stages.
+
+1. The base changes the title, Continue screen, settings label and checksum.
+   It also installs the [game rules](../sgp131/rules137/) and Route 47 fix.
+2. The [Challenge builder](../sgp131/rules137/challenge/) checks the exact
+   [intermediate manifest](../distribution/intermediate-1.3.7.json) and
+   game before installing the third EV and IV preset.
+3. The [Options builder](../sgp131/rules137/options_hg/) checks the Challenge
+   image, adds the three-page interface, Guide controls and Box navigation,
+   updates localized labels and enables automatic field character loading.
+4. [First-time Plus setup](../sgp131/rules137/first/) checks the Options
+   image and installs the same editor for New Game and for Continue
+   without a Plus record. It preserves the native save layout.
+
+`build` compares the complete outputs with the [game manifest](../distribution/game-1.3.7.json).
+`verify` repeats the composition and compares every byte with the five
+files in `CANDIDATE`. Check the hashes against the
+[tested images](validation/candidate-1.3.7.md).
+Use these final images for the TM tests, patches, screenshots and manuals.
+Without `SGP_TM_136_ROM_DIR`, five ARM tests skip. Without `SGP_TM_137_ROM_DIR`,
+the installed-image test skips. Require both sets for release checks.
+
+The builder checks the three version labels on the final images. It verifies
 the Thumb call at the end of TM teaching and checks the surrounding
 code against the complete original routine. Validate the settings scene
 and its callbacks, the expanded menus and all five language banks.
@@ -290,37 +302,24 @@ The builder also checks the Route 47 encounter and dialogue in script member 260
 before and after the edit. Keep the 1.3.1 builder unchanged when reproducing
 older versions. The [encounter tests](validation/candidate-1.3.7.md#route-47)
 cover the bridge height, the two Grunts and Alakazam's interaction.
-The [base game manifest](../distribution/game-1.3.7.json) pins these five intermediate outputs.
-Use absolute paths. Without `SGP_TM_136_ROM_DIR`, five ARM tests skip.
-Without `SGP_TM_137_ROM_DIR`, the installed-image test skips. Require
-both sets for release checks.
 
-For the [Challenge test build](../sgp131/rules137/challenge/), run its
-additional stage on a verified output of this recipe. Use a separate
-destination. Both games display 1.3.7. Check the
-[Challenge digests and overlay size](validation/candidate-1.3.7.md#challenge-test-build)
-before running a comparison. Its [patch builder](../sgp131/rules137/challenge/README.md#make-a-patch-for-an-original-game-or-a-previous-version)
-accepts either `--patch-from-usa` for the original USA Rev. 0 dump in all five
-languages or `--patch-from-136` for the matching localized 1.3.6 game. Each
-route checks the source before building and both decoders before writing
-the patch. Add `--battle-cxx17` to either command to include the ARM9
-battle modules compiled in C++17. The builder checks their linked bytes
-and entry addresses against the C11 build before inserting them.
-The staging inputs below still refer to the base game manifest.
+For development only, set `BASE137` to a separate, unused directory path.
+To stop before Challenge, use the same switch on both commands.
 
-The [native Options build](../sgp131/rules137/options_hg/) adds the
-three-page interface, Guide controls and Box navigation to the checked
-Challenge image. Its command starts from the published 1.3.6 image
-in the destination language. Match the
-[complete destination digest](validation/candidate-1.3.7.md#native-options-build)
-before testing. Check both the USA Rev. 0 and matching 1.3.6 patches with
-the release decoders. Do not mix the Options target with a previous ZIP,
-an older manual or screenshots showing the X command bar.
+```sh
+python -m sgp131.release_137 build "$PREVIOUS" "$BASE137" --charmap "$CHARMAP" --base-only
+python -m sgp131.release_137 verify "$PREVIOUS" "$BASE137" --charmap "$CHARMAP" --base-only
+```
 
-To check the final images in memory without writing another set of ROMs,
-use the restored 1.3.6 inputs and character map from above. Each call checks
-the final game against the Options builder's pinned SHA-256 and prints its
-language, size and digest.
+The [standalone Challenge command](../sgp131/rules137/challenge/README.md#build-and-verification)
+consumes these intermediate files. Its own [output hashes](validation/candidate-1.3.7.md#challenge-test-build)
+identify the next stage. All four stages display 1.3.7. Keep every
+intermediate set and its test patches outside release staging.
+
+To check the intermediate Options images in memory, use the restored
+1.3.6 inputs and character map from above. Each call checks the image
+before first-time setup against the Options builder's pinned SHA-256 and
+prints its language, size and digest.
 
 ```sh
 for lang in EN IT FR ES DE
@@ -328,6 +327,24 @@ do
   python -B -m sgp131.rules137.options_hg "$lang" "$PREVIOUS/$lang.nds" "$CHARMAP" || exit 1
 done
 ```
+
+The single-language Options command accepts `--patch-from-usa` for the
+USA Rev. 0 dump or `--patch-from-136` for the matching 1.3.6 game. Supply
+`--rompatcher` and a new `--output` file for either patch route. Each
+route checks both decoders. Add `--battle-cxx17` to compare the linked
+ARM9 battle modules and entry points with the C11 build.
+
+In every language, start a new game and check that setup precedes
+Professor Oak. Test **B** after edits, then **A** in a fresh run.
+Check the help on the bottom screen and confirm that the welcome
+appears on top with the Poké Ball below. Confirm that the original
+tutorial follows without the three extra Plus pages. Choose a character
+and name. Check the Guide from the field and the START entry in the
+Summary on the stats page.
+Check your choices again in the field, after SAVE and on a cold
+Continue. Repeat both paths from a save without Plus settings.
+This time there should be no welcome or naming screen. An existing valid Plus record must skip setup. A rejected
+record must never be treated as an absent one.
 
 For each change to these menus, compare both empty and occupied slots in
 Move Pokémon. Measure the first detected direction, first visible cursor
@@ -349,8 +366,9 @@ follows TMs and HMs and that R stops on the third sheet.
 Try each menu color, open the Guide and follow an article
 link. Check the four equal rows, centered arrows, title and counter in
 every language. Back out to the same entry. Test cancel and discard,
-then apply a new color and frame together. Confirm both after saving
-and restarting. The message frame and menu color are independent.
+then apply a new color and frame together with A on the Options list.
+Confirm both after saving and restarting. The message frame and menu
+color are independent.
 Match the article border to the same frame in Options. Read the initial
 frame number from the game. Left from frame 1 selects 20 and Right from
 20 selects 1. Check both canvases, a seven-line page and the alignment
@@ -742,7 +760,7 @@ tooling changes alone keep the current number. Never replace a published ZIP.
 | Surface | Owner and acceptance check |
 |---|---|
 | Title screen | The version is rendered into graphics tiles. Start from `title_pixels`, `_edits` and [the glyph renderer](../sgp131/identity.py). Check glyph coverage, tilemap, width and the rendered title on the final image. |
-| Continue / New Game | The native onboarding text bank contains the title at `onboarding_version.TITLE_ID`. Check the expected predecessor string, native glyph encoding, terminator, offsets and bank size. Open Continue on an existing save. [Bank codec](../sgp131/onboarding_version.py) |
+| Continue / New Game | Preserve the predecessor bank check at `onboarding_version.TITLE_ID`. For 1.3.7, the visible label comes from [first_text.py](../sgp131/rules137/first/first_text.py). Check width and the rendered title strip in all five languages. |
 | Plus Settings | In the 1.3.4 layout, key 2 in member 51 of `a/0/3/8` holds the version. The ARM9 descriptor records the member CRC. Inspect `settings_member` and `_settings_edits` in the finishing stage. Revalidate layout and width for a new label, update the CRC and open Settings on the same save. |
 | Native Options | In the [three-page layout](../sgp131/rules137/options_hg/), verify the upper-right version on every page, including after loading an existing save. Check the title, Continue / New Game and Options in each of the five languages. |
 | Compiler and tests | Pin the actual compiled payloads, resource sizes and ownership for changed source. Update the relevant runtime/build checksums when their inputs change. Add successor tests for all three surfaces and wrong-predecessor rejection. [1.3.4 regression examples](../sgp131/test_release_134.py) |

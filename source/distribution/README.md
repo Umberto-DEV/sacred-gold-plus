@@ -2,9 +2,9 @@
 
 ## Prepare a successor
 
-The [1.3.7 candidate procedure](../docs/update-workflow.md#build-and-stage-137)
+The [1.3.7 release procedure](../docs/update-workflow.md#build-and-stage-137)
 uses the original USA dump and the complete 1.3.6 download. The
-[five candidate games](game-1.3.7.json) have 56 recognized inputs each.
+[five game editions](game-1.3.7.json) have 56 recognized inputs each.
 The staged package has five primary routes and 275 direct upgrades.
 Keep the 1.3.6 receipt with its original ZIP when the delivery pin changes.
 

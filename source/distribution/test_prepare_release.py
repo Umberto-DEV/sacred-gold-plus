@@ -65,6 +65,21 @@ class PrepareReleaseTests(unittest.TestCase):
                 self.assertIn('34', words['d:news:1'])
                 self.assertIn('Surf', words['d:news:1'])
 
+    def test_summary_shortcut_added_to_all_five_137_guides(self):
+        editions = ('EN', 'IT', 'FR', 'ES', 'DE')
+        load = prepare.reference_docs.load_player_documents
+        texts = set()
+        for language in editions:
+            previous = load(language, combined=True, version='1.3.6')['d:news:10']
+            current = load(language, combined=True, version='1.3.7')['d:news:10']
+            self.assertTrue(current.startswith(previous + ' '))
+            self.assertIn('START', current[len(previous):])
+            texts.add(current[len(previous):])
+        self.assertEqual(len(texts), len(editions))
+        for version in ('1.3.5', '1.3.6', '1.3.7'):
+            self.assertEqual('three short Guide pages' in prepare.release_notes(version),
+                             version == '1.3.7')
+
     def test_137_notes_and_guides_distinguish_tms_from_optional_codes(self):
         notes = prepare.release_notes('1.3.7')
         for phrase in ('280 direct routes from 56 recognized', '55 supported Plus',
@@ -123,7 +138,7 @@ class PrepareReleaseTests(unittest.TestCase):
         }.items():
             with self.subTest(locale=locale):
                 text = prepare.reference_docs.load_player_documents(locale, combined=True, version='1.3.7')['d:news:1']
-                for term in ('X', *terms):
+                for term in terms:
                     self.assertIn(term, text)
         for text in (prepare.release_notes('1.3.7'), str(guides.game_text('1.3.7'))):
             for term in ('EVs and IVs', 'TMs and HMs', 'Custom', 'Original'):
@@ -148,23 +163,88 @@ class PrepareReleaseTests(unittest.TestCase):
             for word in ('Walk speed', 'Hold R', 'Fast', 'session'):
                 self.assertIn(word, text)
 
-    def test_137_new_game_and_options_have_distinct_confirmation_steps(self):
-        labels = {
-            'EN': ('Confirm', 'Left', 'Apply', 'save'),
-            'IT': ('Conferma', 'Sinistra', 'Applica', 'salva'),
-            'FR': ('Confirmer', 'Gauche', 'Appliquer', 'sauvegardez'),
-            'ES': ('Confirmar', 'Izquierda', 'Aplicar', 'guarda'),
-            'DE': ('Bestätigen', 'Links', 'Übernehmen', 'speichere'),
+    def test_137_setup_and_in_game_options_have_distinct_controls(self):
+        from sgp131.rules137.first.first_text import BOTH, TITLE
+        setup = {
+            'EN': ('New Game', 'before Professor Oak', 'lower left', 'welcome'),
+            'IT': ('Nuova partita', 'prima delle domande del Prof. Oak', 'in basso a sinistra', 'saluto'),
+            'FR': ('Nouvelle partie', 'avant les questions du Prof. Chen', 'en bas à gauche', 'bienvenue'),
+            'ES': ('Nueva partida', 'antes de las preguntas del Prof. Oak', 'abajo a la izquierda', 'bienvenida'),
+            'DE': ('Neues Spiel', 'vor Prof. Eichs Fragen', 'unten links', 'Willkommensgruß'),
         }
-        for locale, (confirm, left, apply, save) in labels.items():
+        labels = {
+            'EN': ('Continue', 'press A to apply', 'Yes', 'No', 'Save'),
+            'IT': ('Continua', 'premi A per applicare', 'Sì', 'No', 'Salva'),
+            'FR': ('Continuer', 'appuyez sur A pour appliquer', 'Oui', 'Non', 'Sauvegardez'),
+            'ES': ('Continuar', 'pulsa A para aplicar', 'Sí', 'No', 'Guarda'),
+            'DE': ('Fortsetzen', 'übernimmst du mit A', 'Ja', 'Nein', 'Speichere'),
+        }
+        for locale, (resume, apply, yes, no, save) in labels.items():
             words = prepare.reference_docs.load_player_documents(locale, combined=True, version='1.3.7')
-            with self.subTest(locale=locale, menu='New Game'):
-                self.assertRegex(words['d:news:1'], rf'\b{confirm}\b.*?\bA\b.*?\bA\b')
+            with self.subTest(locale=locale, menu='Setup'):
+                for key in ('d:news:1', 'd:walk:firstplay'):
+                    self.assertIn(TITLE[locale], words[key])
+                    self.assertIn(resume, words[key])
+                    for term in setup[locale]:
+                        self.assertIn(term, words[key])
+                    self.assertNotRegex(words[key], r'\bX\b|1\.1\b')
+                    self.assertRegex(words[key], rf'\bY\b.*?\bA\b.*?\bB\b.*?\bY\b.*?\bA\b.*?\bB\b.*?{save}')
+                self.assertIn(BOTH[locale], words['d:news:1'])
             with self.subTest(locale=locale, menu='Options'):
-                self.assertRegex(words['d:news:8'], rf'\bX\b.*?\b{left}\b.*?\b{apply}\b.*?\bA\b.*?(?i:\b{save}\b)')
+                options = words['d:news:8']
+                self.assertNotRegex(options, r'\bX\b')
+                self.assertRegex(options, rf'\bY\b.*?\bA\b.*?{apply}.*?\bB\b.*?\b{yes}\b.*?\b{no}\b.*?\bB\b.*?{save}')
+                previous = prepare.reference_docs.load_player_documents(locale, combined=True, version='1.3.6')
+                self.assertRegex(previous['d:news:8'], r'\bX\b')
         guide = str(guides.game_text('1.3.7'))
-        self.assertRegex(guide, r'\bConfirm\b.*?\bA\b.*?\bA\b')
-        self.assertRegex(guide, r'\bX\b.*?\bLeft\b.*?\bApply\b.*?\bA\b.*?\b[Ss]ave\b')
+        self.assertIn(TITLE['EN'], guide)
+        self.assertIn('Continue', guide)
+        for term in setup['EN']:
+            self.assertIn(term, guide)
+        self.assertNotRegex(guide, r'\bX\b|Select Confirm')
+        self.assertIn('press A to apply', guide)
+        for obsolete in ('X asks', 'confirm Apply', 'select Apply', 'below TMs and HMs', 'Game, Plus and Shiny'):
+            self.assertNotIn(obsolete, guide)
+
+    def test_137_rendered_news_covers_the_current_menus_and_challenge(self):
+        from pypdf import PdfReader
+        from sgp131.rules137.first.first_text import TITLE
+        for locale, target in self.game['targets'].items():
+            target['name'] = f'Sacred Gold Plus 1.3.7 {locale}.nds'
+        cfg = prepare.successor('1.3.7', dict(self.game, version='1.3.7'))
+        labels = {
+            'EN': ('Challenge', 'Hidden Power', 'Menu color', 'Sky blue', 'Red', 'Guide', 'Move Pokémon', 'Pro search'),
+            'IT': ('Sfida', 'Introforza', 'Colore menu', 'Azzurro', 'Rosso', 'Guida', 'Sposta Pokémon', 'Ricerca Pro'),
+            'FR': ('Défi', 'Puissance Cachée', 'Couleur du menu', 'Bleu ciel', 'Rouge', 'Guide', 'Boîtes', 'Recherche Pro'),
+            'ES': ('Desafío', 'Poder Oculto', 'Color del menú', 'Celeste', 'Rojo', 'Guía', 'Cajas', 'Búsqueda Pro'),
+            'DE': ('Herausforderung', 'Kraftreserve', 'Menüfarbe', 'Hellblau', 'Rot', 'HILFE', 'Boxen', 'Pro-Suche'),
+        }
+        for locale, terms in labels.items():
+            with self.subTest(locale=locale):
+                docs = prepare.reference_docs
+                words = docs.load_player_documents(locale, combined=True, version='1.3.7')
+                install, news = docs.render_facts(locale, None, None, cfg, self.root / locale, _player_package=True)
+                self.assertEqual(prepare.check_pdf(install, cfg), 7)
+                first_play = ' '.join(PdfReader(install).pages[4].extract_text().split())
+                self.assertIn(docs.FIRST_SETUP_137[locale], first_play)
+                self.assertIn(docs.SETUP_ROWS_137[locale], first_play)
+                self.assertEqual(prepare.check_pdf(news, cfg), 4)
+                content = ' '.join(' '.join(page.extract_text() for page in PdfReader(news).pages).split())
+                self.assertIn(docs.FIRST_SETUP_137[locale], content)
+                for term in ('SGP v1.3.7', TITLE[locale], '467', '20', 'L/R', *terms):
+                    self.assertIn(term, content)
+                self.assertIn(terms[0], words['d:news:15'])
+                if locale == 'ES':
+                    self.assertNotIn('Bolsa', content)
+                self.assertNotIn('1.3.6', content)
+                self.assertIn('31', words['d:news:1'])
+                self.assertIn('0 FP' if locale == 'DE' else '0 EV', words['d:news:1'])
+                self.assertIn('40', words['d:news:20'])
+                self.assertIn('18', words['d:news:23'])
+        guide = str(guides.game_text('1.3.7'))
+        for phrase in ('Challenge', 'Hidden Power', 'Safari Zone', 'Menu color', '20 message frames',
+                       'Move Pokémon', 'Pro search', 'automatically'):
+            self.assertIn(phrase, guide)
 
     def test_137_return_trip_after_disabling_helpers(self):
         labels = {

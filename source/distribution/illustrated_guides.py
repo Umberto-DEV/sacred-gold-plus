@@ -252,6 +252,8 @@ DEFAULT_LOCATION_NOTES = (
     'The daily fishing outbreaks are Whiscash in Violet City, Qwilfish on Route 32, Remoraid on Route 44 and Relicanth on Route 12. Their swarm pools apply only during the corresponding outbreak.',
     'The original guide excludes Headbutt trees. Its area pages do not provide complete Safari object-gate or Bug-Catching Contest instructions.')
 
+_LEGACY_SEARCH = ('p', 'Search chooses an already-seen species from the current area and method, respecting time, terrain, forms, owned rods and progression. It requires 40 valid steps. Prepare the hunt in settings, confirm Apply and return to a free field. A successful Search spends the charge. Changing mode or target resets chain and charge, while cancelling preserves them.')
+
 GAME_TEXT = [
     ('h2', 'Guide and summary controls'),
     ('p', 'Open Guide from the field menu. Choose Training, Evolutions, Special Pokemon or Items and TMs. A opens an entry or link, B returns, and L/R or Left/Right jumps five entries in lists. Returning from a link restores the previous position. The Guide contains 467 entries.'),
@@ -263,7 +265,7 @@ GAME_TEXT = [
     ('p', 'The main Bag pocket has 252 slots, with expanded capacity in other pockets. Consecutive Rare Candy use keeps the party menu open and retains normal move-learning and evolution prompts. The classic camera is used in 52 interiors and caves, while the wider Plus view remains outdoors.'),
     ('h2', 'Shiny profiles and Search'),
     ('p', 'Classic uses 1/512 for eligible generation. Pro starts at 1/4096 for the chosen target, then improves to 1/2048 after 10 successes, 1/1024 after 20 and 1/512 after 40. The next generated encounter uses the completed threshold. Catching or defeating the target advances the chain. Another ordinary species, escape, loss or draw breaks it. No threshold guarantees a shiny.'),
-    ('p', 'Search chooses an already-seen species from the current area and method, respecting time, terrain, forms, owned rods and progression. It requires 40 valid steps. Prepare the hunt in settings, confirm Apply and return to a free field. A successful Search spends the charge. Changing mode or target resets chain and charge, while cancelling preserves them.'),
+    _LEGACY_SEARCH,
     ('p', 'A normal SAVE retains mode, target, chain and random state. A cold restart resets the step charge. Eggs, gifts, starters, trades, Mystery Gift, roamers, trainer Pokemon, Safari, contests, doubles and forced events retain their separate native paths. Eligible ordinary statics use base odds without a chain bonus. Existing Pokemon are never rerolled.'),
     ('gallery', str(GALLERY)),
     ('caption', 'Historical public gallery: English 1.3.1 Guide presentation, captured 6 November 2026. This image illustrates the interface and is not a new 1.3.2 runtime test.'),
@@ -282,53 +284,82 @@ _TM_USE_137 = ('In Options, the initial setting for TMs and HMs is Original. Tea
 def game_text(version):
     if version not in STAGED:
         return GAME_TEXT
+    wifi = ('p', 'Options lets you select a DS Wi-Fi profile. With profile 2 or 3 selected, Mystery Gift uses profile 1. If a requested profile is missing, the game uses the first one set up. The default leaves the choice to the game.')
+    everyday = GAME_TEXT[GAME_TEXT.index(('h2', 'Bag, camera and everyday play')):]
+    training = [
+        ('h2', 'Trainer difficulty'),
+        ('p', 'Set Trainer difficulty and wild level scaling separately. Levels cap at 100. Plus raises Trainer levels, changes some teams and replaces nine moves across seven Trainers. Normal keeps their original teams. A Poke Ball marks species you have caught, even in Trainer battles.'),
+        ('h2', 'Check your stats' if version == '1.3.7' else 'EVs and IVs'),
+        ('p', 'On the Pokemon summary, L shows EVs, R shows IVs and SELECT returns to stats.'
+              + (' Press START on the stats page for a short guide to EVs and IVs.'
+                 if version == '1.3.7' else '')),
+        # The Training section below already prints the six in-game entries,
+        # including IV inheritance, Hidden Power, EV costs and course limits.
+    ]
+    if version == '1.3.7':
+        menus = reference_docs.MENUS_137['EN']
+        everyday[everyday.index(_LEGACY_SEARCH)] = (
+            'p', reference_docs.PRO_SEARCH_137_EN +
+            ' Changing mode or target resets the chain and charge. Canceling keeps them both.')
+        return [
+            ('h2', 'New Game and Continue'),
+            ('p', reference_docs.FIRST_SETUP_137['EN']),
+            ('p', reference_docs.SETUP_ROWS_137['EN']),
+            ('h2', 'Options during play'),
+            ('p', menus[3]),
+            ('p', menus[8]),
+            ('h2', 'EVs and IVs'),
+            ('p', 'Default keeps the usual rules. Choose Custom to set all six IVs to 31 for your starter '
+                  'before you receive it, for future regular catches or for both. The combined setting '
+                  'is called Both at setup and Starter+Catches in Options. Other gifts, trades, '
+                  'Eggs and Pokémon you already own keep their IVs. For opposing story Trainers, you can '
+                  'select perfect IVs, zero EVs or both. These settings leave allies unchanged.'),
+            ('p', 'Before turning off EV gains or choosing Challenge, pick up any Pokémon enrolled in an '
+                  'EV course at Day Care, even if the course has finished. Cancel any pending request to '
+                  'raise EVs. You can still lower EVs and continue level-only courses.'),
+            ('h2', 'Challenge'),
+            ('p', 'Under EVs and IVs, press Right twice from Default. In regular story battles, your party, '
+                  'partners, opposing Trainers and wild Pokémon use 31 IVs and 0 EVs in every stat. '
+                  'Hidden Power can change in battle and HP can round after damage or healing. Your existing '
+                  'Pokémon keep their own IVs and EVs outside battle. Breeding uses stored IVs.'),
+            ('p', 'EV gains stop. A starter or regular catch obtained in Challenge keeps its perfect IVs '
+                  'even after you switch back. Choose Custom to return to your previous choices. The '
+                  'temporary battle stats exclude roamers, the Safari Zone, the Bug-Catching Contest, '
+                  'Pal Park, tutorials, link battles, recordings and special facilities. The EV and '
+                  'capture rules can still apply there.'),
+            ('h2', 'TMs and HMs'),
+            ('p', _TM_USE_137),
+            ('h2', 'Walk speed'),
+            ('p', reference_docs.WALK_SPEED_137['EN']),
+            ('h2', 'Guide'),
+            ('p', menus[7]),
+            ('h2', 'PC Boxes'),
+            ('p', menus[23]),
+            ('h2', 'In the field'),
+            ('p', 'The road ahead loads sooner as you ride north from Route 34 into Goldenrod City. '
+                  'When your follower uses Surf, it can step around you if there is room on the shore. '
+                  'If you saved on Route 47 just below Mira and the two Team Rocket Grunts are still '
+                  'there after updating, take one step right, then one left to trigger the double battle.'),
+            ('h2', 'Wi-Fi connection'),
+            wifi,
+            ('h2', 'Optional cheats for wild Pokémon'),
+            ('p', 'Read Cheats/README.txt first. Enable just one of the 25 nature codes before the encounter. '
+                  'Leave shiny, gender and PID codes off. The code can change which Pokémon are shiny. '
+                  'Restart the game after turning it off.'),
+        ] + training + everyday
     intro = (
         'In 1.3.6, riding north from Route 34 into Goldenrod City loads the next stretch of road sooner. '
         'When your follower uses Surf, it can step around you if there is room on the shore. Your settings carry over.'
         if version == '1.3.6' else
         f'In {version}, the Bag, Options and Guide respond sooner. Options and the Guide have new frames. Your settings carry over. Look for foamy waves on the beach west of the Pokemon Center in Cherrygrove City.'
     )
-    additions = []
-    if version == '1.3.7':
-        intro = ('The road ahead loads sooner as you ride north from Route 34 into Goldenrod City. '
-                 'When your follower uses Surf, it can step around you if there is room on the shore.')
-        additions = [
-            ('h2', 'Game rules'),
-            ('p', 'In a new game, press X after Professor Oak’s introduction. During play, open Options. '
-                  'You can change the two rules independently. Press A to open a rule. Use Up or Down '
-                  'to select a row and Left or Right to change it. A accepts your edits and B cancels them.'),
-            ('p', 'In a new game, select Confirm in the Rules list, press A, then press A again on the '
-                  'main setup screen. Pressing B in the list discards your changes.'),
-            ('p', 'On the main Options screen, press X. Cancel is selected first. Press Left to select '
-                  'Apply, then press A. Save your game to keep your rule changes.'),
-            ('p', 'Under EVs and IVs, the initial setting is Default. Choose Custom to set all six IVs '
-                  'to 31 for your starter before you receive it, for future regular catches, or for both. '
-                  'Other gifts, trades, Eggs and Pokemon you already own keep their IVs. For opposing '
-                  'story Trainers, you can select perfect IVs, zero EVs or both. Allies keep their usual stats.'),
-            ('p', 'Turning off EV gains preserves the EVs you already earned. First, pick up any Pokemon '
-                  'enrolled in an EV course at Day Care, even if the course has finished. Cancel any '
-                  'pending request to raise EVs. You can still lower EVs and continue level-only courses.'),
-            ('h2', 'TMs and HMs'),
-            ('p', _TM_USE_137),
-            ('h2', 'Walk speed'),
-            ('p', reference_docs.WALK_SPEED_137['EN']),
-            ('h2', 'Optional cheats for wild Pokemon'),
-            ('p', 'Read Cheats/README.txt first. Enable just one of the 25 nature codes before the encounter. '
-                  'Leave shiny, gender and PID codes off. The code can change which Pokemon are shiny. '
-                  'Restart the game after turning it off.')]
-    return additions + [
-        ('h2', 'Field, Options and Guide' if version in ('1.3.6', '1.3.7') else 'Options and Guide'),
+    return [
+        ('h2', 'Field, Options and Guide' if version == '1.3.6' else 'Options and Guide'),
         ('p', intro),
         ('p', 'In Options, L/R jumps between Game, Plus and Shiny. Use Up/Down to pick a row and Left/Right to change it. A opens or confirms a choice. Y shows help. X asks to apply changes. Press B to go back, then apply, discard or keep editing. Use the physical buttons.'),
-        ('p', 'Options lets you select a DS Wi-Fi profile. With profile 2 or 3 selected, Mystery Gift uses profile 1. If a requested profile is missing, the game uses the first one set up. The default leaves the choice to the game.'),
+        wifi,
         ('p', 'Open the Guide from the field menu to browse 467 entries. A opens a link and B returns to your place. L/R or Left/Right skips five entries. In the field party menu, R opens PC storage when available.'),
-        ('h2', 'Trainer difficulty'),
-        ('p', 'Set Trainer difficulty and wild level scaling separately. Levels cap at 100. Plus raises Trainer levels, changes some teams and replaces nine moves across seven Trainers. Normal keeps their original teams. A Poke Ball marks species you have caught, even in Trainer battles.'),
-        ('h2', 'EVs and IVs'),
-        ('p', 'On the Pokemon summary, L shows EVs, R shows IVs and SELECT returns to stats.'),
-        # The Training section below already prints the six in-game entries,
-        # including IV inheritance, Hidden Power, EV costs and course limits.
-    ] + GAME_TEXT[GAME_TEXT.index(('h2', 'Bag, camera and everyday play')):]
+    ] + training + everyday
 
 
 def _trainer_blocks(facts):

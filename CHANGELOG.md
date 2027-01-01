@@ -1,8 +1,8 @@
 # What changed
 
-## 1.3.7 (unreleased)
+## 1.3.7
 
-The [current Italian candidate](source/docs/validation/candidate-1.3.7.md#italian-in-place-update-with-an-existing-save)
+An [earlier Italian build](source/docs/validation/candidate-1.3.7.md#italian-in-place-update-with-an-existing-save)
 passed the save and cold restart checks with and without the active codes.
 The [earlier upgrade test](source/docs/validation/candidate-1.3.7.md#italian-upgrade-from-136)
 used the updater in the earlier ZIP. The
@@ -19,7 +19,7 @@ on DSi remains open.
   for a few steps first. After a door or menu, release the direction and
   press it again. The setting lasts until you restart. Battles, dialogue,
   music, cycling and Surf keep their usual pace.
-- The [new Options build](source/sgp131/rules137/options_hg/) brings back
+- The [new Options menu](source/sgp131/rules137/options_hg/) brings back
   the HeartGold row layout, red selection border and message frames.
   Scroll through three pages or jump between them with L and R. Down
   from Walk speed takes you to EVs and IVs. Shiny mode now sits just below
@@ -38,6 +38,9 @@ on DSi remains open.
   the same rows, arrows and red cursor. Its four categories lead to
   topic lists and full-page explanations. The page number stays in
   view. The field menu shows GUÍA in Spanish and HILFE in German.
+- On the stats page of a Pokémon’s Summary, press START to open three
+  short Guide pages about IVs, EVs and the stat controls. The Guide uses
+  your menu color and message frame. Close it to return to the same Pokémon.
 - Field characters now load one model at a time automatically, including
   on older saves. The Characters setting has been removed from Options.
 - In Move Pokémon, the cursor starts moving while the game loads the next
@@ -48,12 +51,16 @@ on DSi remains open.
   The slides between pages are shorter. When the Guide scrolls by one
   topic, the four topics still in view move with the selection. This
   makes it easier to follow a quick change of direction.
-- The two sets of rules are independent. Both start with the 1.3.6 behavior.
-  For a new game, press X after Professor Oak’s introduction. Press A to
-  open a rule. Change it with Left or Right and press A to accept or B to
-  cancel. Select Confirm in the Rules list, press A, then press A again on
-  the main setup screen. B in the list discards your changes. The earlier
-  single-list Options build uses X, Left and A to apply settings during play.
+- The first setup uses the Options layout, with live frame and menu color
+  previews. Pick your rules before Professor Oak’s introduction or when
+  you continue a save without Plus settings. Move with Up and Down,
+  change values with Left and Right and press Y for details on the
+  lower screen. From any row, A applies the list. A new game then
+  shows a short welcome before you choose your character and name.
+  B discards the draft. Save in-game to keep your choices. If the save
+  already has Plus settings, the game skips this screen.
+- EV and IV rules and the TM and HM setting are independent. Both start
+  with the 1.3.6 behavior.
 - Under **EVs and IVs**, choose Custom to set all six IVs to 31 for your
   starter, future regular catches or both. The starter choice locks when
   you receive it. Gifts, Eggs, trades and Pokémon you already own keep
@@ -63,20 +70,14 @@ on DSi remains open.
   You can still reduce EVs and continue level-only courses. For opposing
   story Trainers, select perfect IVs, zero EVs or both. Allies keep their
   usual stats.
-- The current candidate includes [Challenge](source/sgp131/rules137/challenge/),
-  third EVs and IVs preset. In regular story battles, your party, wild
+- Choose [Challenge](source/sgp131/rules137/challenge/), the
+  third preset under EVs and IVs. In regular story battles, your party, wild
   Pokémon, allied Trainers and opponents fight with 31 IVs and 0 EVs
   in every stat. Your existing Pokémon keep their original IVs and EVs
   outside battle. EV gains stop. Your starter and future catches made
   through the regular capture routine keep the perfect
-  IVs they receive, even if you later leave Challenge. The earlier 1.3.7
-  package had the first two presets. The Challenge build tool
-  now makes a direct patch for either the original USA Rev. 0 game
-  or a 1.3.6 copy in the chosen language. The optional C++17 build of
-  the two battle modules produced identical patches on both paths in
-  all five languages. A [separate camera build](source/docs/validation/candidate-1.3.7.md#experimental-arm9-camera-selector)
-  also compiles the map camera selector in C++17. Its experimental
-  patches have their own checksums and stay outside the release.
+  IVs they receive, even if you later leave Challenge. See the [battle rules](source/sgp131/rules137/challenge/)
+  for special encounters and exceptions.
   [Upgrade tests in all five languages](source/docs/validation/candidate-1.3.7.md#save-and-menu-checks-in-all-five-languages)
   kept the same advanced party, Box contents, Plus settings and expanded
   Bag after an in-game save and a cold restart.

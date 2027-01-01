@@ -61,7 +61,7 @@ PYTHONPATH=source .venv/bin/python source/distribution/illustrated_guides.py \
   --charmap /path/to/pokeheartgold/charmap.txt \
   --contract source/distribution/release-1.3.7.json \
   --guide-image images/guide-EN.png \
-  --guide-sha256 4571dcd7f3bbadcb845ee5a6b92926c5444839204497c8e7a835e6b9234644ef \
+  --guide-sha256 702eac7f4c8b60eeef1811aa1a6890f510132a2302cd93a9842c439815d41bbd \
   --location-notes source/distribution/documentation-1.3.2.json \
   --output /path/to/new-guide-candidate
 ```

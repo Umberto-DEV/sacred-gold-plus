@@ -1,15 +1,16 @@
 # Challenge for 1.3.7
 
-This separate test build adds a third preset to **EVs and IVs**. Default
+This stage adds a third preset to **EVs and IVs**. Default
 keeps the normal rules. Custom keeps the independent choices for your
 starter, future catches, EV gains and opposing Trainers.
 
-In a new game, press **X** after Professor Oak's introduction, open
-**Rules → EVs and IVs** and press **Right** twice from Default. Press
-**A**, select **Confirm** in the list and confirm the setup screen.
-In an existing game, open **Options → Plus → EVs and IVs**. Choose
-Challenge, press **A**, then **X**, **Left**, **A** to apply and save
-in game. Return to Custom to see your previous choices.
+The [release build](../first/) offers **Plus Options** before Professor
+Oak's introduction and when continuing a save without Plus settings.
+Select **EVs and IVs**, press **Right** twice from Default and press
+**A** to apply the whole list. **B** discards all edits. To change
+your choices later, open **Options** and go to **EVs and IVs** on
+the third page. Save in game to keep your choices. Return to Custom
+to see your previous settings.
 
 | What changes | Challenge |
 | --- | --- |
@@ -37,11 +38,23 @@ for the difference between in-game checks and synthetic tests.
 
 ## Build and verification
 
-Follow the [1.3.7 build instructions](../../../docs/update-workflow.md#build-and-stage-137)
-first. Use an unmodified candidate matching the [base manifest](../../../distribution/game-1.3.7.json)
-and the same character map and toolchain. From the repository root, for example,
+The [1.3.7 release build](../../../docs/update-workflow.md#build-and-stage-137)
+already includes Challenge. The standalone commands below stop before
+the [Options stage](../options_hg/). They reproduce an intermediate game
+with the earlier Options interface. In that intermediate build, press
+**X** after Professor Oak's introduction to open **Rules**. Keep these
+test patches separate from the release.
+
+To isolate the stage, use the same toolchain, `PREVIOUS` and `CHARMAP`
+as in the release build. Set `BASE137` to an unused directory path and
+`new_it` to a new file. The base must match the
+[intermediate manifest](../../../distribution/intermediate-1.3.7.json).
+Run from the repository root.
 
 ```sh
+PYTHONPATH=source python3 -B -m sgp131.release_137 build "$PREVIOUS" "$BASE137" --charmap "$CHARMAP" --base-only
+base_it="$BASE137/IT.nds"
+charmap="$CHARMAP"
 PYTHONPATH=source python3 -B -m sgp131.rules137.challenge IT "$base_it" "$charmap" --output "$new_it"
 PYTHONPATH=source python3 -B -m unittest discover -s source/sgp131/rules137/challenge -t source
 ```
@@ -50,7 +63,7 @@ Omit `--output` to verify in memory. An existing output is rejected. The
 builder checks all edited ranges, the overlay table, the two decoders,
 the three language labels, the native fonts and the exact output digest.
 It also reverses every edit in memory and compares the full result with
-the base. This stage leaves the packaged candidate and its updater unchanged.
+the base. The standalone command leaves the release images and updater unchanged.
 
 ### Check the ARM9 battle hooks with C++17
 

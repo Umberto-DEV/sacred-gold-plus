@@ -23,6 +23,40 @@ PROJECT_URL = 'https://github.com/Umberto-DEV/sacred-gold-plus'
 ORIGINAL_PLUS_URL = ('https://www.reddit.com/r/PokemonROMhacks/comments/1m69jrj/'
                      'sacred_gold_plus_fairy_type_full_implementation/')
 
+# Keep historical notices reproducible. Credit development and community help separately from 1.3.7.
+_CREDITS = {
+    'EN': (
+        ('This continuation: @Umberto-DEV and the community contributors.',
+         'independent fan continuation'),
+        ('This independent continuation is developed by @Umberto-DEV. Thanks to everyone who has contributed.',
+         'independent continuation'),
+    ),
+    'IT': (
+        ('Questa continuazione: @Umberto-DEV e i collaboratori della comunità.',
+         'indipendente di appassionati'),
+        ('Sviluppo di questa versione a cura di @Umberto-DEV. Grazie a chi ha contribuito al progetto.',
+         'indipendente'),
+    ),
+    'FR': (
+        ('Cette continuation : @Umberto-DEV et les contributeurs de la communauté.',
+         'indépendante de passionnés'),
+        ('Cette version est développée par @Umberto-DEV. Merci à toutes les personnes qui ont contribué au projet.',
+         'indépendante'),
+    ),
+    'ES': (
+        ('Esta continuación: @Umberto-DEV y los colaboradores de la comunidad.',
+         'independiente de aficionados'),
+        ('Esta versión es obra de @Umberto-DEV. Gracias a quienes han colaborado en el proyecto.',
+         'independiente'),
+    ),
+    'DE': (
+        ('Diese Fortsetzung: @Umberto-DEV und die Mitwirkenden aus der Community.',
+         'unabhängige Fortsetzung von Fans'),
+        ('Diese Version wird von @Umberto-DEV entwickelt. Vielen Dank an alle, die zum Projekt beigetragen haben.',
+         'unabhängige Fortsetzung'),
+    ),
+}
+
 _NOTICES = {
     'EN': """CREDITS AND LICENSE
 
@@ -30,9 +64,9 @@ Sacred Gold / Storm Silver: Drayano and the original contributors.
 Fairy-type foundation: mikelan / Mikelan98.
 Original Sacred Gold Plus: NefariousnessNo3436, including its Fairy moves and wider camera.
 Historical trainer reference: @JD48096761; its author credits u/ittapubas as inspiration.
-This continuation: @Umberto-DEV and the community contributors.
+{credit}
 
-The original Plus author's public reuse permission asks for credit to the original authors; see the announcement below. This is an independent fan continuation, with no claim of an official handover.
+The original Plus author's public reuse permission asks for credit to the original authors; see the announcement below. This is an {continuation}, with no claim of an official handover.
 
 This project's own tools and source code use GPL-3.0-or-later. LICENSE.txt contains the complete, unmodified English GNU GPL version 3. This explanatory notice does not replace or change its terms. Pokemon, the original game and third-party contributions remain under their owners' rights; this notice grants no license to those materials.
 
@@ -47,9 +81,9 @@ Sacred Gold / Storm Silver: Drayano e i collaboratori originali.
 Base del tipo Folletto: mikelan / Mikelan98.
 Sacred Gold Plus originale: NefariousnessNo3436, comprese le mosse Folletto e la visuale più ampia.
 Riferimento storico degli Allenatori: @JD48096761; il suo autore cita u/ittapubas come fonte di ispirazione.
-Questa continuazione: @Umberto-DEV e i collaboratori della comunità.
+{credit}
 
-Il permesso pubblico di riutilizzo dell'autore originale di Plus richiede il riconoscimento degli autori originali; vedi l'annuncio qui sotto. Questa è una continuazione indipendente di appassionati, senza rivendicare un passaggio ufficiale del progetto.
+Il permesso pubblico di riutilizzo dell'autore originale di Plus richiede il riconoscimento degli autori originali; vedi l'annuncio qui sotto. Questa è una continuazione {continuation}, senza rivendicare un passaggio ufficiale del progetto.
 
 Gli strumenti e il codice sorgente propri di questo progetto usano GPL-3.0-or-later. LICENSE.txt contiene il testo inglese completo e invariato della GNU GPL versione 3. Solo il testo inglese della licenza ne stabilisce i termini. Questo avviso è una spiegazione, non una traduzione della licenza, e non ne sostituisce o modifica i termini. Pokémon, il gioco originale e i contributi di terze parti restano soggetti ai diritti dei rispettivi titolari; questo avviso non concede licenze su tali materiali.
 
@@ -64,9 +98,9 @@ Sacred Gold / Storm Silver : Drayano et les contributeurs d'origine.
 Base du type Fée : mikelan / Mikelan98.
 Sacred Gold Plus d'origine : NefariousnessNo3436, notamment les capacités Fée et la vue élargie.
 Référence historique des Dresseurs : @JD48096761 ; son auteur cite u/ittapubas comme source d'inspiration.
-Cette continuation : @Umberto-DEV et les contributeurs de la communauté.
+{credit}
 
-L'autorisation publique de réutilisation de l'auteur d'origine de Plus demande de citer les auteurs d'origine ; voir l'annonce ci-dessous. Il s'agit d'une continuation indépendante de passionnés, sans revendication d'une reprise officielle du projet.
+L'autorisation publique de réutilisation de l'auteur d'origine de Plus demande de citer les auteurs d'origine ; voir l'annonce ci-dessous. Il s'agit d'une continuation {continuation}, sans revendication d'une reprise officielle du projet.
 
 Les outils et le code source propres à ce projet sont sous GPL-3.0-or-later. LICENSE.txt contient le texte anglais complet et inchangé de la GNU GPL version 3. Seul le texte anglais de la licence en définit les conditions. Cet avis est une explication, pas une traduction de la licence ; il ne remplace ni ne modifie ses conditions. Pokémon, le jeu d'origine et les contributions de tiers restent soumis aux droits de leurs titulaires respectifs ; cet avis n'accorde aucune licence sur ces éléments.
 
@@ -81,9 +115,9 @@ Sacred Gold / Storm Silver: Drayano y los colaboradores originales.
 Base del tipo Hada: mikelan / Mikelan98.
 Sacred Gold Plus original: NefariousnessNo3436, incluidos sus movimientos de tipo Hada y la vista ampliada.
 Referencia histórica de Entrenadores: @JD48096761; su autor cita a u/ittapubas como fuente de inspiración.
-Esta continuación: @Umberto-DEV y los colaboradores de la comunidad.
+{credit}
 
-El permiso público de reutilización del autor original de Plus pide dar crédito a los autores originales; consulta el anuncio enlazado más abajo. Esta es una continuación independiente de aficionados, sin afirmar un traspaso oficial del proyecto.
+El permiso público de reutilización del autor original de Plus pide dar crédito a los autores originales; consulta el anuncio enlazado más abajo. Esta es una continuación {continuation}, sin afirmar un traspaso oficial del proyecto.
 
 Las herramientas y el código fuente propios de este proyecto usan GPL-3.0-or-later. LICENSE.txt contiene el texto completo e inalterado en inglés de la GNU GPL versión 3. Solo el texto inglés de la licencia establece sus condiciones. Este aviso es una explicación, no una traducción de la licencia, y no sustituye ni modifica sus condiciones. Pokémon, el juego original y las contribuciones de terceros siguen sujetos a los derechos de sus titulares; este aviso no concede licencias sobre esos materiales.
 
@@ -98,9 +132,9 @@ Sacred Gold / Storm Silver: Drayano und die ursprünglichen Mitwirkenden.
 Grundlage für den Feen-Typ: mikelan / Mikelan98.
 Ursprüngliches Sacred Gold Plus: NefariousnessNo3436, einschließlich der Feen-Attacken und der erweiterten Kameraansicht.
 Historische Trainerübersicht: @JD48096761; ihr Autor nennt u/ittapubas als Inspiration.
-Diese Fortsetzung: @Umberto-DEV und die Mitwirkenden aus der Community.
+{credit}
 
-Die öffentliche Erlaubnis des ursprünglichen Plus-Autors zur Weiterverwendung verlangt die Nennung der ursprünglichen Autoren; siehe die unten verlinkte Ankündigung. Dies ist eine unabhängige Fortsetzung von Fans, die keine offizielle Projektübergabe beansprucht.
+Die öffentliche Erlaubnis des ursprünglichen Plus-Autors zur Weiterverwendung verlangt die Nennung der ursprünglichen Autoren; siehe die unten verlinkte Ankündigung. Dies ist eine {continuation}, die keine offizielle Projektübergabe beansprucht.
 
 Die eigenen Werkzeuge und der Quellcode dieses Projekts stehen unter GPL-3.0-or-later. LICENSE.txt enthält den vollständigen, unveränderten englischen Text der GNU GPL Version 3. Nur der englische Lizenztext legt die Lizenzbedingungen fest. Dieser Hinweis ist eine Erläuterung und keine Übersetzung der Lizenz; er ersetzt oder ändert ihre Bedingungen nicht. Pokémon, das ursprüngliche Spiel und Beiträge Dritter unterliegen weiterhin den Rechten ihrer jeweiligen Rechteinhaber; dieser Hinweis erteilt keine Lizenz für diese Materialien.
 
@@ -137,7 +171,10 @@ def localized_notice(locale: str, *, version="1.3.2") -> bytes:
                          'FR': ('sept', 'huit'), 'ES': ('siete', 'ocho'),
                          'DE': ('sieben', 'acht')}[locale]
         text = text.replace(before, after)
-    return text.format(project=PROJECT_URL, original=ORIGINAL_PLUS_URL).encode('utf-8')
+    prior, current = _CREDITS[locale]
+    credit, continuation = current if version == '1.3.7' else prior
+    return text.format(project=PROJECT_URL, original=ORIGINAL_PLUS_URL,
+                       credit=credit, continuation=continuation).encode('utf-8')
 
 
 def license_members(locale: str, license_bytes: bytes, *, version="1.3.2") -> dict[str, bytes]:

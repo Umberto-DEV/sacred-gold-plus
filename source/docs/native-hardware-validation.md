@@ -5,7 +5,7 @@ Record results for the exact ROM and Nintendo hardware configuration tested.
 Emulator results alone cannot establish console compatibility.
 For the bedroom PC comparison, use the
 [1.3.6 identities](../distribution/game-1.3.6.json) and
-[1.3.7 candidate identities](../distribution/game-1.3.7.json).
+[1.3.7 release identities](../distribution/game-1.3.7.json).
 The [1.3.2 contract](../distribution/game-1.3.2-r4.json) and
 [Guide correction report](validation/guide-opening-1.3.2.md) describe earlier
 host, save and Android tests.

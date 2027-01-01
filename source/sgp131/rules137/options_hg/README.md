@@ -1,4 +1,4 @@
-# Options, Guide and PC Boxes for the 1.3.7 Challenge build
+# Options, Guide and PC Boxes for 1.3.7
 
 The builder takes an authenticated 1.3.6 image in DE, EN, ES, FR or IT and
 the project character map. It reconstructs the existing 1.3.7 image and
@@ -22,11 +22,15 @@ task and queue are unchanged. The loader now uses one model per frame
 for valid saves and saves without Plus data. It preserves the legacy NPC
 preference byte and keeps the original fallback for rejected data.
 The Options controller reuses row 9 for Menu color. Connection, Walk
-speed and the following rows keep their IDs. The final game must match
-`TARGETS`.
+speed and the following rows keep their IDs. This intermediate game
+must match `TARGETS`.
 The builder verifies the overlays, cartridge
-metadata, native call sites and graphics slices. The 1.3.7 and Challenge
-entry points keep their original target identities.
+metadata, native call sites and graphics slices. The
+[release builder](../../release_137.py) calls this recipe for each language,
+installs [first-time Plus setup](../first/) and then checks all five final
+images against the [game manifest](../../../distribution/game-1.3.7.json).
+To reproduce just the Options stage, run the command below with the
+exact 1.3.6 input in the selected language.
 
 ```sh
 PYTHONPATH=source python3 -B -m sgp131.rules137.options_hg IT "$BASE136_IT" "$CHARMAP" \

@@ -16,6 +16,7 @@ from sgp12.rom import bl_thumb, sha
 from . import guide_content, menu_patch, onboarding_version as bank, release_134, reusable_tm, ui_verify, update
 from .test_ui_resource import manual_resource
 from . import release_137 as release
+from .rules137 import challenge, first, options_hg, summary
 
 
 Y9 = 0x200
@@ -196,33 +197,33 @@ class CompositionTests(unittest.TestCase):
     def test_authenticate_before_any_edits(self):
         for language, reason in [('IT', '1.3.6 ROM identity'), ('XX', 'language')]:
             with self.subTest(language=language), self.assertRaisesRegex(ValueError, reason):
-                release.compose(b'', language, charmap=Path('unused'))
+                release.compose_base(b'', language, charmap=Path('unused'))
         with fixture(raw=self.raw) as root:
             for wrong in (self.raw[:-1], self.raw[:-1]+b'X'):
                 with self.assertRaisesRegex(ValueError, 'ROM identity'):
-                    release.compose(wrong, 'IT', charmap=root/'charmap')
+                    release.compose_base(wrong, 'IT', charmap=root/'charmap')
 
     def test_unadmitted_successor_fails_closed(self):
         for version in (None, '1.3.8'):
             with fixture(raw=self.raw, version=version) as root, \
                     self.assertRaisesRegex(ValueError, 'admitted'):
-                release.compose(self.raw, 'IT', charmap=root/'charmap')
+                release.compose_base(self.raw, 'IT', charmap=root/'charmap')
 
     def test_release_tracks_the_direct_successor_of_136(self):
         with fixture(raw=self.raw, version=release.VERSION) as root:
             if ('1.3.6', '1.3.7') in zip(R1, R1[1:]):
-                result = release.compose(self.raw, 'IT', charmap=root/'charmap')
+                result = release.compose_base(self.raw, 'IT', charmap=root/'charmap')
                 self.assertEqual(result[LEARN:LEARN+136], AFTER)
             else:
                 with self.assertRaisesRegex(ValueError, 'admitted'):
-                    release.compose(self.raw, 'IT', charmap=root/'charmap')
+                    release.compose_base(self.raw, 'IT', charmap=root/'charmap')
 
     def test_check_full_routine_and_literal_even_with_matching_input_pin(self):
         for pos in (LEARN, SITE, SITE+1, LEARN+135, LEARN+136, LEARN+139):
             broken = bytearray(self.raw)
             broken[pos] ^= 1
             with self.subTest(pos=pos), fixture(raw=broken) as root, self.assertRaisesRegex(ValueError, 'preimage'):
-                release.compose(bytes(broken), 'IT', charmap=root/'charmap')
+                release.compose_base(bytes(broken), 'IT', charmap=root/'charmap')
 
     def test_preserve_high_flag_dispatch_and_native_region(self):
         from sgp13 import event_flags as hf
@@ -242,11 +243,11 @@ class CompositionTests(unittest.TestCase):
                 return bytes(result)
             with fixture(raw=self.raw) as root, patch.object(release, '_install_rules',side_effect=wrong), \
                     self.assertRaisesRegex(ValueError, 'installed TM'):
-                release.compose(self.raw,'IT',charmap=root/'charmap')
+                release.compose_base(self.raw,'IT',charmap=root/'charmap')
 
     def test_installed_routine_is_read_independently(self):
         with fixture(raw=self.raw) as root:
-            result = release.compose(self.raw, 'IT', charmap=root/'charmap')
+            result = release.compose_base(self.raw, 'IT', charmap=root/'charmap')
             for pos in (LEARN, SITE, SITE+1, LEARN+135, LEARN+136, LEARN+139):
                 wrong = bytearray(result)
                 wrong[pos] ^= 1
@@ -268,7 +269,7 @@ class CompositionTests(unittest.TestCase):
 
     def test_tm_three_labels_and_checksums(self):
         with fixture(raw=self.raw) as root:
-            result = release.compose(self.raw, 'IT', charmap=root/'charmap')
+            result = release.compose_base(self.raw, 'IT', charmap=root/'charmap')
         image = ui_verify.Image(result)
         self.assertEqual(image.arm(0x0208254C, 136), AFTER)
         self.assertEqual(result[SITE:SITE+2], b'\x07\xd1')
@@ -292,7 +293,7 @@ class CompositionTests(unittest.TestCase):
 
     def test_only_the_bridge_reaches_the_rocket_check(self):
         with fixture(raw=self.raw) as root:
-            image = ui_verify.Image(release.compose(self.raw, 'IT', charmap=root/'charmap'))
+            image = ui_verify.Image(release.compose_base(self.raw, 'IT', charmap=root/'charmap'))
         event = NARC(image.file(161)).files[146]
         export, x, z, width, depth, _, gate, var = struct.unpack_from('<8H', event, 16)
         self.assertEqual((export, x, z, width, depth, gate, var), (7, 141, 397, 1, 1, 0, 0x61A0))
@@ -320,7 +321,7 @@ class CompositionTests(unittest.TestCase):
 
     def test_no_battle_if_rockets_are_already_gone(self):
         with fixture(raw=self.raw) as root:
-            image = ui_verify.Image(release.compose(self.raw, 'IT', charmap=root/'charmap'))
+            image = ui_verify.Image(release.compose_base(self.raw, 'IT', charmap=root/'charmap'))
         script = NARC(image.file(141)).files[260]
         # A mismatched save can dispatch script 7 with 61A0 open and 3FE6 set.
         target = 0x8DF + struct.unpack_from('<i', script, 0x8DB)[0]
@@ -336,7 +337,7 @@ class CompositionTests(unittest.TestCase):
 
     def test_both_alakazam_paths_retain_their_commands_and_share_the_cry(self):
         with fixture(raw=self.raw) as root:
-            image = ui_verify.Image(release.compose(self.raw, 'IT', charmap=root/'charmap'))
+            image = ui_verify.Image(release.compose_base(self.raw, 'IT', charmap=root/'charmap'))
         new = NARC(image.file(141)).files[260]
         old = ROUTE_BEFORE
         self.assertEqual(new[0x368:0x375], old[0x368:0x375])
@@ -356,7 +357,7 @@ class CompositionTests(unittest.TestCase):
                            (cartridge(script=ROUTE_BEFORE[:-1]), 'Mira preimage'),
                            (cartridge(script=b'X'+ROUTE_BEFORE[1:]), 'Mira preimage')):
             with self.subTest(error=error), fixture(raw=raw) as root, self.assertRaisesRegex(ValueError, error):
-                release.compose(raw, 'IT', charmap=root/'charmap')
+                release.compose_base(raw, 'IT', charmap=root/'charmap')
 
     def test_require_export_height_operand_and_branch_even_with_matching_pins(self):
         for pos in (24, 36, 0x36E, 0x375, 0x379, 0x37B, 0x7A8, 0x7AA, 0x7B0, 0x7BB,
@@ -366,7 +367,7 @@ class CompositionTests(unittest.TestCase):
             raw = cartridge(script=bytes(script))
             with self.subTest(pos=pos), fixture(raw=raw) as root, patch.object(release, 'MIRA_PREIMAGE', sha(script)), \
                     self.assertRaisesRegex(ValueError, 'Mira guard'):
-                release.compose(raw, 'IT', charmap=root/'charmap')
+                release.compose_base(raw, 'IT', charmap=root/'charmap')
 
     def test_reject_omitted_wider_extra_or_overlapping_mira_edits(self):
         image = ui_verify.Image(self.raw)
@@ -391,11 +392,11 @@ class CompositionTests(unittest.TestCase):
     def test_mira_postimage_is_checked_independently(self):
         with fixture(raw=self.raw) as root, patch.object(release, 'MIRA_POSTIMAGE', sha(route_47(10))), \
                 self.assertRaisesRegex(ValueError, 'installed Mira'):
-            release.compose(self.raw, 'IT', charmap=root/'charmap')
+            release.compose_base(self.raw, 'IT', charmap=root/'charmap')
 
     def test_shared_edits_and_tm_call_with_synthetic_gameplay_backend(self):
         with fixture(raw=self.raw) as root:
-            result = bytearray(release.compose(self.raw, 'IT', charmap=root/'charmap'))
+            result = bytearray(release.compose_base(self.raw, 'IT', charmap=root/'charmap'))
         view = ui_verify.Image(self.raw)
         title = update.identity.container.membri(self.raw)[15][0] + 848
         text = view.offset(bank.ADDRESS, bank.SIZE)
@@ -418,14 +419,81 @@ class CompositionTests(unittest.TestCase):
         wrong = bytearray(self.raw)
         wrong[image.offset(0x023D7C00+44, 4)] ^= 1
         with fixture(raw=wrong) as root, self.assertRaisesRegex(ValueError, 'guide descriptor'):
-            release.compose(bytes(wrong), 'IT', charmap=root/'charmap')
+            release.compose_base(bytes(wrong), 'IT', charmap=root/'charmap')
 
 
 def build(root, verify=False):
     return release.build(root/'inputs', root/'output', charmap=root/'charmap', verify_only=verify)
 
 
+def fake_options(raw, language, charmap):
+    """Keep the real base stage and mark one byte in lieu of compiling Options."""
+    data = bytearray(release.compose_base(raw, language, charmap=charmap))
+    data[0x3300] = 1
+    return bytes(data)
+
+
+def fake_first(raw, language, charmap):
+    if raw[0x3300:0x3302] != b'\x01\0' or language not in LANGUAGES or charmap.read_bytes() != b'font':
+        raise ValueError('incorrect first setup handoff')
+    return raw[:0x3301] + b'\x02' + raw[0x3302:]
+
+
+def fake_summary(raw, language, charmap):
+    if raw[0x3300:0x3303] != b'\x01\x02\0' or language not in LANGUAGES or charmap.read_bytes() != b'font':
+        raise ValueError('incorrect Summary Guide handoff')
+    return raw[:0x3302] + b'\x03' + raw[0x3303:]
+
+
 class BuildTests(unittest.TestCase):
+    def test_release_checks_generated_base_before_installing_challenge(self):
+        raw = cartridge()
+        previous = dict(bytes=len(raw), sha256=sha(raw))
+        with fixture(raw=raw) as root, patch.object(options_hg, 'previous', return_value=previous), \
+                patch.object(challenge, 'fixed', return_value=object()), \
+                patch.object(challenge, 'authenticated', wraps=challenge.authenticated) as authenticate:
+            with self.assertRaisesRegex(ValueError, 'unmodified 1.3.7 base for IT'):
+                release.compose(raw, 'IT', charmap=root/'charmap')
+            authenticate.assert_called_once_with(release.compose_base(raw, 'IT', charmap=root/'charmap'), 'IT')
+
+    def test_release_and_intermediate_targets_are_distinct(self):
+        manifest = release_134.DISTRIBUTION / 'game-1.3.7.json'
+        self.assertNotEqual(manifest, challenge.INDEX)
+        self.assertEqual(sha(challenge.INDEX.read_bytes()), challenge.MAN)
+        base = json.loads(challenge.INDEX.read_bytes())['targets']
+        targets = json.loads(manifest.read_bytes())['targets']
+        self.assertEqual({k: row['sha256'] for k, row in targets.items()}, summary.TARGETS)
+        for language in LANGUAGES:
+            self.assertEqual(base[language]['bytes'], targets[language]['bytes'])
+            self.assertEqual(len({base[language]['sha256'], challenge.TARGETS[language],
+                                  options_hg.TARGETS[language], first.TARGETS[language],
+                                  targets[language]['sha256']}), 5)
+
+    def test_intermediate_cli_requires_its_own_manifest_and_never_runs_options(self):
+        with fixture(all_languages=True) as root, patch.object(options_hg, 'build') as final:
+            manifest = root / challenge.INDEX.name
+            contract = json.loads(challenge.INDEX.read_bytes())
+            output = root / 'output'
+            for language in LANGUAGES:
+                data = release.compose_base((root/'inputs'/f'{language}.nds').read_bytes(),
+                                            language, charmap=root/'charmap')
+                contract['targets'][language].update(bytes=len(data), sha256=sha(data))
+            manifest.write_text(json.dumps(contract))
+            args = [str(root/'inputs'), str(output), '--charmap', str(root/'charmap'), '--base-only']
+            with patch.object(challenge, 'INDEX', manifest):
+                with self.assertRaisesRegex(ValueError, 'unexpected 1.3.7 input manifest'):
+                    release.build(root/'inputs', output, charmap=root/'charmap', base_only=True)
+                self.assertFalse(output.exists())
+                with patch.object(challenge, 'MAN', sha(manifest.read_bytes())):
+                    for action in ('build', 'verify'):
+                        with redirect_stdout(StringIO()) as out:
+                            release.main([action, *args])
+                        self.assertEqual(json.loads(out.getvalue()), contract)
+            final.assert_not_called()
+            self.assertFalse((output / 'game-1.3.7.json').exists())
+            self.assertEqual(json.loads((output / manifest.name).read_bytes()), contract)
+            self.assertEqual((output/'IT.nds').read_bytes()[0x3300], 0)
+
     def test_invalid_charmap_version_or_output_never_create_targets(self):
         with fixture() as root:
             with patch.object(release, 'VERSION', None), self.assertRaisesRegex(ValueError, 'admitted'):
@@ -448,6 +516,9 @@ class BuildTests(unittest.TestCase):
                 build(root)
             self.assertEqual(set(root.iterdir()), initial)
 
+    @patch.object(summary, 'apply', fake_summary)
+    @patch.object(first, 'apply', fake_first)
+    @patch.object(options_hg, 'build', fake_options)
     def test_reject_stale_target_contract_without_publishing(self):
         with fixture(all_languages=True) as root:
             (root/'game-1.3.7.json').write_text('{}')
@@ -456,6 +527,9 @@ class BuildTests(unittest.TestCase):
                 build(root)
             self.assertEqual(set(root.iterdir()), initial)
 
+    @patch.object(summary, 'apply', fake_summary)
+    @patch.object(first, 'apply', fake_first)
+    @patch.object(options_hg, 'build', fake_options)
     def test_cli_build_and_verify_all_five_and_refuse_changed_results(self):
         with fixture(all_languages=True) as root:
             output = root/'output'
@@ -465,11 +539,13 @@ class BuildTests(unittest.TestCase):
                 release.main(['build', *arguments])
             contract = json.loads(out.getvalue())
             self.assertTrue(manifest.is_file())
+            self.assertFalse((output / challenge.INDEX.name).exists())
             self.assertEqual(contract, json.loads(manifest.read_text()))
             self.assertEqual(contract['version'], '1.3.7')
             self.assertEqual(set(contract['targets']), set(LANGUAGES))
             for lang in LANGUAGES:
                 data = (output/f'{lang}.nds').read_bytes()
+                self.assertEqual(data[0x3300:0x3303], b'\x01\x02\x03')
                 self.assertEqual(data[LEARN:LEARN+136], AFTER)
                 self.assertEqual(NARC(ui_verify.Image(data).file(141)).files[260], ROUTE_AFTER)
                 self.assertEqual(contract['targets'][lang], dict(

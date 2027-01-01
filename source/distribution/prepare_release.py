@@ -52,6 +52,8 @@ def release_notes(version):
                   PLUS_SOURCES=sources - len(set(primary_sources(version).values())))
     # Keep the published pages reproducible, including their original controls.
     historical = version in ('1.3.5', '1.3.6')
+    values['CONTINUATION'] = ('an independent fan continuation of Sacred Gold Plus' if historical
+                              else '@Umberto-DEV’s independent continuation of NefariousnessNo3436’s Sacred Gold Plus')
     values['MAINTENANCE'] = 'Some bugs fixed.' if historical else 'Bug fixes'
     values['HIGHLIGHTS'] = ''
     values['HISTORICAL_FIXES'] = ''
@@ -71,7 +73,8 @@ def release_notes(version):
             '- **Options and Guide.** Use L and R to switch between the three Options pages. '
             'Press Y for help and A to apply changes from the list. Save in-game to keep permanent settings. '
             'Menu color changes both Options and the Guide. Preview all 20 message frames on the Touch Screen. '
-            'Your chosen frame also surrounds Guide articles.\n'
+            'Your chosen frame also surrounds Guide articles. Press START on the stats page '
+            'of a Pokémon’s Summary for three short Guide pages about IVs and EVs.\n'
             '- **PC Boxes.** In Move Pokémon, you can change direction sooner while carrying a Pokémon. '
             'Switching Boxes from the Box name is quicker, too.'
         )
@@ -91,7 +94,11 @@ def release_notes(version):
             'You can keep playing your current save.\n'
         )
         values['FIELD_FEATURES'] += (
-            '- **EVs and IVs.** Press X after Professor Oak’s introduction or open Options later. '
+            '- **First setup.** Choose your rules before Professor Oak’s introduction or when you '
+            'continue a save without Plus settings. Press Y for details. Close the help with A, B or Y. '
+            'In the list, press A to apply your choices or B to discard '
+            'them. Save in-game to keep your settings. You can change them later in Options.\n'
+            '- **EVs and IVs.** '
             'Choose Custom for perfect IVs on your starter before you receive it, on future regular '
             'catches, or on both. You can also stop EV gains or give opposing story Trainers perfect '
             'IVs, zero EVs or both. '

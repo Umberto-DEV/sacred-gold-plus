@@ -4,14 +4,26 @@
 
 **Version 1.3.7** · **English, Italian, French, Spanish and German** · [GPL-3.0-or-later](LICENSE) for this project's own tools and sources
 
-An independent fan continuation of **Drayano's Sacred Gold** and **NefariousnessNo3436's Sacred Gold Plus** for Nintendo DS. Fairy typing, additional Fairy moves and the wider outdoor camera come from the original Plus project. This continuation adds native game tools, Italian/French/Spanish/German localization, adjustable settings and targeted repairs.
+@Umberto-DEV’s independent continuation of **Drayano's Sacred Gold** and **NefariousnessNo3436's Sacred Gold Plus** for Nintendo DS. Fairy typing, additional Fairy moves and the wider outdoor camera come from the original Plus project. This continuation adds native game tools, Italian/French/Spanish/German localization, adjustable settings and targeted repairs.
 
 This is a **patch** for your own HeartGold cartridge backup. No ROM, save, BIOS or emulator is included.
 
-[Version 1.3.7](CHANGELOG.md#137-unreleased) lets you customize EVs and IVs
-independently of TMs and HMs. It also restores the first Team Rocket battle
-on Route 47. If you saved just below Mira with both Grunts in the way
-before that battle, step right and then left after updating.
+[Version 1.3.7](CHANGELOG.md#137) adds **Challenge**. In regular story
+battles everyone fights with 31 IVs and 0 EVs in every stat. Existing
+Pokémon keep their own stats outside battle. A starter or regular catch
+obtained in Challenge keeps its perfect IVs. You can also customize EVs
+and IVs separately from reusable TMs and HM helpers.
+
+Open **Options** and use Left and Right to change a setting. Press Y
+for help and A from the list to apply your changes. You can also choose
+your Plus settings before Professor Oak's introduction. The field Guide
+and the three help pages in **Summary** use your menu color and message
+frame. Press START on the stats page to read about IVs, EVs and the stat
+controls. You can move between topics and switch Boxes faster.
+
+The first Team Rocket battle on Route 47 is back. If you saved just below
+Mira with both Grunts in the way before that battle, step right and then
+left after updating.
 
 To move faster on foot, open **Options → Walk speed**. Choose **Hold R**
 or **Fast** and apply your choice. The extra speed kicks in after the
@@ -21,8 +33,7 @@ when you restart the game.
 ## Download
 
 Use the [latest published release](https://github.com/Umberto-DEV/sacred-gold-plus/releases/latest)
-if you are reading a development copy. The links for 1.3.7 work once that
-version is published.
+to check for a newer version.
 
 [**Download Sacred Gold Plus 1.3.7 — all five languages**](https://github.com/Umberto-DEV/sacred-gold-plus/releases/download/1.3.7/Sacred-Gold-Plus-1.3.7.zip)
 
@@ -78,7 +89,9 @@ input identities and validation. README and technical source docs stay English.
 
 The current game includes:
 
-- **Optional rules.** Press X after Professor Oak’s introduction or open Options during play. Both settings start with the usual rules. In Options, press A to edit a rule and A to accept it. Back on the main Options screen, press X, then Left to select Apply. Press A and save your game.
+- **First setup.** Choose your rules before Professor Oak’s introduction or when you continue a save without Plus settings. Change values with Left and Right. Press Y for details on the lower screen. Close the help with A, B or Y. In the list, press A to apply every change or B to leave it unchanged. Save in-game to keep your choices. If your save already has Plus settings, you go straight to the game. Change them any time in Options.
+- **Changing the rules later.** Open the third page of Options. A applies the changes. If you press B with unsaved edits, you can review them before you leave.
+- **Challenge.** Under EVs and IVs, choose Challenge for 31 IVs and 0 EVs in regular story battles. EV gains stop. See the [rules and exceptions](source/sgp131/rules137/challenge/) before choosing your starter.
 - **EVs and IVs.** In Custom, you can give your starter perfect IVs before you receive it, give future regular catches perfect IVs, or do both. You can stop EV gains without losing the EVs you already earned. For opposing story Trainers, you can select perfect IVs, zero EVs or both.
 - **TMs and HMs.** Original uses up one TM when you teach a move. Custom lets you reuse TMs and call helpers for field moves. You still need the HM, the Badge and the right location. Select HM02 in the Bag and choose Fly. If you switch back to Original and lack a move for the return trip, reenable Custom in Options.
 - **Optional wild Pokémon natures.** Choose one of 25 codes from the matching language folder. Read `Cheats/README.txt` before importing.
@@ -128,7 +141,7 @@ They assist with coding, exploratory and structural audits, debugging, testing a
 The ideas for my additions came from me; I guided implementation, defined most tests and measurements before, during and after changes, and retained the final say.
 
 The [1.3.7 checks](source/docs/validation/candidate-1.3.7.md) ran on a Mac with melonDS.
-Earlier tests also used Mac-hosted melonDS Android environments and my AYN Thor (12 GB RAM, 256 GB storage).
+I tested the Italian build on my Android handheld before the final first-time setup change. I tested the new setup in melonDS on the Mac.
 See the [Android fork releases](https://github.com/Umberto-DEV/melonDS-android/releases).
 I have not tested this project on MSI Claw, Steam Deck, other devices or original Nintendo DS hardware. Community reports are welcome, especially from original hardware.
 

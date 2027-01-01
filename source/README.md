@@ -5,10 +5,15 @@ and [repository map](docs/architecture/README.md),
 [feature ownership index](features/README.md) and
 [documentation index](docs/README.md) to find the relevant source and checks.
 
-For the **1.3.7 candidate**, use the [1.3.7 build procedure](docs/update-workflow.md#build-and-stage-137).
-The [test report](docs/validation/candidate-1.3.7.md) covers ARM tests on
-the five 1.3.6 and 1.3.7 editions, both rule editors, Walk speed, Route 47 and save
-checks in melonDS.
+To build **1.3.7**, use your own unmodified HeartGold USA (Rev. 0) backup
+with the [1.3.7 download](distribution/README.md#rebuild-from-the-137-download)
+or the [1.3.6 download](docs/update-workflow.md#build-and-stage-137).
+Both paths restore the same five 1.3.6 inputs. The release builder then
+installs the game rules, Challenge, Options, Guide, PC Box changes,
+automatic field character loading, [first-time Plus setup](sgp131/rules137/first/)
+and the [Summary Guide](sgp131/rules137/summary/).
+Check the [final game hashes](distribution/game-1.3.7.json)
+against the [test report](docs/validation/candidate-1.3.7.md).
 
 To build **1.3.6**, follow [the build procedure](docs/update-workflow.md#build-and-stage-136)
 with the [1.3.6 download](distribution/README.md#rebuild-from-the-136-download)
@@ -412,7 +417,8 @@ The TM suite takes two absolute paths. Point `SGP_TM_136_ROM_DIR` at the
 published inputs and `SGP_TM_137_ROM_DIR` at the compiled targets. Name
 the files `EN.nds`, `IT.nds`, `FR.nds`, `ES.nds` and `DE.nds` in each
 directory. The tests check both the [inputs](distribution/game-1.3.6.json)
-and the [outputs](distribution/game-1.3.7.json). Check for skips when
+and the [final outputs](distribution/game-1.3.7.json). Keep the optional
+`--base-only` images in a separate directory. Check for skips when
 either directory is absent.
 
 What `$SGP_ROM_DIR` has to hold depends on which other Class B suites you want:

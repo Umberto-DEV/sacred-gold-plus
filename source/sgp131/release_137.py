@@ -1,4 +1,4 @@
-"""Build 1.3.7 from 1.3.6 with optional game rules and the Route 47 battle fix."""
+"""Build all five 1.3.7 editions from the published 1.3.6 games."""
 import argparse
 from contextlib import nullcontext
 import json
@@ -135,7 +135,8 @@ def _install_rules(before, language, changes, *, charmap):
     return rules137.compose(before, language, changes, charmap=charmap)
 
 
-def compose(before, language, *, charmap):
+def compose_base(before, language, *, charmap):
+    """Produce the intermediate image consumed by the Challenge stage."""
     common._authenticate(before, language, BASE)
     image = ui_verify.Image(before)
     previous.check_menus(image, language)
@@ -156,13 +157,32 @@ def compose(before, language, *, charmap):
     return after
 
 
-def build(inputs, output, *, charmap, verify_only=False):
+def compose(before, language, *, charmap):
+    """Run the full recipe through first-time setup and the Summary Guide."""
+    from .rules137 import first, options_hg, summary
+    settings = options_hg.build(before, language, charmap)
+    setup = first.apply(settings, language, charmap)
+    after = summary.apply(setup, language, charmap)
+    image = ui_verify.Image(after)
+    _check_labels(image, VERSION)
+    check_tm(image)
+    require(sha(NARC(image.file(141)).files[260]) == MIRA_POSTIMAGE, 'installed Mira script')
+    return after
+
+
+def build(inputs, output, *, charmap, verify_only=False, base_only=False):
     """Authenticate all inputs before staging. Verification never writes to the candidate."""
     require(VERSION == '1.3.7', 'successor not admitted')
     require(sha(charmap.read_bytes()) == guide_content.CHARMAP_SHA256, 'charmap identity')
     require(not output.is_symlink() and (output.is_dir() if verify_only else not output.exists()),
             'candidate output directory')
     manifest = common.DISTRIBUTION / f'game-{VERSION}.json'
+    recipe = compose
+    if base_only:
+        from .rules137 import challenge
+        manifest = challenge.INDEX
+        require(sha(manifest.read_bytes()) == challenge.MAN, 'unexpected 1.3.7 input manifest')
+        recipe = compose_base
     for lang in LANGUAGES:
         common._authenticate((inputs / f'{lang}.nds').read_bytes(), lang, BASE)
     workspace = nullcontext(output) if verify_only else tempfile.TemporaryDirectory(dir=output.parent)
@@ -171,7 +191,7 @@ def build(inputs, output, *, charmap, verify_only=False):
         targets = {}
         for lang in LANGUAGES:
             name = lang + '.nds'
-            after = compose((inputs / name).read_bytes(), lang, charmap=charmap)
+            after = recipe((inputs / name).read_bytes(), lang, charmap=charmap)
             targets[lang] = dict(name=f'Sacred Gold Plus {VERSION} {lang}.nds',
                                  sha256=sha(after), bytes=len(after))
             if not verify_only:
@@ -195,9 +215,12 @@ def main(argv=None):
     parser.add_argument('inputs', type=Path)
     parser.add_argument('output', type=Path)
     parser.add_argument('--charmap', required=True, type=Path)
+    parser.add_argument('--base-only', action='store_true',
+                        help='reproduce only the intermediate inputs for the Challenge stage')
     args = parser.parse_args(argv)
     try:
-        result = build(args.inputs, args.output, charmap=args.charmap, verify_only=args.action == 'verify')
+        result = build(args.inputs, args.output, charmap=args.charmap,
+                       verify_only=args.action == 'verify', base_only=args.base_only)
     except (ValueError, OSError) as exc:
         parser.exit(1, str(exc)+'\n')
     print(json.dumps(result, indent=2))

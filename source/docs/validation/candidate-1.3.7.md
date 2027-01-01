@@ -1,4 +1,273 @@
-# Sacred Gold Plus 1.3.7 candidate checks
+# Sacred Gold Plus 1.3.7 validation
+
+## Release identification
+
+Use the [final game hashes](../../distribution/game-1.3.7.json) and
+the [ZIP receipt](../../distribution/build-input-delivery.json).
+Several private test builds used the same version label. Where a
+section lists other hashes, its measurements apply to that build.
+The [intermediate hashes](../../distribution/intermediate-1.3.7.json)
+belong to the stage before Challenge and the three-page Options menu.
+
+## Summary Guide and other Plus screens
+
+The five images below include the [Summary Guide](../../sgp131/rules137/summary/)
+and the first-time setup described below. Each one was built from the
+matching 1.3.6 edition and compared byte for byte with the result of
+applying the last step to the preceding build.
+
+| Language | Bytes | SHA-256 |
+|---|---:|---|
+| DE | 162932492 | `b518735c527b3094d138a65aa4231209a63f5fe28d884893fbf79ad7ecd7f442` |
+| EN | 152786844 | `2570350f4b73fade5b84096bc93a3ae8afbc8b5080624a2da4aa57eae9a93de3` |
+| ES | 162490072 | `bcbd81713b2c4018035098157d65799c95f7d88816c64f14769907d516de475c` |
+| FR | 162560728 | `18b67b007d3ed212deee7eb483b06cac79a739639f461d9772e1868b09e65b46` |
+| IT | 159029760 | `0bc93365709553b9b8bc926dbb138ac537053ea096319aa66fbd993689213814` |
+
+### Reading the three pages
+
+On 1 January 2027, melonDS on macOS ran the same party Summary sequence
+in all five languages. The test used a six-member party and L=A.
+Each run opened all three pages with the blue theme and message frame 5.
+It then changed the frame to 4 in Options, applied a different menu
+color and repeated the check. The second colors were red in Italian
+and German, orange in English, green in French and sky blue in Spanish.
+The 270 text areas across 30 screens fit, including the accent in GUÍA.
+
+| Action | Observations | Frames to a complete page | Uniform lower screen frames |
+|---|---:|---:|---:|
+| Native move to stats | 10 | 6–7 | 0 |
+| START | 15 | 6–7 | 4 |
+| Change Guide page | 50 | 6–7 | 4 |
+| Close Guide | 15 | 8–9 | 6 |
+
+During the 3,730 frames checked from opening through closing, the
+upper screen matched the stats page. The lower screen passed through
+the native background without displaying a partial page. A prototype
+had shown two rows of the previous background. The final controller
+keeps the native background throughout the transition. A second test
+stopped because it expected Options to return to the menu. The corrected
+test checked the return to the field on the same Italian image.
+
+The Italian touch run also checked the ends of the opening area, the
+button edges, four points immediately outside Next, held input and
+conflicting buttons. All six screens matched the button run. Closing
+restored the graphics, party and field. These tests read the raw save
+before and after the visit and found no changes. They did not save in
+the game. The measurements count emulated frames and exclude controller
+and display latency on hardware.
+
+### Scope of the interface review
+
+The Summary entry is independent of the four-category field Guide and
+the first-time setup. The review also traced the in-game training and
+reward conversations, party and Box shortcuts, Fly, field moves and
+gift messages. Those additions use the game's existing dialogue,
+list, party, Bag and map interfaces. This inspection does not cover
+every possible event or every point on the touch screen.
+
+### Setup and save checks on the final images
+
+The five builds repeated all 21 setup and cold restart pairs in the
+[first-time setup test](#start-save-and-cold-restart). All 1,501 captures
+matched the earlier runs, including the 90 help openings and six
+welcome screens. The test read back the name after the original
+introduction and again after Continue. It checked the saved settings
+for both Apply and Cancel, including the extra Italian Challenge case.
+
+A separate upgrade test passed all 300 checks on 12 copies of raw
+saves in the five languages. The cases included saves from 1.3.6
+and 1.3.5 in Italian and English, saves without Plus settings and
+saves with expanded Bag data. In each case, the file written by
+in-game SAVE matched the file after a cold restart and after
+visiting the menus. The source files stayed unchanged.
+
+Five additional new games reached the bedroom and responded to
+movement. The title, initial settings and Options screens all showed
+1.3.7. For every language, captures of the title, Options, Guide
+categories and first article matched the pre-setup build. The new
+initial settings page replaced the old prompt in all five.
+
+Readback matched the localized menu, help and welcome strings.
+All 829 ordinary message banks matched 1.3.6 in the corresponding
+language. The Guide bank retained the same 467 topics per language
+with the English accent correction described below. The layout check
+covered all 2,926 pages and 10,226 lines. These are storage and layout
+checks. They do not establish that every dialogue was played through.
+
+### Optional codes and release files
+
+The Italian build ran two more upgrade tests on separate copies of the
+same existing save. The first ran without codes and the second used
+the four active codes in their original order. Both passed 25 checks
+through Continue, SAVE, a cold restart and a return to the menus. The
+two saved files were identical, including the party, PC storage,
+expanded Bag and settings. The earlier Italian build with the new
+Options layout produced the same file from this input. These runs
+used a local emulator. They do not exercise every code effect or
+verify the current state of a physical installation.
+
+The release archive contains 280 routes from 56 accepted inputs to
+five final editions. Each of the five primary patches was also
+applied locally with the WebAssembly decoder used by Hackdex to the
+same HeartGold USA Rev. 0 backup. All five outputs matched the table
+above. The 15 code files matched the generated documents and catalogs.
+The PDF check covered 18 documents and 292 pages. We rendered the
+60 pages in changed documents and checked the new START instructions
+on page 2 of each localized What's New PDF.
+
+### Local test runner
+
+The compiler-required run passed both classes. Class A executed 4,147
+methods and reported 605 skip events. Class B executed 180 methods
+and reported 726 skip events. The skips include older private ROMs
+and prototype inputs that were unavailable. Method and skip counts
+are separate from the runner's legacy collection count.
+
+The 1.3.7 rules and label suite ran 104 methods and the 1.3.6 to
+1.3.7 TM suite ran six, both without skips. Separate checks passed
+for Challenge, Options and the build and documentation tools.
+These checks do not certify every save, physical device or playthrough.
+
+## First-time Plus setup
+
+The following measurements and hashes are from the preceding build,
+before the Summary Guide received its new layout.
+
+[Plus Options](../../sgp131/rules137/first/) opens before Professor
+Oak's introduction in a new game. An older save without Plus settings
+gets the same list on Continue. A valid Plus record skips the list.
+The save layout is unchanged.
+
+| Language | Bytes | SHA-256 |
+|---|---:|---|
+| DE | 162932492 | `f7bd93fc0b53bc19467dc537c8206a1e926550d251a65d3a09f2c15697e982df` |
+| EN | 152786844 | `594ae5945026d7eb48610630baf969c9d9049d3fedbbee4b6a927ec09630e508` |
+| ES | 162490072 | `8c5c1dfabbe0f96dd628275e0e3fd309239abd5a4c85f808bc82f20bb9ebf15f` |
+| FR | 162560728 | `803c3daddfcff50eb00f7f90c1ec4d9e32604597478b525557b4e3e7b92992fc` |
+| IT | 159029760 | `b4eaaeec9971821a779cd9ef27d57a9d3d1a0f459f47202c6bbd8544a34f36d5` |
+
+The setup code uses 3,760 bytes of a 3,776-byte slot and 1,480 bytes of
+a separate 1,536-byte slot. Six ARM9 ranges and two pointers in overlay
+36 differ from the Native Options build. Overlay 36 stays at 792 bytes
+compressed. Both decoders agree on its 864-byte contents. The native
+overlay 53 entry points replace the automatic three-page Plus tutorial.
+The Summary Guide entry points and field Guide are separate.
+
+### Start, save and cold restart
+
+On 1 January 2027, melonDS on macOS ran 21 pairs of processes on
+the five images above. The first process applied or discarded a draft
+and saved through the game. The second started from the raw save and
+checked Continue and all three Options pages. Each language had a new
+game and a save without Plus data for each button. The extra Italian
+case used Challenge.
+
+| Action | Language | Saved rules | Result after Continue |
+|---|---|---|---|
+| A, new game | All five | `0x3256477f` | Custom, starter and catches, frame 2, light blue |
+| A, new game | IT | `0x335647e0` | Challenge, frame 2, light blue |
+| A, Continue | IT, EN, DE | `0x3256477f` | Starter and catches, frame 20, red |
+| A, Continue with starter received | FR, ES | `0x3256477e` | Catches only, frame 20, red |
+| B, either entry point | All five | `0x0` | Initial settings, frame 1, blue |
+
+The draft left the save file unchanged. SAVE wrote two matching Plus
+records. All 21 cold starts skipped setup. Opening Options left the
+file unchanged. The new games reached the original tutorial, character
+selection, name entry and the bedroom. Continuing an existing game
+kept the player profile and location.
+
+The test harness initially expected the wrong character for the timed
+Spanish input sequence. The run stopped before saving. After correcting
+the expectation, all 107 earlier captures and nine memory samples
+matched on the repeat. The table counts only the completed runs.
+
+### Text and display checks
+
+The comparison covered 604 panels and 1,230 frames across 90 help
+openings and six welcome screens. Help appeared on the lower display
+within four to seven frames. The whole welcome appeared on the upper
+display within four to six frames. The lower Poké Ball stayed unchanged.
+Tests covered automatic dismissal, A and B. These timings count
+emulated frames and exclude physical input and display latency.
+
+For each language, readback matched the 79 menu strings and 52 help
+and welcome slots, including padding entries. All 829 ordinary message
+banks matched the same language in 1.3.6 byte for byte. The only other
+member of this archive is the field Guide. Its English text restores
+the accent in Pokémon. The other four Guide members matched 1.3.6.
+All five layouts fit, with 467 topics each and 2,926 pages in total.
+The comparison covers stored text and the tested paths. A full
+playthrough in every language remains unverified.
+
+### Upgrading older saves
+
+Twelve independent raw-save cases passed 25 checks each on these images.
+The set included English and Italian saves from 1.3.6 and 1.3.5,
+older saves with and without Plus settings, and French, Spanish and
+German saves. Each run used a separate copy. Checks covered the selected
+save bank and generation, party, PC storage, Day Care, expanded Bag,
+Pokédex, location and Plus settings. Each new save stayed byte-identical
+through a cold Continue and opening the menus. The input files stayed
+unchanged.
+
+Five additional fresh starts reached the bedroom and accepted movement.
+The title, first setup and Options screens showed 1.3.7 in all five
+languages. Title, Options, Guide categories and the first Guide article
+matched the separate screen reference for each language. The first
+setup changed as expected.
+
+A separate Italian run opened the stats page in Summary. START opened
+the three-page EV and IV help, A and the D-pad moved between pages,
+and B returned to Summary. The initial attempt stopped before this
+check because the test expected zero passive counters. The completed
+run verified both native frame counters by name, with cheats and
+freezes disabled.
+
+## Previous first-setup build
+
+This earlier build replaced the prompts after Professor Oak’s
+introduction and on Continue
+for a save without Plus settings. The title no longer claims the save
+comes from a particular version. The in-game Options menu remains
+available after setup.
+
+| Language | Bytes | SHA-256 |
+|---|---:|---|
+| DE | 162932492 | `18429b05490c176fcce54d38154887d665b1e0e907045376cf9d6996afce7868` |
+| EN | 152786844 | `82e7f3c3bfd8a3393bfa2d4bf2ca30b02623d90a096082464a286d483361f796` |
+| ES | 162490072 | `50cac39daf2391d6f78ba7c4ec75b3c78db0304d75e016c4b43132d8d6a5f547` |
+| FR | 162560728 | `d327eecf7d8fe81f0fd6b0f07f289a97c55e54c39a31cf6210a5644351294892` |
+| IT | 159029760 | `cf28cae255d7233a6d50a2d9606251d8dae7e954b3a54cd455deea0ebd04046a` |
+
+The full source build started from all five published 1.3.6 targets.
+Each result matched a separate build that installed only the new setup
+over the corresponding Native Options image. The three changed
+regions hold localized text and palettes, the menu controller and the
+two entry points. The existing save layout and the field menus stay
+in place.
+
+## Earlier setup checks
+
+The five builds listed under [Native Options](#native-options-build) were each started with and without existing
+Plus settings. The title, initial setup and Options showed version
+1.3.7 in all five languages. The [four gallery images](../../../images/captures.json)
+were first captured from the English and Italian editions after an in-game save and a
+cold restart. Across all five languages the 20 repeated menu views
+matched the corresponding first visits byte for byte.
+
+On 1 January 2027 the five editions also passed a new-game start
+and movement check in melonDS. The title, initial setup, Options,
+Guide categories and a Guide article matched the separate gallery
+run pixel for pixel in each language.
+
+Twelve raw-save runs passed 25 checks each. They included direct
+upgrades from 1.3.6 in English and Italian, older saves with and
+without Plus settings, and a save in each of the other three languages.
+Each run used a separate copy. After Continue and an in-game SAVE,
+the new save file stayed byte-identical through a cold Continue
+and reopening the menus. The check compares the saved result with
+later reads, since saving advances the save generation.
 
 ## Native Options build
 
@@ -100,8 +369,10 @@ Readback matched the full Italian target hash. The raw save, existing
 save state, emulator settings, frontend configuration and all 519 cheat
 entries and activation flags stayed unchanged. The four active codes
 were outside the ten flagged entries. This checks compatibility during
-the save sequence. Individual cheat effects and physical gameplay
-still need separate confirmation. Start with **Continue** in the game.
+the save sequence. On 1 January 2027 the maintainer confirmed the
+Italian build worked on the handheld. This was a player check.
+It does not cover every cheat or other hardware. Start with
+**Continue** in the game.
 
 ### Faster D-pad input in Move Pokémon, Options and the Guide
 
@@ -1310,11 +1581,11 @@ included three pairs whose combined fingerprint differed from silence.
 That establishes loss of signal before playback. The tests did not
 measure audibility or identify any particular sound.
 
-## Current build with Walk speed and selectable rules
+## Intermediate build with Walk speed and selectable rules
 
 Two builds from the five authenticated [1.3.6 images](../../distribution/game-1.3.6.json)
 produced identical bytes in every language. Each output has the same
-size as its 1.3.6 input. The [game manifest](../../distribution/game-1.3.7.json)
+size as its 1.3.6 input. The [intermediate manifest](../../distribution/intermediate-1.3.7.json)
 has SHA-256 `110b9067e6f3265112c98e90cf18c479816b913b0bb9a7bc4ae63f86a55cda1a`.
 
 | Game | Bytes | SHA-256 |
@@ -1484,7 +1755,8 @@ language and game hash remain unknown. Testing on a physical DSi,
 
 ### Package replay
 
-The candidate ZIP has 366 entries, 1,204,597,556 bytes and SHA-256
+This earlier ZIP, built before Challenge and the new Options menu,
+had 366 entries, 1,204,597,556 bytes and SHA-256
 `51197027a7adc9e72be2629cce5c607c2ee6cae61588598ae7b4f0c0bc6b1daf`.
 The checks covered 56 input routes per language, 280 in total,
 18 PDFs with 290 pages and all five optional code sets. The English
@@ -1942,9 +2214,10 @@ movement after it on a fresh boot. The title, initial Plus setup and
 Plus settings screens displayed V1.3.7 in all five languages. The
 initial setup appears on saves without existing Plus settings. The
 ordinary Continue screen on an already configured save skips it.
-Options and Guide were reopened after a cold restart. The two
-published Guide views matched their 1.3.6 counterparts. Only the
-last version digit changed in the two published Options views.
+Options and Guide were reopened after a cold restart. In this earlier build, the two
+Guide views matched their 1.3.6 counterparts. Only the last version
+digit changed in the two Options views. All four views changed again
+for the final release.
 
 Twelve raw-save runs used ten distinct starting images. Each ran
 Continue, a native save, full process exit, cold Continue and menu

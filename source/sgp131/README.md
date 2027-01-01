@@ -1,17 +1,24 @@
 # Build and verify the 1.3 composition line
 
 For 1.3.7 use [release_137.py](release_137.py) on the five 1.3.6 games.
-[Optional game rules](rules137/) share one profile between New Game and
+The default `build` and `verify` commands run the complete recipe through
+[Challenge](rules137/challenge/), [Options, Guide, PC Boxes and the field loader](rules137/options_hg/)
+and [first-time Plus setup](rules137/first/).
+The [game manifest](../distribution/game-1.3.7.json) identifies the five final images.
+
+[Optional game rules](rules137/) share one profile between initial setup and
 Options. The TM hook changes only the final Bag withdrawal after successful
-teaching. The original code handles other withdrawals. The Route 47 script checks the measured bridge height and the
-two Grunts' shared visibility flag before starting Mira's battle.
+teaching. The original code handles other withdrawals. The Route 47 script
+checks the measured bridge height and the two Grunts' shared visibility
+flag before starting Mira's battle.
 See the [build commands](../docs/update-workflow.md#build-and-stage-137)
 and [test coverage](../docs/validation/candidate-1.3.7.md).
 
-To test the third EV and IV preset, apply the
-[Challenge stage](rules137/challenge/) to that exact 1.3.7 build.
-It checks the input, verifies the result in memory and can write a new
-output. The base build and the updater manifest stay reproducible separately.
+To inspect the build before Challenge, use `--base-only` with a separate
+output directory. Both commands then use the
+[intermediate manifest](../distribution/intermediate-1.3.7.json).
+These images carry the same version label as the release. Use the complete
+file hashes to tell them apart.
 
 ## Walk speed in 1.3.7
 

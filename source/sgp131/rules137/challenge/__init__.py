@@ -1,4 +1,4 @@
-"""Optional Challenge stage for the unpublished 1.3.7 build."""
+"""Install the Challenge rules on the authenticated intermediate 1.3.7 build."""
 from dataclasses import dataclass
 import json
 from pathlib import Path
@@ -18,7 +18,7 @@ from .menu import rule_menu as menu
 from .settings import variant
 from . import native
 
-INDEX = Path(__file__).resolve().parents[3] / 'distribution/game-1.3.7.json'
+INDEX = Path(__file__).resolve().parents[3] / 'distribution/intermediate-1.3.7.json'
 MAN = '110b9067e6f3265112c98e90cf18c479816b913b0bb9a7bc4ae63f86a55cda1a'
 HOOKS = ((0x223a0f8,0x2238a68,'enter'),(0x22384da,0x20748b8,'depart'),(0x02245cc6,0x0206e27c,'grow_stats'))
 

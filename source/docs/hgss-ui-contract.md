@@ -1,5 +1,38 @@
 # HGSS interface refinement contract
 
+## Plus screens from 1.3.7
+
+Start with the [Options and field Guide](../sgp131/rules137/options_hg/),
+[first-time setup](../sgp131/rules137/first/) and
+[Summary Guide](../sgp131/rules137/summary/) on the matching game build.
+The October design below describes an older layout. In particular,
+Options now shares a single list and editing session across three pages.
+
+Check every entry point for a feature. A Guide opened from the field,
+help opened with Y and an article opened from Summary with START have
+different owners. Changing one of them can leave the others unchanged.
+
+- Use the game's own windows for conversations, confirmations and short
+  explanations. Keep the current message frame. For full pages, reuse
+  the Options row spacing, centered cursor, theme colors and native font.
+  Keep the page position visible. Reserve arrows for available actions.
+- Make the drawing and touch bounds agree. Check the first and last
+  pixel of each control and the adjacent space. A control that changes
+  meaning between pages must wait for release before acting again.
+- On the other screen, preserve the current scene and sprite updates.
+  Inspect transitions as well as settled pages. Closing or canceling
+  should restore the original selection, graphics and input ownership.
+- Read the final strings in English, Italian, French, Spanish and German.
+  Check glyph widths, accents, shadows and the inner edge of the frame
+  on the 256 × 192 display. Change the frame and menu color in Options,
+  then reopen the article and compare both screens.
+- Measure input through the first visible change and the complete page.
+  Use the native page on the same build as a control. Record the paths,
+  hardware or emulator, and any untested states in the
+  [validation report](validation/candidate-1.3.7.md).
+
+## Historical design
+
 Scope: the maintainer's 1.3-dev follow-up, 28 October 2026. Preserve the game's
 pixel-based identity and every existing save/settings identifier. This is a
 refinement of native screens, not a replacement visual world.

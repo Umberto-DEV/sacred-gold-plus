@@ -1,4 +1,4 @@
-**Pokémon Sacred Gold Plus** is an independent fan continuation of Sacred Gold Plus, built on Drayano's Sacred Gold for Nintendo DS. Explore Johto and Kanto with the original Plus project's Fairy typing, additional Fairy moves and wider outdoor camera, alongside new settings and quality-of-life improvements.
+**Pokémon Sacred Gold Plus** is {{CONTINUATION}}, built on Drayano's Sacred Gold for Nintendo DS. Explore Johto and Kanto with the original Plus project's Fairy typing, additional Fairy moves and wider outdoor camera, alongside new settings and quality-of-life improvements.
 
 Available in **English, Italian, French, Spanish and German**.
 {{HIGHLIGHTS}}

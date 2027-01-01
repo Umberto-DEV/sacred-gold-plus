@@ -47,7 +47,7 @@ def build(base, language, charmap, *, battle_cxx17=False):
     row = previous(language)
     installer.require(len(base) == row["bytes"] and sha(base) == row["sha256"],
                       "expected exact 1.3.6 base for " + language)
-    d = release_137.compose(base, language, charmap=charmap)
+    d = release_137.compose_base(base, language, charmap=charmap)
     shared = challenge.fixed(battle_cxx17=battle_cxx17)
     e2 = challenge.build(d, language, charmap, parts=shared)
     del d

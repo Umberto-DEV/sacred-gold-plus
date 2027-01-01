@@ -145,12 +145,19 @@ def load_player_documents(locale, *, combined=False, version="1.3.2"):
             words['d:news:1'] = _FIELD_136[locale]
         elif version == '1.3.7':
             intro, warning = _NEWS_137[locale]
-            words['d:news:1'] = intro + '\n' + warning
-            words['d:news:8'] = _OPTIONS_137[locale] + '\n' + WALK_SPEED_137[locale]
+            words['d:news:1'] = '\n'.join((FIRST_SETUP_137[locale], intro, warning))
+            words.update({f'd:news:{i}': text for i, text in MENUS_137[locale].items()})
+            words['d:news:8'] += '\n' + WALK_SPEED_137[locale]
+            words['d:news:10'] += ' ' + SUMMARY_GUIDE_137[locale]
             words['d:news:15'] += '\n' + _TRAINING_137[locale]
+            if locale == 'ES':
+                for i in (4, 5, 14, 32, 41):
+                    key = f'd:news:{i}'
+                    words[key] = words[key].replace('Bolsa', 'Mochila')
             words['d:label:cheats_note'] = warning
             words['d:news:33'] = words['d:install:9']
-            words['d:walk:firstplay'] += '\n' + warning
+            words['d:walk:firstplay'] += '\n' + warning + '\n\n' + FIRST_SETUP_137[locale]
+            words['d:walk:firstplay'] += '\n' + SETUP_ROWS_137[locale]
         # There is no separate per-version bug register for this successor.
         base = 'https://github.com/Umberto-DEV/sacred-gold-plus/blob/main/'
         words['d:news:42'] += f'\n{base}CHANGELOG.md\n{base}source/docs/known-bugs-hgss.md'
@@ -158,16 +165,95 @@ def load_player_documents(locale, *, combined=False, version="1.3.2"):
 
 
 # Keep the original translations intact for reproducing older packages.
+SUMMARY_GUIDE_137 = {
+    'EN': 'On the stats page, press START to read the three Guide pages about IVs and EVs.',
+    'IT': 'Dalla pagina delle statistiche, premi START per leggere le tre schede della Guida su IV ed EV.',
+    'FR': 'Sur la page des statistiques, appuyez sur START pour consulter les trois fiches du Guide sur les IV et les EV.',
+    'ES': 'En la pantalla de características, pulsa START para leer las tres páginas de la Guía sobre los IV y los EV.',
+    'DE': 'Drücke auf der Seite mit den Statuswerten START. Im Ratgeber findest du drei Seiten zu DV und FP.',
+}
+
+
+FIRST_SETUP_137 = {
+    'EN': (
+        'In 1.3.7, New Game opens Plus Options before Professor Oak asks your name. Continue opens it '
+        'on saves without Plus settings. Press Y, shown at the lower left of the top screen, for help '
+        'on the Touch Screen. Close help with A, B or Y. In the list, press A to apply and continue '
+        'or B to discard your edits and exit. The welcome message appears only when you confirm '
+        'with A in New Game. Save in-game to keep your choices.'),
+    'IT': (
+        'Nella 1.3.7, Nuova partita apre Opzioni Plus prima delle domande del Prof. Oak. Con Continua '
+        'il menu appare se mancano le impostazioni Plus. Premi Y, indicato in basso a sinistra sullo '
+        'schermo superiore, per leggere l’aiuto sullo schermo inferiore. Chiudilo con A, B o Y. Nella '
+        'lista, A applica le scelte e prosegue, B le annulla ed esce. Il saluto appare solo con A '
+        'in Nuova partita. Salva in gioco per conservare le scelte.'),
+    'FR': (
+        'Dans la version 1.3.7, Nouvelle partie ouvre les Options Plus avant les questions du Prof. Chen. '
+        'Avec Continuer, ce menu apparaît si aucun réglage Plus n’est enregistré. Y, en bas à gauche de l’écran supérieur, '
+        'ouvre l’aide sur l’écran tactile. Fermez-la avec A, B ou Y. Dans la liste, A valide vos choix '
+        'pour poursuivre, B quitte sans les appliquer. Seule la validation par A dans Nouvelle partie '
+        'affiche le message de bienvenue. Sauvegardez en jeu.'),
+    'ES': (
+        'En la versión 1.3.7, Nueva partida abre Opciones Plus antes de las preguntas del Prof. Oak. '
+        'Con Continuar, el menú aparece si no hay ajustes Plus. Pulsa Y (abajo a la izquierda en la '
+        'pantalla superior) para ver la ayuda en la pantalla táctil. Ciérrala con A, B o Y. En la '
+        'lista, A aplica los cambios y continúa. B los descarta y sale. Solo verás la bienvenida '
+        'si confirmas con A en Nueva partida. Guarda para conservar los ajustes.'),
+    'DE': (
+        'In 1.3.7 erscheinen die Plus-Optionen bei „Neues Spiel“ vor Prof. Eichs Fragen und beim '
+        'Fortsetzen ohne Plus-Einstellungen. Y (unten links auf dem oberen Bildschirm) öffnet die Hilfe '
+        'auf dem Touchscreen. Schließe sie mit A, B oder Y. In der Liste übernimmst du mit A die Änderungen '
+        'und spielst weiter. B verwirft sie und schließt das Menü. Nur bei „Neues Spiel“ folgt auf A ein '
+        'Willkommensgruß. Speichere im Spiel.'),
+}
+
+
+SETUP_ROWS_137 = {
+    'EN': (
+        'Difficulty and Wild levels start at Plus. Use Up/Down to pick a row and Left/Right to change '
+        'it. Under EVs and IVs, Custom reveals four more rows. TMs and HMs share a separate setting. '
+        'Scroll down to choose a frame, menu color, Pokémon animations and a Wi-Fi connection. '
+        'If you already have Plus settings, open Options during play.'),
+    'IT': (
+        'Difficoltà e Livelli selvatici partono su Plus. Con Su e Giù scegli la voce, con Sinistra e '
+        'Destra cambi il valore. In EV e IV, Custom aggiunge quattro voci. MT e MN hanno una voce '
+        'a parte. Scorri verso il basso per scegliere cornice, colore del menu, animazioni dei Pokémon '
+        'e connessione Wi-Fi. Se hai già impostazioni Plus, apri Opzioni durante la partita.'),
+    'FR': (
+        'Difficulté et Niveaux sauvages sont sur Plus. Sélectionnez une ligne avec Haut ou Bas et '
+        'modifiez-la avec Gauche ou Droite. Dans EV et IV, le mode Perso ajoute quatre lignes. '
+        'Les CT et les CS ont leur propre réglage. Descendez pour choisir le cadre, la couleur du '
+        'menu, les animations des Pokémon et la connexion Wi-Fi. Si vos réglages Plus sont déjà '
+        'enregistrés, ouvrez les Options en cours de partie.'),
+    'ES': (
+        'Dificultad y Niveles salvajes empiezan en Plus. Elige la fila con Arriba o Abajo y cambia '
+        'el valor con Izquierda o Derecha. En EV e IV, el modo A medida añade cuatro filas. Las MT y '
+        'las MO tienen su propio ajuste. Baja para elegir el marco, el color del menú, las animaciones '
+        'de los Pokémon y la conexión Wi-Fi. Si ya tienes ajustes Plus, abre Opciones durante la partida.'),
+    'DE': (
+        'Schwierigkeit und Wildpokémon-Level stehen zunächst auf Plus. Wähle mit Oben oder Unten eine '
+        'Zeile und ändere den Wert mit Links oder Rechts. Unter „FP und DV“ blendet „Eigene“ vier '
+        'weitere Zeilen ein. „TM und VM“ stellst du separat ein. Weiter unten wählst du Rahmen, '
+        'Menüfarbe, Pokémon-Bewegung und Wi-Fi-Verbindung. Hast du schon Plus-Einstellungen '
+        'gespeichert, öffne die Optionen im Spiel.'),
+}
+
+
 _NEWS_137 = {
     'EN': (
-        'In 1.3.7, you can change two sets of rules independently in Options. Starting a new game? '
-        'Press X after Professor Oak’s introduction. After editing, select Confirm in the Rules list, '
-        'press A, then press A again on the main setup screen. B in the list discards your changes.\n'
-        'Under EVs and IVs, Default keeps the usual rules. Choose Custom to set all six IVs to 31 for '
-        'your starter before you receive it, for future regular catches, or for both. Other gifts, Eggs, '
+        'Under EVs and IVs, Default keeps the usual rules. Custom adds four rows. Max IVs sets all '
+        'six IVs to 31 for your starter before you receive it or for future regular catches. '
+        'Select Both (Starter+Catches in Options) to cover both groups. Other gifts, Eggs, '
         'trades and Pokémon you already own keep their IVs. You can turn off '
         'EV gains and keep your current EVs. For opposing story Trainers, you can select perfect IVs, '
         'zero EVs or both.\n'
+        'Choose Challenge under EVs and IVs for 31 IVs and 0 EVs in every stat in regular story battles. '
+        'This includes your party, partners, opposing Trainers and wild Pokémon. Your existing Pokémon '
+        'keep their own IVs and EVs outside battle. EV gains stop. A starter or regular catch obtained '
+        'in Challenge keeps its perfect IVs even after you switch back. Hidden Power can change in battle '
+        'and HP can round after damage or healing. Breeding uses stored IVs. The temporary stats exclude '
+        'roamers, the Safari Zone, the Bug-Catching Contest, Pal Park, tutorials, link battles, recordings '
+        'and special facilities. The EV and capture rules can still apply there.\n'
         'Under TMs and HMs, Original uses up one TM when you teach a move. With Custom you keep the TM '
         'and can call a helper without teaching HM moves. You need the HM, the Badge and a valid location. '
         'Select HM02 in the Bag and choose Fly. Before switching back to Original, check that your party '
@@ -180,16 +266,20 @@ _NEWS_137 = {
         'Check the full SHA-256 of your ROM before using cheats. In melonDS Android, a global XML import replaces '
         'all imported catalogs and turns off their cheats, including those for other games.'),
     'IT': (
-        'Nella 1.3.7 puoi modificare separatamente le due regole in Opzioni. Se inizi una partita, '
-        'premi X dopo l’introduzione del Prof. Oak. Dopo le modifiche, scegli Conferma nell’elenco '
-        'Regole, premi A e poi di nuovo A nella schermata iniziale delle impostazioni. Con B '
-        'nell’elenco annulli tutte le modifiche alle regole.\n'
-        'In EV e IV, Predefinito mantiene le regole abituali. Con Custom puoi impostare tutti e sei '
-        'gli IV a 31. Scegli Starter prima di riceverlo, Catture per le prossime catture ordinarie '
-        'o Entrambi per attivare tutte e due le opzioni. Gli IV dei Pokémon che hai già, degli altri '
+        'In EV e IV, Standard mantiene le regole abituali. Custom aggiunge quattro voci. In IV massimi '
+        'puoi portare tutti e sei gli IV a 31. Scegli Starter prima di riceverlo, Catture per le '
+        'prossime catture ordinarie o Entrambi (Starter+Catture in Opzioni). Gli IV dei Pokémon che hai già, degli altri '
         'regali, delle Uova e dei Pokémon ricevuti in scambio restano invariati. '
         'Puoi bloccare i guadagni di EV senza perdere quelli già ottenuti. Per gli Allenatori avversari '
         'della storia puoi scegliere IV perfetti, EV a zero o entrambe le opzioni.\n'
+        'Seleziona Sfida in EV e IV. Nelle lotte ordinarie della storia tutti i Pokémon hanno 31 IV e '
+        '0 EV per statistica, compresi quelli degli alleati e degli avversari e i selvatici. Fuori dalla '
+        'lotta i tuoi Pokémon conservano IV ed EV. Non guadagni nuovi EV. Lo starter e le catture '
+        'ordinarie ottenuti in Sfida mantengono gli IV perfetti anche se la disattivi. Introforza può '
+        'cambiare in lotta. Dopo danni o cure i PS possono subire arrotondamenti. Le Uova ereditano gli '
+        'IV effettivi dei genitori. I valori temporanei non valgono per Pokémon erranti, Zona Safari, '
+        'Gara Pigliamosche, Parco Amici, tutorial, lotte in collegamento, registrazioni e strutture speciali. '
+        'Le regole sugli EV e sulle catture possono valere anche in questi casi.\n'
         'In MT e MN, Originale consuma una MT quando insegni la mossa. Con Custom la MT resta nella Borsa '
         'e puoi chiamare un aiutante senza insegnare le mosse delle MN. Servono la MN, la medaglia e un '
         'luogo adatto. Seleziona la MN02 nella Borsa e scegli Vola. Prima di tornare a Originale, '
@@ -203,17 +293,23 @@ _NEWS_137 = {
         'Prima di usare i trucchi controlla lo SHA-256 completo della ROM. In melonDS Android l’importazione globale '
         'di un file XML sostituisce tutti i cataloghi importati e ne disattiva i trucchi, anche per gli altri giochi.'),
     'FR': (
-        'Dans la version 1.3.7, vous pouvez modifier deux règles séparément dans les Options. En début de partie, '
-        'appuyez sur X après la présentation du Prof. Chen. Une fois vos réglages terminés, choisissez '
-        'Confirmer dans la liste des règles, appuyez sur A, puis de nouveau sur A à l’écran initial '
-        'des réglages. Dans la liste, B annule toutes vos modifications.\n'
-        'Dans EV et IV, le mode Par défaut conserve les règles habituelles. Le mode Perso permet de '
-        'fixer les six IV à 31 pour le starter avant de le recevoir, pour les prochaines captures '
-        'ordinaires ou pour les deux. Les autres Pokémon offerts, les Œufs, les Pokémon reçus par '
+        'Dans EV et IV, le mode Par défaut conserve les règles habituelles. Perso ajoute quatre lignes. '
+        'IV au max fixe les six IV à 31 pour le starter avant de le recevoir ou pour les prochaines captures '
+        'ordinaires. Pour combiner ces effets, choisissez « Les deux » (Starter+Captures dans les Options). '
+        'Les autres Pokémon offerts, les Œufs, les Pokémon reçus par '
         'échange et ceux que vous possédez déjà gardent leurs IV. Vous pouvez bloquer les gains d’EV '
         'sans perdre les EV acquis. '
         'Pour les Dresseurs adverses du scénario, vous pouvez choisir des IV parfaits, des EV à zéro '
         'ou les deux.\n'
+        'Dans EV et IV, choisissez Défi. Lors des combats ordinaires du scénario, tous les Pokémon ont '
+        '31 IV et 0 EV par stat, y compris les Pokémon sauvages et ceux des alliés et des adversaires. '
+        'Hors combat, vos Pokémon conservent leurs IV et EV. Les gains d’EV cessent. Votre starter et les '
+        'captures ordinaires obtenus en mode Défi gardent leurs IV parfaits même si vous changez de mode. '
+        'Puissance Cachée peut changer en combat. Les PV peuvent être arrondis après des dégâts ou des soins. '
+        'La reproduction utilise les IV enregistrés. Les stats temporaires ne concernent pas les Pokémon '
+        'fuyards, le Parc Safari, le Concours de Capture d’insecte, le Parc des Amis, les tutoriels, '
+        'les combats en connexion, les enregistrements ni les établissements spéciaux. Les règles sur '
+        'les EV et les captures peuvent toujours s’appliquer dans ces cas.\n'
         'Dans CT et CS, le mode Original consomme une CT quand vous enseignez une capacité. En mode '
         'Perso, vous gardez la CT et pouvez faire appel à un Pokémon sans enseigner les capacités des '
         'CS. Il faut la CS, le Badge et un lieu adapté. Dans le Sac, sélectionnez la CS02 et choisissez '
@@ -227,16 +323,22 @@ _NEWS_137 = {
         'Vérifiez le SHA-256 complet de la ROM avant d’utiliser des codes. Dans melonDS Android, un import global '
         'au format XML remplace tous les catalogues importés et désactive leurs codes, y compris ceux des autres jeux.'),
     'ES': (
-        'En la versión 1.3.7 puedes cambiar dos reglas por separado en Opciones. Si empiezas una '
-        'partida, pulsa X tras la presentación del Prof. Oak. Cuando termines, elige Confirmar en la '
-        'lista de reglas, pulsa A y vuelve a pulsar A en la pantalla inicial de ajustes. Si pulsas B '
-        'en la lista, se descartan todos los cambios.\n'
-        'En EV e IV, Por defecto mantiene las reglas habituales. Con el modo A medida puedes fijar los '
-        'seis IV en 31 para tu Pokémon inicial antes de recibirlo, para las próximas capturas normales '
-        'o para ambos. Los demás Pokémon de regalo, los Huevos, los Pokémon recibidos en intercambios '
+        'En EV e IV, Por defecto mantiene las reglas habituales. A medida añade cuatro filas. En IV máximos '
+        'puedes fijar los seis IV en 31 para tu Pokémon inicial antes de recibirlo o para las próximas capturas '
+        'normales. Para combinar los dos efectos, elige «Ambos» (Inicial+Capturas en Opciones). '
+        'Los demás Pokémon de regalo, los Huevos, los Pokémon recibidos en intercambios '
         'y los que ya tienes conservan sus IV. Puedes dejar de ganar EV sin perder los que ya tienes. '
         'Para los Entrenadores '
         'rivales de la historia puedes elegir IV perfectos, EV a cero o ambas opciones.\n'
+        'Elige Desafío en EV e IV. En los combates normales de la historia todos los Pokémon tienen '
+        '31 IV y 0 EV en cada característica, incluidos los salvajes y los de aliados y rivales. '
+        'Fuera del combate, tus Pokémon conservan sus IV y EV. Dejas de ganar EV. El Pokémon inicial '
+        'y los que captures de forma normal en Desafío conservan los IV perfectos aunque cambies de modo. '
+        'Poder Oculto puede cambiar en combate y los PS pueden redondearse al recibir daño o curarte. '
+        'La crianza usa los IV guardados. Las características temporales no se aplican a los Pokémon '
+        'errantes, la Zona Safari, el Concurso de Captura de Bichos, el Parque Compi, los tutoriales, '
+        'los combates por conexión, las grabaciones ni las instalaciones especiales. Las reglas de EV '
+        'y capturas pueden seguir aplicándose en esos casos.\n'
         'En MT y MO, Original gasta una MT al enseñar el movimiento. Con el modo A medida conservas la MT '
         'y puedes pedir ayuda a un Pokémon sin enseñar los movimientos de las MO. Necesitas la MO, la '
         'medalla y un lugar adecuado. En la Mochila, selecciona la MO02 y elige Vuelo. Antes de volver '
@@ -250,16 +352,22 @@ _NEWS_137 = {
         'Comprueba el SHA-256 completo de la ROM antes de usar trucos. En melonDS Android, la importación global '
         'de un archivo XML sustituye todos los catálogos importados y desactiva sus trucos, incluidos los de otros juegos.'),
     'DE': (
-        'In Version 1.3.7 kannst du in den Optionen zwei Regeln unabhängig voneinander ändern. Drücke '
-        'bei einem neuen Spiel nach Prof. Eichs Einführung X. Wähle nach dem Bearbeiten in der '
-        'Regelliste „Bestätigen“ und drücke A. Drücke auf der ersten Einstellungsseite erneut A. '
-        'Mit B verwirfst du in der Liste alle Änderungen.\n'
-        'Bei „FP und DV“ gelten mit „Standard“ die gewohnten Regeln. Mit „Eigene“ kannst du alle sechs '
-        'DV auf 31 setzen. Das gilt wahlweise für deinen Starter, für künftige reguläre Fänge oder für '
-        'beides. Stell die Regel für den Starter ein, bevor du ihn erhältst. Andere Geschenke, Eier, '
+        'Bei „FP und DV“ gelten mit „Standard“ die gewohnten Regeln. „Eigene“ zeigt vier weitere Zeilen. '
+        'Unter „Max. DV“ kannst du alle sechs DV auf 31 setzen. Wähle deinen Starter, künftige reguläre '
+        'Fänge oder „Beide“ („Starter+Fänge“ in den Optionen). Stell die Regel für den Starter ein, '
+        'bevor du ihn erhältst. Andere Geschenke, Eier, '
         'ertauschte Pokémon und Pokémon, die du schon hast, behalten ihre DV. Schaltest du den '
         'FP-Gewinn aus, bleiben bisherige FP erhalten. '
         'Für gegnerische Trainer im Spielverlauf kannst du perfekte DV, null FP oder beides wählen.\n'
+        'Wähle unter „FP und DV“ die „Herausforderung“. In normalen Storykämpfen haben alle Pokémon '
+        '31 DV und 0 FP pro Wert, auch wilde Pokémon und die deiner Partner und Gegner. Außerhalb '
+        'des Kampfes behalten deine bisherigen Pokémon ihre DV und FP. Du erhältst keine neuen FP. '
+        'Dein Starter und regulär gefangene Pokémon aus der Herausforderung behalten ihre perfekten '
+        'DV auch nach einem Moduswechsel. Kraftreserve kann sich im Kampf ändern. Nach Schaden oder '
+        'Heilung können die KP gerundet werden. Für die Zucht gelten die gespeicherten DV. Die '
+        'vorübergehenden Werte gelten nicht für Wanderpokémon, Safari-Zone, Käferturnier, Park der '
+        'Freunde, Einführungen, Link-Kämpfe, Aufzeichnungen und besondere Kampfeinrichtungen. Die FP- '
+        'und Fangregeln können dort weiterhin gelten.\n'
         'Bei „TM und VM“ verbrauchst du mit „Original“ eine TM, wenn du einem Pokémon eine Attacke '
         'beibringst. Mit „Eigene“ behältst du die TM. Du kannst ein Pokémon zu Hilfe rufen, auch wenn '
         'kein Teammitglied die VM-Attacke beherrscht. Du brauchst die VM, den Orden und einen passenden '
@@ -277,56 +385,189 @@ _NEWS_137 = {
 }
 
 
-_OPTIONS_137 = {
-    'EN': (
-        'In Options, press Y for help or A to open a setting. Use Up or Down to select a row and '
-        'Left or Right to change it. Press A to confirm or B to cancel. Back in the list, press X, '
-        'then Left to select Apply. Press A. Save your game to keep your rule changes.'),
-    'IT': (
-        'In Opzioni, Y mostra la guida e A apre la voce. Scegli la riga con Su o Giù e cambia il '
-        'valore con Sinistra o Destra. A conferma, B annulla. Torna alla lista, premi X e poi '
-        'Sinistra per scegliere Applica. Premi A. Salva la partita per conservare le regole scelte.'),
-    'FR': (
-        'Dans les Options, Y affiche l’aide et A ouvre le réglage. Choisissez une ligne avec Haut '
-        'ou Bas et modifiez-la avec Gauche ou Droite. A valide, B annule. De retour dans la liste, '
-        'appuyez sur X, puis sur Gauche pour choisir Appliquer. Validez avec A. Sauvegardez votre '
-        'partie pour conserver les règles choisies.'),
-    'ES': (
-        'En Opciones, pulsa Y para ver la ayuda o A para abrir un ajuste. Elige la fila con Arriba '
-        'o Abajo y cambia el valor con Izquierda o Derecha. A confirma y B cancela. De vuelta en la '
-        'lista, pulsa X y luego Izquierda para elegir Aplicar. Pulsa A. Guarda la partida para '
-        'conservar las reglas elegidas.'),
-    'DE': (
-        'In den Optionen öffnet Y die Hilfe und A die Einstellung. Wähle mit Oben oder Unten eine '
-        'Zeile und ändere den Wert mit Links oder Rechts. Mit A bestätigst du, mit B brichst du ab. '
-        'Drücke in der Liste X und dann Links, um „Übernehmen“ auszuwählen. Bestätige mit A und '
-        'speichere das Spiel, damit die Regeln erhalten bleiben.'),
+# Current menu descriptions are also used by the shared English Game Guide.
+PRO_SEARCH_137_EN = (
+    'In Pro, press Right on Pro search. Choose a method and a species you’ve seen that can '
+    'appear here with your rods, terrain, time of day and progress. Charge the search with 40 '
+    'valid steps. Choose Prepare search, then press A in the Options list to apply. Return to '
+    'the field with room to move. A successful search spends the charge.')
+
+
+MENUS_137 = {
+    'EN': {
+        3: ('Look for SGP v1.3.7 in the upper right of Options. Hold Up or Down to scroll or use L/R '
+            'to switch between the three pages. '
+            'The third starts with EVs and IVs. Custom and Pro reveal extra rows. You can set Trainer '
+            'difficulty and wild levels separately. Both cap at Lv. 100.\n'
+            'The game now loads characters gradually and automatically, even on existing saves. '
+            'Crossing a map boundary can feel smoother, though a character may appear a little later.'),
+        7: ('The Guide in the field menu has four categories and 467 entries. Hold Up or Down to scroll. '
+            'A opens a topic or link. L/R or Left/Right skips five topics in a list or turns a page in '
+            'an article. The counter shows your page. B takes you back to your place.'),
+        8: ('In Options, change a value with Left or Right. Press Y for help and A to turn the page or '
+            'close help. Back in the list, press A to apply your changes and return to the game. With '
+            'pending changes, B asks for confirmation. Choose Yes to apply, No to discard or press B '
+            'to keep editing. Save your game to keep permanent settings.\n'
+            'Preview the 20 message frames on the first page. Your frame also surrounds Guide articles. '
+            'On the second page, Menu color sets the background of Options and the Guide independently '
+            'of the frame. Choose Blue, Sky blue, Green, Orange or Red.'),
+        20: (PRO_SEARCH_137_EN + ' Saving keeps your mode, target, chain and random state. '
+             'Restarting clears the charge.'),
+        23: ('Open your party in the field and press R to access your PC Boxes. If the shortcut is '
+             'unavailable, use the PC at a Pokémon Center. In Move Pokémon, the cursor moves while the '
+             'next panel loads. You can change direction sooner while carrying a Pokémon. Press Left or '
+             'Right on the Box name to switch Boxes faster, including between Boxes 18 and 1. Holding '
+             'a direction repeats at the usual rate.'),
+    },
+    'IT': {
+        3: ('In alto a destra nelle Opzioni leggi SGP v1.3.7. Le pagine sono tre. '
+            'Tieni premuto Su o Giù per scorrere o usa L/R per cambiare '
+            'pagina. La terza inizia con EV e IV. Custom e Pro aggiungono altre voci. Regola separatamente '
+            'la difficoltà degli Allenatori e il livello dei Pokémon selvatici. Il limite resta 100.\n'
+            'Anche nelle partite esistenti, il gioco carica automaticamente i personaggi un po’ alla volta. '
+            'Il passaggio fra zone può risultare più fluido, ma qualche personaggio può apparire poco dopo.'),
+        7: ('La Guida nel menu di gioco ha quattro categorie e 467 voci. Tieni premuto Su o Giù per scorrere. '
+            'Con A apri una voce o un collegamento. L/R o Sinistra/Destra saltano cinque voci in un elenco '
+            'o cambiano pagina in un articolo. Il contatore indica la pagina. Con B torni allo stesso punto.'),
+        8: ('In Opzioni cambia il valore con Sinistra o Destra. Premi Y per l’aiuto e A per sfogliarlo o '
+            'chiuderlo. Nell’elenco premi A per applicare le modifiche e tornare al gioco. Se ci sono '
+            'modifiche in sospeso, B chiede conferma. Scegli Sì per applicarle, No per scartarle o premi '
+            'di nuovo B per continuare a modificarle. Salva la partita per conservare le scelte permanenti.\n'
+            'Nella prima pagina trovi l’anteprima delle 20 cornici dei dialoghi. La cornice scelta circonda '
+            'anche gli articoli della Guida. Nella seconda pagina, Colore menu cambia lo sfondo di Opzioni '
+            'e Guida indipendentemente dalla cornice. Scegli fra Blu, Azzurro, Verde, Arancio e Rosso.'),
+        20: ('In Pro premi Destra su Ricerca Pro. Scegli un metodo e una specie già vista che può apparire '
+             'nella zona in base ad ami, terreno, orario e progressi. Carica la ricerca con 40 passi validi. '
+             'Scegli Prepara ricerca, poi premi A nell’elenco delle Opzioni per applicare. Torna in un punto '
+             'in cui puoi muoverti. Una ricerca riuscita consuma la carica. SALVA conserva modalità, '
+             'bersaglio, catena e stato casuale. Il riavvio azzera la carica.'),
+        23: ('Apri la squadra e premi R per accedere ai Box. Se la scorciatoia è bloccata, usa il PC di un '
+             'Centro Pokémon. In Sposta Pokémon il cursore si muove mentre il gioco carica i dati successivi. '
+             'Puoi cambiare direzione prima anche con un Pokémon in mano. Sul nome del Box, Sinistra e '
+             'Destra cambiano Box più in fretta, anche tra il 18 e l’1. A tasto premuto il ritmo di '
+             'ripetizione resta lo stesso.'),
+    },
+    'FR': {
+        3: ('La mention SGP v1.3.7 apparaît en haut à droite des trois pages des Options. '
+            'Maintenez Haut ou Bas pour faire défiler la liste ou utilisez '
+            'L/R pour changer de page. La troisième commence par EV et IV. Perso et Pro ajoutent des lignes. '
+            'Réglez séparément la difficulté des Dresseurs et le niveau des Pokémon sauvages. Le niveau '
+            'maximal reste 100.\n'
+            'Même dans une partie en cours, le jeu charge automatiquement les personnages un à un. Le passage '
+            'entre deux zones peut être plus fluide, mais certains personnages apparaissent un peu plus tard.'),
+        7: ('Le Guide du menu de jeu compte quatre catégories et 467 entrées. Maintenez Haut ou Bas pour '
+            'faire défiler la liste. A ouvre un article ou un lien. L/R ou Gauche/Droite font défiler '
+            'cinq entrées à la fois ou tournent la page dans un article. Le compteur indique la page. '
+            'Avec B, vous revenez au même endroit.'),
+        8: ('Dans les Options, changez la valeur avec Gauche ou Droite. Appuyez sur Y pour afficher l’aide '
+            'et sur A pour tourner la page ou fermer l’aide. Dans la liste, appuyez sur A pour appliquer '
+            'vos modifications et reprendre la partie. En cas de modifications, B demande confirmation. '
+            'Choisissez Oui pour les appliquer, Non pour les annuler ou appuyez à nouveau sur B pour '
+            'continuer à les modifier. Sauvegardez la partie pour conserver les réglages permanents.\n'
+            'La première page affiche un aperçu des 20 cadres de dialogue. Le cadre choisi entoure aussi '
+            'les articles du Guide. En deuxième page, Couleur du menu change le fond des Options et du '
+            'Guide indépendamment du cadre. Choisissez Bleu, Bleu ciel, Vert, Orange ou Rouge.'),
+        20: ('En mode Pro, appuyez sur Droite sur la ligne Recherche Pro. Choisissez une méthode et une '
+             'espèce déjà vue qui peut apparaître ici selon vos Cannes, le terrain, l’heure et votre '
+             'progression. Faites 40 pas valides pour charger la recherche. Choisissez Préparer la recherche, '
+             'puis appuyez sur A dans la liste des Options pour valider. Revenez dans une zone où vous '
+             'pouvez vous déplacer. Une recherche réussie dépense la charge. La sauvegarde conserve le '
+             'mode, la cible, la chaîne et l’état du générateur aléatoire. Le redémarrage remet la charge à zéro.'),
+        23: ('Ouvrez le menu de votre équipe et appuyez sur R pour accéder aux Boîtes. Si le raccourci est '
+             'indisponible, utilisez le PC d’un Centre Pokémon. Le curseur se déplace pendant le chargement '
+             'des données. Vous pouvez changer de direction plus tôt en déplaçant un Pokémon. Sur le nom '
+             'd’une Boîte, Gauche et Droite changent de Boîte plus vite, même entre la 18 et la 1. '
+             'La vitesse de répétition reste la même si vous maintenez la touche.'),
+    },
+    'ES': {
+        3: ('Las tres páginas de Opciones muestran SGP v1.3.7 arriba a la derecha. '
+            'Mantén pulsado Arriba o Abajo para recorrer la lista o usa '
+            'L/R para cambiar de página. La tercera empieza con EV e IV. A medida y Pro añaden más filas. '
+            'Ajusta por separado la dificultad de los Entrenadores y el nivel de los Pokémon salvajes. '
+            'El nivel máximo sigue en 100.\n'
+            'El juego carga los personajes de forma gradual y automática incluso en partidas anteriores. '
+            'El paso de una zona a otra puede ser más fluido, aunque algún personaje aparezca un poco más tarde.'),
+        7: ('La Guía del menú del juego tiene cuatro categorías y 467 entradas. Mantén pulsado Arriba o '
+            'Abajo para recorrer la lista. A abre una entrada o un enlace. L/R o Izquierda/Derecha saltan '
+            'cinco entradas o pasan de página en un artículo. El contador indica la página. B te devuelve '
+            'al punto en el que estabas.'),
+        8: ('En Opciones cambia los valores con Izquierda o Derecha. Pulsa Y para abrir la ayuda y A para '
+            'pasar de página o cerrarla. En la lista, pulsa A para aplicar los cambios y volver al juego. '
+            'Si hay cambios pendientes, B pide confirmación. Elige Sí para aplicarlos, No para descartarlos '
+            'o pulsa B de nuevo para seguir editando. Guarda la partida para conservar los ajustes permanentes.\n'
+            'La primera página muestra una vista previa de los 20 marcos de diálogo. El marco elegido también '
+            'rodea los artículos de la Guía. En la segunda página, Color del menú cambia el fondo de Opciones '
+            'y de la Guía sin afectar al marco. Elige Azul, Celeste, Verde, Naranja o Rojo.'),
+        20: ('En modo Pro pulsa Derecha en Búsqueda Pro. Elige un método y una especie ya vista que pueda '
+             'aparecer aquí según tus cañas, el terreno, la hora y tus progresos. Da 40 pasos válidos para '
+             'cargar la búsqueda. Elige Preparar búsqueda y pulsa A en la lista de Opciones para aplicar '
+             'los cambios. Vuelve a una zona donde puedas moverte. Una búsqueda con éxito consume la carga. '
+             'Al guardar conservas el modo, el objetivo, la racha y el estado del generador de números '
+             'aleatorios. Al reiniciar pierdes la carga.'),
+        23: ('Abre el menú del equipo y pulsa R para acceder a las Cajas. Si el atajo no está disponible, '
+             'usa el PC de un Centro Pokémon. El cursor se mueve mientras se cargan los datos. Puedes '
+             'cambiar de dirección antes al mover un Pokémon. Pulsa Izquierda o Derecha en el nombre de '
+             'la Caja para cambiar de Caja más rápido, incluso entre la 18 y la 1. Si mantienes pulsada '
+             'una dirección, la velocidad de repetición sigue igual.'),
+    },
+    'DE': {
+        3: ('Auf allen drei Optionsseiten steht oben rechts SGP v1.3.7. '
+            'Halte Oben oder Unten zum Scrollen gedrückt oder wechsle '
+            'mit L/R die Seite. Die dritte beginnt mit „FP und DV“. „Eigene“ und „Pro“ blenden weitere '
+            'Zeilen ein. Die Schwierigkeit der Trainer und das Level wilder Pokémon stellst du getrennt '
+            'ein. Das Höchstlevel bleibt 100.\n'
+            'Auch in bestehenden Spielständen lädt das Spiel Figuren automatisch nach und nach. Das kann '
+            'Übergänge zwischen Gebieten flüssiger machen. Manche Figuren erscheinen etwas später.'),
+        7: ('Öffne im Spielmenü HILFE. Der Ratgeber enthält vier Kategorien mit 467 Einträgen. Halte Oben '
+            'oder Unten zum Scrollen gedrückt. A öffnet einen Eintrag oder Link. Mit L/R oder Links/Rechts '
+            'springst du in der Liste fünf Einträge weiter oder blätterst im Artikel. Der Zähler zeigt die '
+            'aktuelle Seite. Mit B kommst du zur gleichen Stelle zurück.'),
+        8: ('Ändere die Werte in den Optionen mit Links oder Rechts. Y öffnet die Hilfe, mit A blätterst '
+            'du weiter oder schließt sie. In der Liste übernimmst du mit A alle Änderungen und spielst '
+            'weiter. Bei offenen Änderungen fragt B nach. Wähle Ja zum Übernehmen, Nein zum Verwerfen '
+            'oder drücke erneut B, um weiterzubearbeiten. Speichere das Spiel, um dauerhafte Einstellungen '
+            'zu behalten.\n'
+            'Auf der ersten Seite siehst du die Vorschau der 20 Dialograhmen. Der gewählte Rahmen umgibt '
+            'auch die Artikel im Ratgeber. Mit „Menüfarbe“ auf der zweiten Seite änderst du unabhängig vom '
+            'Rahmen den Hintergrund der Optionen und des Ratgebers. Wähle Blau, Hellblau, Grün, Orange oder Rot.'),
+        20: ('Drücke im Modus Pro bei „Pro-Suche“ nach rechts. Wähle eine Methode und eine bereits '
+             'gesehene Art, die hier je nach Angel, Gelände, Uhrzeit und Fortschritt vorkommen kann. '
+             'Lade die Suche mit 40 gültigen Schritten auf. Wähle „Suche vorbereiten“ und bestätige in '
+             'der Optionsliste mit A. Kehre an einen Ort zurück, an dem du dich frei bewegen kannst. '
+             'Bei Erfolg wird die Ladung verbraucht. Beim Speichern bleiben Modus, Ziel, Kette und '
+             'Zufallszustand erhalten. Beim Neustart geht die Ladung verloren.'),
+        23: ('Drücke im Team-Menü R für den Zugriff auf die Boxen. Falls das nicht geht, nutze den PC im '
+             'Pokémon-Center. Der Cursor bewegt sich schon beim Laden der Daten. Beim Verschieben eines '
+             'Pokémon kannst du früher die Richtung wechseln. Auf dem Boxnamen wechselst du mit Links '
+             'oder Rechts schneller die Box, auch zwischen Box 18 und 1. Hältst du die Richtung gedrückt, '
+             'bleibt das Wiederholungstempo gleich.'),
+    },
 }
 
 
 WALK_SPEED_137 = {
     'EN': (
-        'Walk speed is below TMs and HMs. It resets to Normal each session. After a few steps in '
+        'Walk speed is on the second page, just above EVs and IVs. It resets to Normal each session. After a few steps in '
         'a straight line, you walk or run at double speed while holding R (Hold R) or even without '
         'R (Fast). After going through a door or closing a menu, release the D-pad and press again. '
         'Battles, cycling, Surf, dialogue and music stay at normal speed.'),
     'IT': (
-        'Trovi Andatura sotto MT e MN. A ogni avvio torna su Normale. Dopo i primi passi in linea '
+        'Andatura chiude la seconda pagina, prima di EV e IV. A ogni avvio torna su Normale. Dopo i primi passi in linea '
         'retta, cammini o corri al doppio della velocità tenendo premuto R (Tieni R) o anche senza '
         'R (Rapida). Dopo una porta o un menu, rilascia la direzione e premila di nuovo. La velocità '
         'di lotte, bici, Surf, dialoghi e musica resta invariata.'),
     'FR': (
-        'Sous CT et CS, Vitesse revient sur Normale à chaque démarrage. Après quelques pas en ligne '
+        'En bas de la deuxième page, Vitesse revient sur Normale à chaque démarrage. Après quelques pas en ligne '
         'droite, vous marchez ou courez deux fois plus vite en maintenant R (Maintenir R) ou même '
         'sans appuyer sur R (Rapide). Après une porte ou un menu, relâchez la croix directionnelle '
         'puis appuyez à nouveau. Combats, vélo, Surf, dialogues et musique gardent leur rythme habituel.'),
     'ES': (
-        'Velocidad está debajo de MT y MO y vuelve a Normal al iniciar el juego. Tras unos pasos en '
+        'Velocidad está al final de la segunda página y vuelve a Normal al iniciar el juego. Tras unos pasos en '
         'línea recta, caminas o corres al doble de velocidad con R pulsado (Mantén R) o incluso sin '
         'pulsarlo (Rápida). Al cruzar una puerta o cerrar un menú, suelta la cruceta y vuelve a pulsar '
         'la dirección. Los combates, la bici, Surf, los diálogos y la música mantienen su ritmo habitual.'),
     'DE': (
-        'Unter „TM und VM“ findest du „Lauftempo“. Bei jedem Start gilt „Normal“. Nach ein paar '
+        '„Lauftempo“ steht am Ende der zweiten Seite. Bei jedem Start gilt „Normal“. Nach ein paar '
         'Schritten geradeaus gehst oder rennst du doppelt so schnell. Bei „R halten“ gilt das nur '
         'mit gedrückter R-Taste, bei „Schnell“ auch ohne R. Lass nach einer Tür oder einem Menü '
         'das Steuerkreuz kurz los und drücke es erneut. Kämpfe, Radfahren, Surfer, Dialoge und Musik '
@@ -336,23 +577,23 @@ WALK_SPEED_137 = {
 
 _TRAINING_137 = {
     'EN': (
-        'Before turning off EV gains, pick up any Pokémon enrolled in an EV course, even if the course '
+        'Before turning off EV gains or choosing Challenge, pick up any Pokémon enrolled in an EV course, even if the course '
         'has finished. Cancel any pending request to raise EVs. You can still lower EVs and continue '
         'level-only courses.'),
     'IT': (
-        'Prima di disattivare i guadagni di EV, ritira i Pokémon iscritti a un corso EV, anche se il '
+        'Prima di disattivare i guadagni di EV o scegliere Sfida, ritira i Pokémon iscritti a un corso EV, anche se il '
         'corso è finito. Annulla eventuali richieste di aumento degli EV in attesa di conferma. Puoi '
         'ancora ridurre gli EV e proseguire i corsi che aumentano solo il livello.'),
     'FR': (
-        'Avant de désactiver les gains d’EV, reprenez les Pokémon inscrits à un entraînement aux EV, '
+        'Avant de désactiver les gains d’EV ou de choisir Défi, reprenez les Pokémon inscrits à un entraînement aux EV, '
         'même terminé. Annulez toute demande d’augmentation d’EV en attente. Vous pouvez toujours '
         'réduire les EV et poursuivre les cours qui ne font gagner que des niveaux.'),
     'ES': (
-        'Antes de desactivar la ganancia de EV, recoge a los Pokémon inscritos en un curso de EV, '
+        'Antes de desactivar la ganancia de EV o elegir Desafío, recoge a los Pokémon inscritos en un curso de EV, '
         'aunque ya haya terminado. Cancela cualquier aumento de EV pendiente de confirmación. Puedes '
         'seguir reduciendo los EV y continuar los cursos que solo sirven para subir de nivel.'),
     'DE': (
-        'Hol alle Pokémon aus dem FP-Kurs ab, bevor du den FP-Gewinn ausschaltest. Das gilt auch '
+        'Hol alle Pokémon aus dem FP-Kurs ab, bevor du den FP-Gewinn ausschaltest oder „Herausforderung“ wählst. Das gilt auch '
         'nach Kursende. Brich ausstehende FP-Erhöhungen ab. Du kannst FP weiterhin senken. Kurse, '
         'die nur das Level erhöhen, laufen weiter.'),
 }
@@ -823,11 +1064,26 @@ def render_facts(locale,facts,baseline,contract,output,*,_player_package=False,_
             stories[0]+=table([label('source'),'SHA-256',label('item')],
                 [(r['label'],r['sha256'],'Patch/'+r['id']+'.xdelta') for r in routes],[2,4,3])
     stories[0].append(p(words['d:install:14']))
-    if version in STAGED:
+    if version == '1.3.7' and _player_package:
+        # The localized opening heading already includes the game, title and version.
+        stories[1] = [p(words['d:news:0'], 'Title')]
+        st.add(ParagraphStyle(name='NewsDetail', parent=st['BodyDoc'], fontSize=8.5, leading=11.5, spaceAfter=6))
+    elif version in STAGED:
         stories[1] = stories[1][:1]  # Omit the build note on the player-facing page.
     for i in range(46):
         if version in STAGED and i in (5, 24):  # Old retrospective and duplicate PC shortcut.
             continue
+        if version == '1.3.7' and _player_package:
+            if i == 0:
+                continue
+            if i in (6, 17, 30):  # Start tools, shiny modes and update instructions on fresh pages.
+                stories[1].append(PageBreak())
+            if i in (1, 3, 8, 15):
+                stories[1].extend(p(line) for line in words[f'd:news:{i}'].splitlines())
+                continue
+            if i >= 35 and i not in (38, 43):
+                stories[1].append(p(words[f'd:news:{i}'], 'NewsDetail'))
+                continue
         stories[1].append(p(words[f'd:news:{i}'],'Heading2' if i in (0,2,6,11,17,22,25,30,34,38,43) else 'BodyDoc'))
     def write_stories(stories,start=0):
         output.parent.mkdir(parents=True,exist_ok=True)

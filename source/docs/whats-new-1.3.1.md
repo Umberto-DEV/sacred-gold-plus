@@ -1,10 +1,16 @@
 # What is new in Sacred Gold Plus 1.3.1
 
-The [1.3.7 candidate](../../CHANGELOG.md#137-unreleased) restores the
+[Version 1.3.7](../../CHANGELOG.md#137) restores the
 first battle with Mira on Route 47. Approach her from the east and step
 onto the tile below her to face the two Team Rocket Grunts.
 
-Press X after Professor Oak’s introduction or open Options during play.
+Before Professor Oak’s introduction, the first setup offers the rules
+directly. The same list appears when you continue a save without Plus
+settings. Scroll down for more options. Use Left and Right to change
+a value. Press Y to see the details on the lower screen. Press A, B
+or Y to close the help. From the list, A applies all your choices
+and B leaves the settings unchanged. Save in-game to keep your choices.
+You can also change the rules in Options during play.
 In the [new Options build](../sgp131/rules137/options_hg/), scroll through
 three pages with Up and Down, or jump between them with L and R.
 Down from Frame takes you to Difficulty. Down from Walk speed takes you
@@ -17,6 +23,11 @@ choose Yes to apply them, No to discard them, or B to keep editing.
 The Touch Screen shows a preview as you change the message frame. Open
 help with Y to see the same frame around a message. Save your game to
 keep permanent settings.
+
+On the stats page of a Pokémon’s Summary, press START for the short
+Guide. It explains IVs, EV gains and how to switch the numbers on the
+stats page. Its three pages use the menu color and message frame you
+chose in Options.
 
 On the second page, **Menu color** changes the background of Options and
 the Guide. Try Blue, Sky blue, Green, Orange or Red with Left and Right.
@@ -54,7 +65,7 @@ for field moves. You still need the HM, the Badge and a valid location.
 Select HM02 in the Bag and choose Fly. If you switch back to Original
 and your party lacks a move for the return trip, choose Custom again.
 
-The [current 1.3.7 candidate](validation/candidate-1.3.7.md#italian-in-place-update-with-an-existing-save)
+[Version 1.3.7](validation/candidate-1.3.7.md#italian-in-place-update-with-an-existing-save)
 includes [Challenge](../sgp131/rules137/challenge/) as a third choice
 under **EVs and IVs**. Press Right twice from Default.
 In regular story battles, all sides use 31 IVs and 0 EVs in every stat.
@@ -71,8 +82,7 @@ special encounters](../sgp131/rules137/challenge/).
 
 In the new **Options**, find **Walk speed** on the second page. Select
 **Hold R** to speed up while holding R, or **Fast** for the same speed
-without R. Press A to apply. In the earlier single-list build, open Walk
-speed below TMs and HMs, choose a speed and press A, then X, Left and A.
+without R. Press A to apply.
 Your speed doubles after the first few steps
 in a straight line on foot. Release the direction and press it again after
 a door or menu. **Normal** is restored each time you start the game.
@@ -153,7 +163,7 @@ Version 1.3.1 combines the implemented1.3 feature line with the current Guide/se
 
 The field Guide uses HGSS fonts, frames, palettes and controls. It is separate from the Summary EV/IV reader. The historical V4 catalogue contained429 entries:229 evolutions,156 items/TMs,38 event groups and six Training topics. The current 1.3.1 resources contain 467 selectable entries: six Training, 229 Evolution, 76 Special and 156 Item records. The 76 Special records comprise 38 canonical topics and 38 species aliases. Readback of both current ROMs (English `185dc5c53a75652c021ced65157e1c3388cd661ebe90775e5b49314aee753b08`, Italian `b68ddd5691538c3895b75f3f20db5a163b2bd8376629f59d2a9d55dc05935bce`) confirms this census in member 829 of `a/0/2/7`. Lists, paginated detail, links and return positions have independent controller tests. Font resources are owned and released on exit.
 
-In 1.3.1, the Guide shows controls below the article. Options uses a continuous Game/Plus/Shiny list above and the static Poké Ball below. See the [1.3.1 settings contract](settings-1.3.1-spec.md) for that version. The 1.3.7 candidate uses the three Options pages and full-page Guide articles described above.
+In 1.3.1, the Guide shows controls below the article. Options uses a continuous Game/Plus/Shiny list above and the static Poké Ball below. See the [1.3.1 settings contract](settings-1.3.1-spec.md) for that version. Version 1.3.7 uses the three Options pages and full-page Guide articles described above.
 
 The6November input correction reads newKeys at System+48 and native repeat at+4C instead of heldKeys+44. It preserves remapping/timers and changes ten bytes per language including two derived CRC32 values. Static reverse projection restores the measured predecessor exactly; no new gameplay run is implied. Compiler cleanup also preserves the original ValueError when killpg raises EPERM only if poll confirms the child has already exited; live-child failure remains explicit, with bounded wait/output and toolchain pins retained.
 

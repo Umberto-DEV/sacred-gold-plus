@@ -47,6 +47,18 @@ class PlayerNoticesTests(unittest.TestCase):
                                '@JD48096761', 'u/ittapubas', '@Umberto-DEV'):
                     self.assertIn(credit, text)
 
+    def test_137_identifies_the_developer_and_preserves_prior_credits(self):
+        for locale in notices.LOCALES:
+            with self.subTest(locale=locale):
+                old = notices.localized_notice(locale, version='1.3.6').decode()
+                new = notices.localized_notice(locale, version='1.3.7').decode()
+                self.assertNotEqual(old, new)
+                self.assertIn('@Umberto-DEV', new)
+                for name in ('Drayano', 'Mikelan98', 'NefariousnessNo3436', '@JD48096761', 'u/ittapubas',
+                             notices.ORIGINAL_PLUS_URL):
+                    self.assertIn(name, new)
+                self.assertEqual(old.split('GPL-3.0-or-later', 1)[1], new.split('GPL-3.0-or-later', 1)[1])
+
     def test_altered_missing_or_translated_license_is_rejected(self):
         original = (Path(__file__).resolve().parents[2] / 'LICENSE').read_bytes()
         for content in (b'', b'translated license', original + b'\n',
